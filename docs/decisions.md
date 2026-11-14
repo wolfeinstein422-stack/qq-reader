@@ -20,6 +20,9 @@ Format: **date · decision.** Why.
 - **2026-11-14 · Four phases instead of eight.** Owner asked for no extra
   phases; related work merged (login into Phase 1, offline into Phase 2,
   alerts with library). Future features come after release, not as a phase.
+- **2026-11-14 · Release check before every APK.** Owner's rule: each version
+  is tested for crashes on a pretend phone, checked for battery, storage and
+  permission problems, and reviewed before the APK is shared. Previous APK kept.
 
 ## Sources of outside material
 - None yet.

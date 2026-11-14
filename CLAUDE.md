@@ -104,6 +104,19 @@ costs more than a few tokens.
   app, have a fresh reviewer that didn't write the code check the
   changes against the plan and look for bugs. Fix what it finds.
 
+## Before giving the owner any APK (every version)
+- Give each release a version number (1.0, 1.1, …) and a short plain list
+  of what changed.
+- All tests pass, and the Android build succeeds.
+- Crash check on GitHub: install the APK on an Android emulator (a pretend
+  phone), open every screen, scroll a very long chapter, rotate, go
+  offline, and confirm the app never crashes or freezes.
+- Check for things that could harm the phone: no unneeded permissions, no
+  endless background work or battery drain, storage use stays small.
+- A fresh reviewer that didn't write the code checks the release for bugs.
+- Only then share the APK. Keep the previous version's APK on GitHub so
+  the owner can go back to it.
+
 ## Owner's commands
 - "update notes": see Keeping notes current.
 - "undo that" or "go back to the last working version": follow
