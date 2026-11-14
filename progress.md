@@ -6,12 +6,10 @@ _Last updated: 14 November 2026_
 - Questions answered; notes files written (Phase 0).
 
 ## Half-done or broken
-- GitHub backup not yet confirmed (waiting for owner to create the empty
-  private repository `qq-reader`).
+- Nothing broken.
 
 ## Next
-- Confirm the backup, copy notes to the Project, then get the owner's OK on
-  the plan before step 1.1.
+- Get the owner's OK on
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
