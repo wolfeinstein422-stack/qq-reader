@@ -17,6 +17,9 @@ Format: **date · decision.** Why.
   phone.** Safety rule.
 - **2026-11-14 · Gentle page requests (~1/second max).** Avoid burdening QQ
   or getting the account flagged.
+- **2026-11-14 · Four phases instead of eight.** Owner asked for no extra
+  phases; related work merged (login into Phase 1, offline into Phase 2,
+  alerts with library). Future features come after release, not as a phase.
 
 ## Sources of outside material
 - None yet.

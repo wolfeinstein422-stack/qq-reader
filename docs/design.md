@@ -58,23 +58,14 @@
   personal reading only.
 
 ## Later phases
-### Phase 3 — Story reader
-- Threadmark index screen; jump to any chapter.
-- Reader mode: chapters only, next/previous chapter.
-- Save the exact reading spot (chapter + line) and return to it.
-- Bookmarks inside chapters.
-- Text settings: size, font, line spacing.
-- Hide images / spoilers option.
-- Word search in the current page.
-### Phase 4 — Library and tracking
+### Phase 3 — Library, tracking and alerts
 - Library list; add/remove stories.
 - Watched threads from the owner's QQ account.
 - Mark thread read; badge when new replies exist since last viewed.
 - Reading history list.
-### Phase 5 — Offline
-- Save a chapter or a whole story; read without internet; delete saved items.
-### Phase 6 — Alerts
 - Background check for new chapters/replies at a gentle interval.
 - Alerts on/off per story; option to group alerts into one.
-### Phase 7 — Future features
-- Pick from the ideas list with the owner, then plan each one.
+### Phase 4 — Release
+- Loading, error and empty screens; screen-reader friendly; privacy check.
+### After release
+- Pick from the ideas list with the owner and add one at a time.

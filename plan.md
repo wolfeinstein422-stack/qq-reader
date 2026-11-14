@@ -4,32 +4,32 @@ Status: **pending** · **in progress** · **completed**
 
 - ✅ Phase 0: Project setup (done)
 
-## Phase 1 — Read a public thread on the phone (current)
-Goal: install the app on the phone, browse QQ's forum sections and read any
-public thread in a dark, smooth reader.
+## Phase 1 — Browse, read and log in on the phone (current)
+Goal: install the app, browse QQ's forums and threads, read posts, log in to
+see NSFW sections, and see the account page.
 | # | Step | Status |
 |---|------|--------|
 | 1.1 | App skeleton: dark theme, bottom menu, tests set up | pending |
 | 1.2 | Automatic Android build on GitHub; owner installs the app | pending |
 | 1.3 | Browse forum sections and their thread lists | pending |
 | 1.4 | Open a thread and read its posts, page by page | pending |
+| 1.5 | Log in / log out; session kept on the phone only; NSFW sections appear | pending |
+| 1.6 | Account page (name, avatar, links to library and history) | pending |
 
-## Phase 2 — Log in and account page (next)
-Goal: log in with the owner's QQ account to see NSFW sections, and see an
-account page.
+## Phase 2 — Story reader and offline reading (next)
+Goal: read stories comfortably, pick up at the exact line, and read without
+internet.
 | # | Step | Status |
 |---|------|--------|
-| 2.1 | Log in screen; keep the session on the phone only; log out | pending |
-| 2.2 | NSFW sections appear once logged in | pending |
-| 2.3 | Account page (name, avatar, links to library and history) | pending |
+| 2.1 | Threadmark index and reader mode (chapters only, next/previous) | pending |
+| 2.2 | Remember the exact reading spot (chapter + line); bookmarks | pending |
+| 2.3 | Text size, font, line spacing; hide images / spoilers | pending |
+| 2.4 | Word search inside the page | pending |
+| 2.5 | Save chapters or whole stories for offline reading | pending |
 
 ## Later phases (steps: `docs/design.md` → Later phases)
-- Phase 3 — Story reader: threadmark index, exact reading spot, text settings,
-  hide images/spoilers, word search: pending
-- Phase 4 — Library, watched threads, read marks, new-replies badges,
-  reading history: pending
-- Phase 5 — Save chapters for offline reading: pending
-- Phase 6 — Alerts: per-story on/off, grouped alerts, background checks: pending
-- Phase 7 — Future features (picked from the ideas list): pending
-- Last phase — Release: loading, error and empty screens; usable with a
+- Phase 3 — Library, tracking and alerts: library, watched threads, read
+  marks, new-replies badges, reading history, per-story and grouped alerts: pending
+- Phase 4 — Release: loading, error and empty screens; usable with a
   keyboard and screen reader; check login and saved data stay private: pending
+- After release: future features added one at a time, no new phases needed.
