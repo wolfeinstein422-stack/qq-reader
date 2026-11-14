@@ -5,6 +5,7 @@ _Last updated: 14 November 2026_
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed,
   notes copied to the Project.
+- Plan merged into four phases; release check rule added (CLAUDE.md).
 
 ## Half-done or broken
 - Nothing broken.
