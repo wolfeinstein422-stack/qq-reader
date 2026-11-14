@@ -9,7 +9,7 @@ Goal: install the app, browse QQ's forums and threads, read posts, log in to
 see NSFW sections, and see the account page.
 | # | Step | Status |
 |---|------|--------|
-| 1.1 | App skeleton: dark theme, bottom menu, tests set up | pending |
+| 1.1 | App skeleton: dark theme, bottom menu, tests set up | completed |
 | 1.2 | Automatic Android build + crash check on a pretend phone on GitHub; owner installs the app | pending |
 | 1.3 | Browse forum sections and their thread lists | pending |
 | 1.4 | Open a thread and read its posts, page by page | pending |

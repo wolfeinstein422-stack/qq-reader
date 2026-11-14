@@ -23,10 +23,13 @@
 - Future features: kept in an ideas list, planned and added later.
 
 ## Ideas for later (not planned yet)
-- Auto-scroll, read-aloud, side margins, use on a computer.
+- Auto-scroll, read-aloud, side margins, use on a computer, change the
+  highlight colour.
 
 ## Look and feel
 - Dark theme only (for now). Clean, uncluttered, reading-first.
+- Teal highlight colour (to be changeable later).
+- Bottom menu: Forums, Library, History, Account.
 - Smooth, stutter-free scrolling in very long chapters.
 
 ## Devices

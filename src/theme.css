@@ -1,0 +1,156 @@
+/* QQ Reader — dark theme. Colours live here as variables so the highlight
+   colour (teal for now) can be swapped from a setting later. */
+:root {
+  --bg: #121417;
+  --surface: #1b1f24;
+  --surface-2: #242a31;
+  --border: #2c333b;
+  --text: #e6e8eb;
+  --text-muted: #9aa3ad;
+  --accent: #2dd4bf;          /* teal */
+  --accent-soft: rgba(45, 212, 191, 0.14);
+  --nav-height: 64px;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  height: 100%;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* The page area scrolls on its own; the menu stays put. */
+.screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-top: env(safe-area-inset-top);
+}
+
+.page {
+  padding: 20px 16px 32px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.page-title {
+  margin: 0 0 20px;
+  font-size: 1.6rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.empty {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 20px;
+  text-align: center;
+}
+
+.empty-heading {
+  margin: 0 0 6px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.empty-text {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* Bottom menu */
+.bottom-nav {
+  flex: 0 0 auto;
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.nav-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: var(--nav-height);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  margin: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.nav-btn .nav-icon {
+  padding: 3px 18px;
+  width: 60px;
+  height: 30px;
+  border-radius: 15px;
+  transition: background-color 0.15s ease;
+}
+
+.nav-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-btn.active .nav-icon {
+  background: var(--accent-soft);
+}
+
+.nav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 8px;
+}
+
+.nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

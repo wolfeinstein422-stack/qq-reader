@@ -1,0 +1,40 @@
+{
+  "name": "qq-reader",
+  "version": "0.1.0",
+  "description": "Personal read-only reader app for Questionable Questing",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node scripts/run-tests.mjs all",
+    "test:quick": "node scripts/run-tests.mjs quick",
+    "screens": "node scripts/run-tests.mjs screens",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wolfeinstein422-stack/qq-reader.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wolfeinstein422-stack/qq-reader/issues"
+  },
+  "homepage": "https://github.com/wolfeinstein422-stack/qq-reader#readme",
+  "private": "true",
+  "type": "module",
+  "dependencies": {
+    "preact": "^11.2.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@preact/preset-vite": "^2.10.6",
+    "@testing-library/preact": "^3.2.6",
+    "@types/node": "^26.6.6",
+    "jsdom": "^31.0.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  }
+}
