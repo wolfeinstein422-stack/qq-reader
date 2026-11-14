@@ -3,13 +3,14 @@
 _Last updated: 14 November 2026_
 
 ## Done
-- Questions answered; notes files written (Phase 0).
+- Phase 0: questions answered, notes written, GitHub backup confirmed,
+  notes copied to the Project.
 
 ## Half-done or broken
 - Nothing broken.
 
 ## Next
-- Get the owner's OK on
+- Get the owner's OK on the plan, then start step 1.1 (app skeleton).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,

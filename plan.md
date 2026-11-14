@@ -2,7 +2,7 @@
 
 Status: **pending** · **in progress** · **completed**
 
-- ✅ Phase 0: Project setup (done once the GitHub backup is confirmed)
+- ✅ Phase 0: Project setup (done)
 
 ## Phase 1 — Read a public thread on the phone (current)
 Goal: install the app on the phone, browse QQ's forum sections and read any
