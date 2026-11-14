@@ -1,0 +1,25 @@
+# decisions.md
+
+Format: **date · decision.** Why.
+
+## Decisions
+- **2026-11-14 · Personal, read-only app for the owner only.** Owner's choice.
+- **2026-11-14 · Installable Android app, not a browser web page.** Browsers
+  block one site reading another; an installed app can read QQ directly,
+  keeps the login on the phone, needs no server, and can run background alerts.
+- **2026-11-14 · Capacitor + TypeScript + Preact + Vite.** Web-style code is
+  quick to build and test; Preact is small and fast for smooth scrolling;
+  Capacitor turns it into an Android app.
+- **2026-11-14 · Android build runs on GitHub Actions.** Owner has no coding
+  tools; GitHub builds the install file for free.
+- **2026-11-14 · Dark theme only.** Owner's choice.
+- **2026-11-14 · Never store the QQ password; keep only the session on the
+  phone.** Safety rule.
+- **2026-11-14 · Gentle page requests (~1/second max).** Avoid burdening QQ
+  or getting the account flagged.
+
+## Sources of outside material
+- None yet.
+
+## Index of docs/steps/
+- None yet.

@@ -1,0 +1,19 @@
+# Secrets and private files
+.env
+.env.*
+*.keystore
+*.jks
+keystore.properties
+local.properties
+*.pem
+*.key
+secrets/
+# Build output and tools
+node_modules/
+dist/
+android/app/build/
+android/.gradle/
+*.apk
+*.aab
+coverage/
+.DS_Store

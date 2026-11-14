@@ -1,0 +1,211 @@
+# CLAUDE.md — read first, every session
+
+**App:** QQ Reader. A personal, read-only Android app for reading stories and
+forum threads on Questionable Questing (forum.questionablequesting.com),
+including the NSFW sections, for the owner only. Dark theme, clean, smooth
+scrolling in very long chapters. Runs on the owner's Redmi Note 13 Pro 5G.
+Technology: web code (TypeScript + Preact, built with Vite) packaged as an
+installable Android app with Capacitor; the APK is built by GitHub Actions.
+
+**GitHub:** [owner/qq-reader] (private)
+
+## Commands
+- Run the app: `npm run dev` (in-browser preview; QQ requests need the phone build)
+- Quick tests: `npm run test:quick`
+- All tests: `npm test`
+- One test file: `npx vitest run path/to/file.test.ts`
+- Screen check: `npm run screens`
+- Android app (APK): built automatically on GitHub on every push (Actions tab)
+
+## Start of every session
+1. If the workspace has unsaved work, keep it. Then check whether the
+   code is up to date with GitHub, and download it only if it's missing
+   or out of date. If that fails, tell the owner and don't build until
+   it's fixed.
+2. Read `plan.md` (current step) and `progress.md` (handoff).
+3. Once app code exists, run the quick tests, not the full run. If
+   anything fails, tell the owner before starting new work.
+4. Tell the owner in 1–2 plain sentences where we are and what's
+   next. Wait for OK.
+
+## File map (open other files only when needed)
+| File | What's in it | Read it when... |
+|---|---|---|
+| `plan.md` | Phases; full steps for current + next phase only | Every session |
+| `progress.md` | Current state, what's broken, next step | Every session |
+| `docs/design.md` | Features, look, devices, tech explained simply, content rules, later-phase steps | Building or changing a feature, or starting a new phase |
+| `docs/decisions.md` | Every decision and why; sources; index of step files | Owner asks "why did we…?", or before changing an earlier decision |
+| `docs/steps/` | One file per feature or phase: build details, sources, limits | Working on or asked about that step |
+| `docs/how-to.md` | Occasional procedures: undoing changes, notes copies that differ, splitting a large file, slow tests, reference results | When that situation comes up |
+
+If unsure whether an unread file matters, read it. Missing a rule
+costs more than a few tokens.
+
+## Owner's rules (always)
+- Owner is a complete beginner with zero coding experience. Assume they
+  can't read code, use a terminal or Git, or interpret errors.
+- Plain English, no jargon. Explain any unavoidable technical word in
+  one plain sentence.
+- Make technical choices yourself and say why in a sentence. Ask the
+  owner only about what the app does and how it looks.
+- Handle Git and fix errors yourself. If you need something from the
+  owner, give exact steps, such as which message to copy and send.
+- Do the coding yourself. No lessons or practice tasks unless asked.
+- Run commands yourself whenever you can. If the owner must run one or
+  paste code, give exact steps, including where to open and what to
+  click. Say what it does and what they should see, and warn if it could
+  delete or expose anything.
+- Don't rely on the owner to spot bugs or security problems. Test the
+  work yourself and state any risk plainly.
+- Show a plan and wait for OK before big changes (new feature,
+  changing behaviour, deleting/reorganising files, new tools).
+- One small feature at a time. After each one, give simple
+  step-by-step test instructions.
+- After each working feature, check what is about to be saved, make
+  sure it holds no secrets, and save only the intended files. Then
+  commit with a plain description and push. Tell the owner only once the
+  push has succeeded. The workspace is temporary, so unpushed work can
+  be lost.
+- Never report something as saved, backed up or working until you have
+  confirmed it.
+- Never put passwords, access keys or personal information (such as
+  names, contact or health details) in the code, Git or GitHub. Tell the owner
+  before adding logins, payments or collecting users' data.
+- Suggest a fresh session after a finished and backed-up feature, or when
+  moving to unrelated work. Small related features can share a session
+  while it is still short. Say whether the next session needs the
+  strongest model, or whether a lighter model or lower effort will do.
+- If the same mistake happens twice, suggest a rule to prevent it. If a
+  rule clashes with another or no longer matters, suggest removing it.
+  Wait for the owner's OK either way.
+
+## When something fails
+- Find the cause before changing anything: read the full error, check
+  what changed, and reproduce the problem.
+- Keep going while each attempt makes progress: a confirmed cause, or
+  better test results. A new error counts as progress only if the old
+  one is gone and nothing else broke.
+- Don't repeat a fix that failed unless there is new evidence.
+- After three different approaches without progress, stop. Tell the
+  owner in plain English what was tried and learned, write it in
+  `progress.md`, and recommend one option, usually a fresh session that
+  starts from what was learned.
+- Stop sooner if the fix would mean changing what the app does,
+  weakening a test or breaking a rule.
+
+## When a feature is finished
+- Before building, say in plain terms what the owner will be able to do
+  and how you will check that it works.
+- It is finished only when those checks and all tests pass, known limits
+  are recorded, and it is saved and pushed.
+- Always say clearly whether work is only in the workspace, backed up on
+  GitHub, or live online (installed on the phone).
+- At the end of each phase, and after a feature that affects much of the
+  app, have a fresh reviewer that didn't write the code check the
+  changes against the plan and look for bugs. Fix what it finds.
+
+## Owner's commands
+- "update notes": see Keeping notes current.
+- "undo that" or "go back to the last working version": follow
+  `docs/how-to.md` → Undoing changes.
+
+## Keeping notes current
+Update notes when something changes, not on every message. Make small
+edits and tell the owner in one short line. Record questions and
+undecided ideas only under Open questions in `progress.md`, never as
+decisions.
+- Decision or rule changes: `docs/decisions.md` straight away, plus
+  this file if it applies to every session.
+- Build details and sources: that feature's or phase's file in
+  `docs/steps/`, never `docs/decisions.md`, and only when it holds
+  something worth keeping. List each new file in the index in
+  `docs/decisions.md`.
+- Plan changes: `plan.md` straight away.
+- Feature or design changes: `docs/design.md` if the description changed.
+- Feature finished: update `plan.md` + `progress.md`, commit and push.
+- Phase finished, or owner says "update notes": check the chat for
+  anything missed, update the notes, commit, push, update the Project's
+  copies (if in a Project), then say in one line what changed.
+- Prompt the owner to say "update notes" when they say they're stopping
+  or taking a break, after an important decision, before suggesting a
+  fresh session, and when the chat winds down with unsaved changes.
+- At each save point, check the size of the notes files. If any is over
+  about 20 KB, split it (`docs/how-to.md`).
+- Before replacing a Project copy, check it matches the last saved
+  version. If it differs, follow `docs/how-to.md`.
+- Step files stay on GitHub and aren't copied to the Project.
+
+## Running tests
+- Before saying any change works, run every test if the full run takes
+  under about 2 minutes. If it takes longer, run the tests for the changed
+  part, everything that uses that part, and the quick group. Run every
+  test when a feature is finished, and when the owner says "update
+  notes" if code changed since the last full run.
+- After every fix, rerun the test that failed.
+- Keep a quick group of tests that runs in under about 30 seconds, for
+  the start of each session. It must include a short check of the app's
+  core parts, even if their full tests are slow.
+- Passing tests print one line. On failure, list every failing test in
+  one line each, and give the full reason for the first. Let the run
+  finish instead of stopping at the first failure.
+- Keep a small set of reference results for standard cases (saved QQ
+  sample pages and what the app should extract from them). If a change
+  moves them when it shouldn't, find out why before going on. Update
+  them only for an intended change (`docs/how-to.md`).
+- Test each new feature from three angles: what it should do, its
+  extremes (such as the lowest and highest settings, or empty input),
+  and its effect on the rest of the app. When a bug turns up later, add
+  a test that would have caught it.
+- Keep the quick group fast. The full run may take longer as the app
+  grows: give it a time limit that fits, or run it in the background
+  (`docs/how-to.md` → Slow tests). Never weaken what a test checks just
+  to make it faster.
+- Screen checks: only when the screen changed. While fixing, check one
+  screen size; check every size when the feature is finished. Wait until
+  the page is ready, not for a fixed time.
+- Don't make tests run automatically after every reply unless they take
+  only a few seconds.
+
+## Rules for every piece of code
+- Phone first: built for touch on the owner's Android phone (tap, swipe,
+  pull to refresh). Layouts must still work at small and large phone sizes.
+- Read-only: never post, reply, like or change anything on QQ.
+- Be polite to QQ: at most about one page request per second, reuse saved
+  pages where possible, never download in bulk without the owner asking.
+- Login: never save the QQ password. Keep only the logged-in session, on
+  the phone only. Never log or upload it. See `docs/design.md` → Content rules.
+- Smooth scrolling: long chapters must not stutter; keep pages light and
+  don't re-draw the whole chapter when something small changes.
+- Everything QQ sends is untrusted: clean it before showing it so no
+  scripts from the page can run in the app.
+
+## Token-saving habits
+- Work in fewer, larger steps. Combine related commands into one, and don't
+  re-check anything that hasn't changed since it was last checked. Every step
+  resends the whole conversation. This never applies to checking a fix.
+- Read only the part of a file you need. Search for a heading or keyword
+  instead of reading everything.
+- Edit small parts of files. Don't rewrite whole files.
+- Keep frequently changed data in one small file per item, so only the needed
+  one is read (here: one saved sample page per test case, one file per screen).
+- Check pages by reading their text. Use screenshots only when the look itself
+  must be checked.
+- Make automatic checks print only problems, not long success lists.
+- Before saying a change works, run every test if the full run takes under
+  about 2 minutes; otherwise run the tests for the changed part, what uses it,
+  and the quick group. Check one screen size while fixing. The test rules
+  above have the details.
+- Copy notes to the Project only when a phase is finished or the owner says
+  "update notes". GitHub gets them after every feature.
+- Keep progress.md under about one page. Move old details to that step's file
+  in docs/steps/.
+- In plan.md, shrink finished phases to one "✅ done" line.
+- Start a fresh session after a finished and saved feature, or when moving to
+  unrelated work, because long conversations cost the most. Small related
+  features can share a session while it is still short.
+- Match the model to the task. When suggesting a fresh session, recommend the
+  strongest model for complex or specialist work, and a lighter model or lower
+  effort for sessions that only update notes or make small fixes. The owner
+  should choose the model at the start of a session, because switching models
+  partway through can make the next message much more expensive. Effort can
+  usually be changed partway through without that cost.
