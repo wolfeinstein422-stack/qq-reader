@@ -33,6 +33,12 @@ Format: **date · decision.** Why.
   phone sizes, so layout problems are caught without a phone.
 - **2026-11-14 · Block outside scripts in the app (Content Security Policy).**
   Extra protection so nothing copied from QQ can run.
+- **2026-11-25 · Rules updated from setup guide v1.8.** Owner's choice:
+  helpers (subagents) on Haiku/Sonnet; reviewers on the strongest model;
+  a layout picture before each new screen; a failing test before every
+  bug fix; a Git label for each finished phase, used by "undo that";
+  prefer no add-ons. The medical-content rule was left out because it
+  doesn't apply to this app.
 
 ## Sources of outside material
 - None yet.

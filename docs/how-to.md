@@ -1,7 +1,8 @@
 # how-to.md — procedures read only when needed
 
 ## Undoing changes
-Say in plain English what would be lost and wait for OK. Then restore
+By default, go back to the most recent save where all tests passed. The
+owner can also name a phase label, such as `phase-1-done`. Say in plain English what would be lost and wait for OK. Then restore
 that version in a way that keeps the earlier history, and push it.
 
 ## Notes copies that differ

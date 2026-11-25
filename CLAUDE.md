@@ -95,14 +95,16 @@ costs more than a few tokens.
 
 ## When a feature is finished
 - Before building, say in plain terms what the owner will be able to do
-  and how you will check that it works.
+  and how you will check that it works. For a new screen, first show a
+  simple picture of the layout and wait for the owner's OK.
 - It is finished only when those checks and all tests pass, known limits
   are recorded, and it is saved and pushed.
 - Always say clearly whether work is only in the workspace, backed up on
   GitHub, or live online (installed on the phone).
 - At the end of each phase, and after a feature that affects much of the
-  app, have a fresh reviewer that didn't write the code check the
-  changes against the plan and look for bugs. Fix what it finds.
+  app, have a fresh reviewer on the strongest model, that didn't write
+  the code, check the changes against the plan and look for bugs. Fix
+  what it finds.
 
 ## Before giving the owner any APK (every version)
 - Give each release a version number (1.0, 1.1, …) and a short plain list
@@ -113,9 +115,23 @@ costs more than a few tokens.
   offline, and confirm the app never crashes or freezes.
 - Check for things that could harm the phone: no unneeded permissions, no
   endless background work or battery drain, storage use stays small.
-- A fresh reviewer that didn't write the code checks the release for bugs.
+- A fresh reviewer on the strongest model, that didn't write the code,
+  checks the release for bugs.
 - Only then share the APK. Keep the previous version's APK on GitHub so
   the owner can go back to it.
+
+## Helpers (subagents)
+- Use helpers whenever your judgement says they help. Choose each
+  helper's model for its job: Haiku for quick searching and reading,
+  Sonnet for anything harder. The end-of-phase reviewer uses the
+  strongest model.
+- Use helpers when tasks can run in parallel, need their own separate
+  context, or are independent and don't need to share progress. For
+  simple tasks, steps that depend on each other, single-file edits, or
+  work that needs context kept across steps, work directly instead.
+- Give each helper a complete brief, since it can't see this chat, and
+  ask for a short summary back.
+- Check what helpers return before relying on it.
 
 ## Owner's commands
 - "update notes": see Keeping notes current.
@@ -139,6 +155,8 @@ decisions.
 - Phase finished, or owner says "update notes": check the chat for
   anything missed, update the notes, commit, push, update the Project's
   copies (if in a Project), then say in one line what changed.
+- When a phase is finished, also label that version in Git (for example
+  `phase-1-done`) and push the label.
 - Prompt the owner to say "update notes" when they say they're stopping
   or taking a break, after an important decision, before suggesting a
   fresh session, and when the chat winds down with unsaved changes.
@@ -167,8 +185,9 @@ decisions.
   them only for an intended change (`docs/how-to.md`).
 - Test each new feature from three angles: what it should do, its
   extremes (such as the lowest and highest settings, or empty input),
-  and its effect on the rest of the app. When a bug turns up later, add
-  a test that would have caught it.
+  and its effect on the rest of the app.
+- When a bug turns up, first write a test that fails because of it, then
+  fix the bug so the test passes. Never change that test to make it pass.
 - Keep the quick group fast. The full run may take longer as the app
   grows: give it a time limit that fits, or run it in the background
   (`docs/how-to.md` → Slow tests). Never weaken what a test checks just
@@ -189,6 +208,9 @@ decisions.
   the phone only. Never log or upload it. See `docs/design.md` → Content rules.
 - Smooth scrolling: long chapters must not stutter; keep pages light and
   don't re-draw the whole chapter when something small changes.
+- Prefer no add-ons (ready-made code packages). Before adding one, check
+  that it really exists and is widely used, say why it's needed, and
+  record it in `docs/decisions.md`.
 - Everything QQ sends is untrusted: clean it before showing it so no
   scripts from the page can run in the app.
 
