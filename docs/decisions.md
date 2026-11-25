@@ -39,9 +39,25 @@ Format: **date · decision.** Why.
   bug fix; a Git label for each finished phase, used by "undo that";
   prefer no add-ons. The medical-content rule was left out because it
   doesn't apply to this app.
+- **2026-11-25 · Add-ons for the Android app: Capacitor 8 (core, android,
+  cli).** Already chosen; widely used for turning web apps into Android apps.
+- **2026-11-25 · Signing key made and locked by GitHub with the owner's
+  password secret.** Keeps the same key forever, so updates install over the
+  old app without losing data; the password never passes through the chat.
+- **2026-11-25 · Version numbers 0.x until the Phase 4 release (then 1.0).**
+  Early versions aren't finished apps.
+- **2026-11-25 · APKs published on the GitHub Releases page.** Easy download
+  on the phone; every older version stays available.
+- **2026-11-25 · No cloud backups of app data.** Keeps the QQ login and
+  reading data on the phone only (content rule).
+- **2026-11-25 · Crash check uses the ReactiveCircus Android emulator
+  runner on GitHub.** Most widely used way to run a pretend phone there.
 
 ## Sources of outside material
-- None yet.
+- Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
+- Capacitor Android setup and SystemBars options: capacitorjs.com docs and the
+  `@capacitor/cli` type definitions.
 
 ## Index of docs/steps/
 - `docs/steps/1.1-app-skeleton.md`: app shell, menu, theme, test setup.
+- `docs/steps/1.2-android-build.md`: Android wrapper, GitHub build, signing, crash check.

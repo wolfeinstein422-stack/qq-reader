@@ -45,6 +45,7 @@ else
   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
   git add "$LOCKED"
   git commit -m "Add locked app signing key (made by the GitHub build)" >/dev/null
+  git pull --rebase origin main
   git push origin HEAD:main
   echo "New signing key made, locked and saved to the project."
 fi

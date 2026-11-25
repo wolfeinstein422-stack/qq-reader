@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Simulated phone used only to test crash_check.py itself (not the app).
+Behaviour is switched with FAKE_* environment variables."""
+import json, os, sys
+st_path = os.environ['FAKE_STATE']
+st = json.load(open(st_path)) if os.path.exists(st_path) else {'tab': 'Forums', 'hist': [], 'rot': 0, 'dumps': 0, 'ui': False}
+TABS = ['Forums', 'Library', 'History', 'Account']
+E = os.environ.get
+a = sys.argv[1:]
+def save(): json.dump(st, open(st_path, 'w'))
+def xml():
+    w, h = (2400, 1080) if (st['rot'] and not E('FAKE_NO_ROTATE')) else (1080, 2400)
+    nodes = f'<node text="{st["tab"]}" content-desc="" bounds="[40,100][400,160]"/>'
+    bw = w // 4
+    for i, t in enumerate(TABS):
+        box = f'[{i*bw},{h-140}][{i*bw+bw},{h}]'
+        if E('FAKE_DUP'):  # button node plus its text child, as real WebViews report
+            nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
+        else:
+            nodes += f'<node text="" content-desc="{t}" bounds="{box}"/>'
+    return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{st['rot']}\"><node text=\"\" bounds=\"[0,0][{w},{h}]\">{nodes}</node></hierarchy>"
+if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG'); sys.exit()
+if a[0] == 'install': sys.exit()
+if a[0] == 'logcat':
+    if '-d' in a:
+        if '-b' in a and 'crash' in a: print(E('FAKE_CRASHLOG', ''))
+        else: print(E('FAKE_LOG', '11-25 10:00 1 1 I Something: ok'))
+    sys.exit()
+if a[0] == 'shell':
+    c = a[1]
+    if c.startswith('pidof'): print('' if E('FAKE_DEAD') else '1234')
+    elif c.startswith('getprop'): print('14')
+    elif c.startswith('dumpsys package'):
+        print('  requested permissions:\n    android.permission.INTERNET\n    app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' + E('FAKE_PERM', '') + '\n  install permissions:\n')
+    elif c.startswith('dumpsys meminfo'): print('  TOTAL PSS:   123456   TOTAL RSS: 1')
+    elif c.startswith('rm -f /sdcard/ui.xml'): st['ui'] = False
+    elif c.startswith('uiautomator dump'):
+        st['dumps'] += 1
+        if E('FAKE_STALE') and st['dumps'] > 3:
+            print('ERROR: could not get idle state.')
+        else:
+            st['ui'] = xml(); print('UI hierchary dumped to: /sdcard/ui.xml')
+    elif c.startswith('cat /sdcard/ui.xml'):
+        print(st['ui'] if st['ui'] else 'cat: /sdcard/ui.xml: No such file or directory')
+    elif c.startswith('input tap'):
+        x, y = map(int, c.split()[2:4])
+        w = 2400 if (st['rot'] and not E('FAKE_NO_ROTATE')) else 1080
+        if y > 900 and not E('FAKE_STUCK'):
+            st['hist'].append(st['tab']); st['tab'] = TABS[min(x // (w // 4), 3)]
+    elif 'KEYCODE_BACK' in c and st['hist']: st['tab'] = st['hist'].pop()
+    elif 'user_rotation 1' in c: st['rot'] = 1
+    elif 'user_rotation 0' in c: st['rot'] = 0
+    elif c.startswith('am force-stop'): st['tab'] = 'Forums'; st['hist'] = []
+    save()

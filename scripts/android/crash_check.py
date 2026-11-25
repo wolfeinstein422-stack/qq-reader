@@ -29,6 +29,12 @@ problems: list[str] = []
 shot_no = 0
 
 
+def pause(seconds: float) -> None:
+    # CRASH_CHECK_NO_WAIT is set only by this script's own tests (simulated phone).
+    if not os.environ.get('CRASH_CHECK_NO_WAIT'):
+        time.sleep(seconds)
+
+
 def adb(*args: str, check: bool = True, timeout: int = 60) -> str:
     r = subprocess.run(['adb', *args], capture_output=True, text=True, timeout=timeout)
     if check and r.returncode != 0:
@@ -60,19 +66,40 @@ def app_alive() -> bool:
     return sh(f'pidof {PKG}').strip() != ''
 
 
-def ui_nodes():
-    """Returns (text, (x, y) centre) for every on-screen element with text or a description."""
+unreadable_reported = False
+
+
+def read_screen():
+    """Reads the current screen fresh. Returns the parsed layout, or None if it can't be read.
+    The old reading is deleted first, so an old screen is never mistaken for the current one."""
+    global unreadable_reported
     for _ in range(3):
-        sh('uiautomator dump /sdcard/ui.xml', timeout=45)
-        xml = sh('cat /sdcard/ui.xml')
-        if '<hierarchy' in xml:
-            break
-        time.sleep(1)
-    else:
-        return []
-    try:
-        root = ET.fromstring(xml[xml.index('<?xml') if '<?xml' in xml else xml.index('<hierarchy'):])
-    except (ET.ParseError, ValueError):
+        sh('rm -f /sdcard/ui.xml')
+        result = sh('uiautomator dump /sdcard/ui.xml', timeout=45)
+        if 'dumped to' in result:
+            xml = sh('cat /sdcard/ui.xml')
+            try:
+                return ET.fromstring(xml[xml.index('<?xml') if '<?xml' in xml else xml.index('<hierarchy'):])
+            except (ET.ParseError, ValueError):
+                pass
+        pause(1)
+    if not unreadable_reported:
+        unreadable_reported = True
+        problem('screen could not be read (uiautomator failed)')
+    return None
+
+
+def screen_size():
+    root = read_screen()
+    first = root.find('node') if root is not None else None
+    m = re.match(r'\[0,0\]\[(\d+),(\d+)\]', first.get('bounds', '')) if first is not None else None
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def ui_nodes():
+    """Returns (text, (x, y) centre, box) for every on-screen element with text or a description."""
+    root = read_screen()
+    if root is None:
         return []
     nodes = []
     for n in root.iter('node'):
@@ -87,14 +114,19 @@ def ui_nodes():
 def wait_for(pred, what: str, timeout: float = 30):
     end = time.time() + timeout
     nodes = []
-    while time.time() < end:
-        nodes = ui_nodes()
-        if pred(nodes):
-            return nodes
+    tries = 0
+    while True:
         if not app_alive():
             problem(f'app stopped while waiting for {what}')
             return None
-        time.sleep(1)
+        nodes = ui_nodes()
+        if pred(nodes):
+            return nodes
+        tries += 1
+        # On the simulated phone (script tests) nothing changes by waiting, so 3 tries are enough.
+        if time.time() >= end or (os.environ.get('CRASH_CHECK_NO_WAIT') and (tries >= 3 or unreadable_reported)):
+            break
+        pause(1)
     problem(f'timed out waiting for {what} (saw: {sorted({n[0] for n in nodes})[:15]})')
     screenshot('timeout-' + re.sub(r'\W+', '-', what))
     return None
@@ -105,9 +137,26 @@ def menu_visible(nodes) -> bool:
     return all(t in labels for t in TABS)
 
 
+def menu_top(nodes) -> int:
+    """Top edge of the bottom menu: the highest of the four buttons' lowest labels."""
+    lowest = {}
+    for label, _, box in nodes:
+        if label in TABS and box[1] > lowest.get(label, -1):
+            lowest[label] = box[1]
+    return min(lowest.values()) if len(lowest) == 4 else 0
+
+
+def page_title(nodes):
+    """The page's title: the topmost tab name shown above the menu."""
+    top = menu_top(nodes)
+    above = [n for n in nodes if n[0] in TABS and n[2][3] <= top]
+    return min(above, key=lambda n: n[2][1])[0] if above else None
+
+
 def page_is(tab: str):
-    # The page title and the menu button both carry the name, so it appears at least twice.
-    return lambda nodes: menu_visible(nodes) and sum(1 for n in nodes if n[0] == tab) >= 2
+    # The menu can list a name more than once (button + its text), so the
+    # title above the menu is what shows which page is open.
+    return lambda nodes: menu_visible(nodes) and page_title(nodes) == tab
 
 
 def tap_tab(tab: str) -> None:
@@ -139,6 +188,7 @@ def main() -> int:
     print('Crash check on pretend phone:', sh('getprop ro.build.version.release').strip(), flush=True)
 
     adb('install', '-r', apk, timeout=180)
+    adb('logcat', '-G', '16M', check=False)  # big enough that early crashes aren't pushed out
     adb('logcat', '-c', check=False)
 
     # Permissions the app asks for
@@ -168,28 +218,33 @@ def main() -> int:
 
     # 4. Rotate to landscape and back
     sh('settings put system accelerometer_rotation 0')
+    before = screen_size()
     sh('settings put system user_rotation 1')
-    time.sleep(3)
-    if wait_for(menu_visible, 'menu after rotating', 20):
+    pause(3)
+    after = screen_size()
+    if not (before and after and before[0] < before[1] and after[0] > after[1]):
+        problem(f'screen did not rotate (size before {before}, after {after})')
+    elif wait_for(menu_visible, 'menu after rotating', 20):
         screenshot('landscape')
         visit_all_pages('landscape')
     sh('settings put system user_rotation 0')
-    time.sleep(3)
+    pause(3)
     wait_for(menu_visible, 'menu after rotating back', 20)
 
     # 5. Offline
     sh('svc wifi disable'); sh('svc data disable')
     sh('cmd connectivity airplane-mode enable')
-    time.sleep(3)
+    pause(3)
     visit_all_pages('offline')
-    launch()  # reopen while offline
+    sh(f'am force-stop {PKG}')
+    launch()  # fresh start while offline
     wait_for(menu_visible, 'menu after reopening offline', 30)
     sh('cmd connectivity airplane-mode disable')
     sh('svc wifi enable'); sh('svc data enable')
 
     # 6. Background and back
     sh('input keyevent KEYCODE_HOME')
-    time.sleep(3)
+    pause(3)
     launch()
     wait_for(menu_visible, 'menu after returning from background', 30)
 
@@ -208,7 +263,7 @@ def main() -> int:
 
     # 8. Nothing left running in the background after leaving the app
     sh('input keyevent KEYCODE_HOME')
-    time.sleep(3)
+    pause(3)
     jobs = [l for l in sh('dumpsys jobscheduler').splitlines() if PKG in l and 'JOB #' in l]
     if jobs:
         problem(f'background jobs scheduled: {jobs[:3]}')
@@ -226,7 +281,7 @@ def main() -> int:
 
 
 def finish() -> int:
-    log = adb('logcat', '-d', check=False, timeout=60)
+    log = adb('logcat', '-d', check=False, timeout=60) + '\n' + adb('logcat', '-b', 'crash', '-d', check=False, timeout=60)
     with open(f'{OUT}/logcat.txt', 'w') as f:
         f.write(log)
     lines = log.splitlines()
@@ -242,7 +297,7 @@ def finish() -> int:
             break
     if not app_alive() and not problems:
         launch()
-        time.sleep(3)
+        pause(3)
         if not app_alive():
             problem('app is not running at the end of the check')
 

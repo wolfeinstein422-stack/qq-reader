@@ -1,0 +1,62 @@
+"""Tests for the crash check script itself, using a simulated phone (fake/adb).
+Each case says whether the crash check must pass or fail."""
+import os, subprocess, sys, tempfile, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def run_check(**fake):
+    with tempfile.TemporaryDirectory() as d:
+        env = {**os.environ, 'PATH': f'{HERE}/fake:' + os.environ['PATH'], 'FAKE_STATE': f'{d}/state.json',
+               'CRASH_CHECK_NO_WAIT': '1', **fake}
+        r = subprocess.run([sys.executable, f'{HERE}/crash_check.py', 'app.apk'], cwd=d, env=env,
+                           capture_output=True, text=True, timeout=300)
+        return r.returncode, r.stdout + r.stderr
+
+
+class CrashCheck(unittest.TestCase):
+    def assertPasses(self, **fake):
+        code, out = run_check(**fake)
+        self.assertEqual(code, 0, out)
+
+    def assertFails(self, expect, **fake):
+        code, out = run_check(**fake)
+        self.assertNotEqual(code, 0, f'should have failed: {out}')
+        self.assertIn(expect, out)
+
+    def test_healthy_app_passes(self):
+        self.assertPasses()
+
+    def test_healthy_app_with_doubled_menu_labels_passes(self):
+        self.assertPasses(FAKE_DUP='1')
+
+    def test_pages_not_changing_fails_even_with_doubled_menu_labels(self):
+        self.assertFails('timed out waiting for Library page', FAKE_DUP='1', FAKE_STUCK='1')
+
+    def test_stale_screen_reading_is_not_trusted(self):
+        self.assertFails('screen could not be read', FAKE_STALE='1')
+
+    def test_screen_not_rotating_fails(self):
+        self.assertFails('did not rotate', FAKE_NO_ROTATE='1')
+
+    def test_extra_permission_fails(self):
+        self.assertFails('unexpected permissions', FAKE_PERM='\n    android.permission.CAMERA')
+
+    def test_our_crash_fails(self):
+        self.assertFails('crash/freeze', FAKE_LOG='E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: app.qqreader.reader, PID: 1')
+
+    def test_our_crash_in_crash_buffer_fails(self):
+        self.assertFails('crash/freeze', FAKE_CRASHLOG='E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: app.qqreader.reader, PID: 1')
+
+    def test_other_app_crash_is_ignored(self):
+        self.assertPasses(FAKE_LOG='E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: com.android.systemui, PID: 1')
+
+    def test_page_error_fails(self):
+        self.assertFails('page error', FAKE_LOG='11-25 10:00:00.000 1 1 E Capacitor/Console: File: x - Line 1 - Msg: Uncaught TypeError')
+
+    def test_app_not_running_fails(self):
+        self.assertFails('app stopped', FAKE_DEAD='1')
+
+
+if __name__ == '__main__':
+    unittest.main()

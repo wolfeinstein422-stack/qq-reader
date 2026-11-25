@@ -74,7 +74,18 @@ function screens() {
   return { name: 'screens', ok: failed.length === 0 && !crash, total, failed, crash: crash || undefined, secs: r.secs };
 }
 
-const results = mode === 'quick' ? [unit(true)] : mode === 'screens' ? [screens()] : [unit(false), screens()];
+/** Tests for the Android crash check script (simulated phone). */
+function crashCheckScript() {
+  const r = run('python3', ['-m', 'unittest', 'scripts/android/test_crash_check.py']);
+  const text = (r.stderr || '') + (r.stdout || '');
+  const total = Number(/Ran (\d+) test/.exec(text)?.[1] ?? 0);
+  const failed = [...text.matchAll(/^(?:FAIL|ERROR): (\S+)/gm)].map((m) => ({ title: `crash-check script › ${m[1]}`, why: text.split(/^={10,}$/m).slice(1).join('\n').slice(0, 4000) }));
+  const ok = r.status === 0 && /^OK/m.test(text);
+  return { name: 'crash-check script', ok, total, failed, crash: ok || failed.length ? undefined : text.slice(-3000), secs: r.secs };
+}
+
+const results =
+  mode === 'quick' ? [unit(true)] : mode === 'screens' ? [screens()] : [unit(false), screens(), crashCheckScript()];
 
 const strip = (s) => String(s ?? '').replace(/\u001b\[[0-9;]*m/g, '');
 const allFailed = results.flatMap((r) => r.failed);
