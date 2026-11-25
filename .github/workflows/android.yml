@@ -1,0 +1,152 @@
+# Builds the Android app (APK) on every save to GitHub, then checks it on a
+# pretend phone. A version tag (v0.1, v0.2, ...) also publishes the APK on the
+# Releases page, after every check has passed. Older releases are kept.
+name: Android build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: All tests
+        run: scripts/ci/run-step.sh "Tests" npm test
+
+  build:
+    name: Build APK
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # only to save the locked signing key the first time
+    outputs:
+      version: ${{ steps.info.outputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - name: Build web part
+        run: scripts/ci/run-step.sh "Web build" bash -c "npm run build && npx cap sync android"
+      - name: Signing key
+        run: scripts/ci/signing-key.sh
+        env:
+          APP_SIGNING_PASSWORD: ${{ secrets.APP_SIGNING_PASSWORD }}
+      - name: Build Android app
+        working-directory: android
+        run: ../scripts/ci/run-step.sh "Android build" ./gradlew --no-daemon assembleRelease
+        env:
+          QQ_KEYSTORE_PASSWORD: ${{ secrets.APP_SIGNING_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+      - name: Check the APK
+        id: info
+        run: |
+          set -euo pipefail
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          VERSION=$(node -p "require('./package.json').version")
+          perms=$("$BT/aapt2" dump permissions "$APK" | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | sort)
+          unexpected=$(echo "$perms" | grep -vx -e android.permission.INTERNET -e app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION || true)
+          if [ -n "$unexpected" ]; then
+            echo "::error title=Unexpected permissions::$(echo $unexpected)"; exit 1
+          fi
+          "$BT/apksigner" verify "$APK"
+          cert=$("$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -1)
+          size=$(du -k "$APK" | cut -f1)
+          mkdir -p out && cp "$APK" "out/qq-reader-$VERSION.apk"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Build OK: version $VERSION (build ${{ github.run_number }}), ${size} KB, permissions: $(echo $perms), key SHA-256 $cert"
+          {
+            echo "### QQ Reader $VERSION (build ${{ github.run_number }})"
+            echo "- Size: ${size} KB"
+            echo "- Permissions: $(echo $perms)"
+            echo "- Signing key fingerprint (SHA-256): \`$cert\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: out/*.apk
+          retention-days: 30
+
+  crash-check:
+    name: Crash check on pretend phone
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: out
+      - name: Allow the pretend phone to run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run crash check
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: crash-check-screenshots-and-log
+          path: crash-check-output/
+          retention-days: 14
+
+  release:
+    name: Publish on Releases page
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, crash-check]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: out
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          notes="docs/releases/$TAG.md"
+          [ -f "$notes" ] || { echo "::error title=Release notes missing::$notes not found"; exit 1; }
+          scripts/ci/run-step.sh "Publish" gh release create "$TAG" out/*.apk --title "QQ Reader $TAG" --notes-file "$notes" --verify-tag
