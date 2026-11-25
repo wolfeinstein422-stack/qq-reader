@@ -8,7 +8,8 @@ _Last updated: 14 November 2026_
   Library, History, Account) with "Coming soon" pages; tests and screen
   checks set up. Details: docs/steps/1.1-app-skeleton.md.
 - Step 1.2: Android app built, signed and crash-checked on GitHub on every
-  save; version 0.1 published on the Releases page. Back button fixed (found
+  save; all checks pass for version 0.1 (not yet on the Releases page:
+  this workspace can't create version labels on GitHub; owner to choose how). Back button fixed (found
   by the crash check). Two independent reviews done. Signing key locked with
   the owner's GitHub secret. Details: docs/steps/1.2-android-build.md.
 
