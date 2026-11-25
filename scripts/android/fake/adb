@@ -32,6 +32,7 @@ if a[0] == 'shell':
     elif c.startswith('getprop'): print('14')
     elif c.startswith('dumpsys package'):
         print('  requested permissions:\n    android.permission.INTERNET\n    app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' + E('FAKE_PERM', '') + '\n  install permissions:\n')
+    elif c.startswith('dumpsys activity services'): print(E('FAKE_SERVICES', '  (nothing)'))
     elif c.startswith('dumpsys meminfo'): print('  TOTAL PSS:   123456   TOTAL RSS: 1')
     elif c.startswith('rm -f /sdcard/ui.xml'): st['ui'] = False
     elif c.startswith('uiautomator dump'):

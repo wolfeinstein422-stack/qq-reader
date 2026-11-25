@@ -54,6 +54,12 @@ class CrashCheck(unittest.TestCase):
     def test_page_error_fails(self):
         self.assertFails('page error', FAKE_LOG='11-25 10:00:00.000 1 1 E Capacitor/Console: File: x - Line 1 - Msg: Uncaught TypeError')
 
+    def test_borrowed_web_viewer_service_is_ignored(self):
+        self.assertPasses(FAKE_SERVICES='ACTIVITY MANAGER SERVICES\n  * ServiceRecord{1a2b u0 com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}\n    app=ProcessRecord{3c u0a99 app.qqreader.reader}')
+
+    def test_our_own_background_service_fails(self):
+        self.assertFails('background service', FAKE_SERVICES='  * ServiceRecord{1a2b u0 app.qqreader.reader/.SyncService}')
+
     def test_app_not_running_fails(self):
         self.assertFails('app stopped', FAKE_DEAD='1')
 

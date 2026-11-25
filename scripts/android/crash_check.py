@@ -248,6 +248,15 @@ def main() -> int:
     launch()
     wait_for(menu_visible, 'menu after returning from background', 30)
 
+    # 6b. Back on the first page tucks the app away without closing or crashing
+    sh(f'am force-stop {PKG}')
+    launch()
+    if wait_for(page_is('Forums'), 'Forums after fresh start', 30):
+        sh('input keyevent KEYCODE_BACK')
+        pause(2)
+        launch()
+        wait_for(menu_visible, 'menu after Back on the first page and reopening', 30)
+
     # 7. Many fast taps on the menu buttons
     coords = {}
     for label, c, _ in sorted(ui_nodes(), key=lambda n: n[1][1]):
@@ -267,9 +276,11 @@ def main() -> int:
     jobs = [l for l in sh('dumpsys jobscheduler').splitlines() if PKG in l and 'JOB #' in l]
     if jobs:
         problem(f'background jobs scheduled: {jobs[:3]}')
-    services = sh(f'dumpsys activity services {PKG}')
-    if 'ServiceRecord' in services:
-        problem('a background service is running after leaving the app')
+    # Only services that belong to this app count; the phone's built-in web
+    # viewer runs its own helper services on the app's behalf.
+    ours = [f'{p}/{c}' for p, c in re.findall(r'ServiceRecord\{\S+ u\d+ ([\w.]+)/(\S+?)\}', sh(f'dumpsys activity services {PKG}')) if p == PKG]
+    if ours:
+        problem(f'a background service is running after leaving the app: {ours}')
     mem = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', sh(f'dumpsys meminfo {PKG}'))
     if mem:
         kb = int(mem.group(1) or mem.group(2))

@@ -52,6 +52,10 @@ Format: **date · decision.** Why.
   reading data on the phone only (content rule).
 - **2026-11-25 · Crash check uses the ReactiveCircus Android emulator
   runner on GitHub.** Most widely used way to run a pretend phone there.
+- **2026-11-25 · Add-on: @capacitor/app (official Capacitor plugin).** The
+  pretend-phone check found that without it the phone's Back button closes
+  the app. Now Back goes to the previous page; on the first page it tucks the
+  app away (like other Android apps) instead of closing it.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
