@@ -76,6 +76,14 @@ class CrashCheck(unittest.TestCase):
     def test_play_services_restart_every_time_fails(self):
         self.assertFails('app stopped', FAKE_DYING='always')
 
+    def test_other_part_of_phone_not_responding_is_waited_out(self):
+        code, out = run_check(FAKE_SYSTEM_ANR='1')
+        self.assertEqual(code, 0, out)
+        self.assertIn("pressed Wait", out)
+
+    def test_our_app_not_responding_fails(self):
+        self.assertFails("QQ Reader isn't responding", FAKE_APP_ANR='1')
+
     def test_app_not_running_fails(self):
         self.assertFails('app stopped', FAKE_DEAD='1')
 

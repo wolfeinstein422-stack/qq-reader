@@ -105,8 +105,33 @@ def _screen_size_once():
     return (int(m.group(1)), int(m.group(2))) if m else None
 
 
+app_froze_reported = False
+
+
 def ui_nodes():
-    """Returns (text, (x, y) centre, box) for every on-screen element with text or a description."""
+    """Returns (text, (x, y) centre, box) for every on-screen element with text or a description.
+    A "not responding" box from another part of the phone is dismissed with Wait;
+    one naming this app counts as a freeze."""
+    global app_froze_reported
+    for _ in range(5):
+        nodes = _ui_nodes_once()
+        box = next((n for n in nodes if "isn't responding" in n[0] or 'is not responding' in n[0]), None)
+        if not box:
+            return nodes
+        if 'QQ Reader' in box[0]:
+            if not app_froze_reported:
+                app_froze_reported = True
+                problem("QQ Reader isn't responding (the app froze)")
+            return nodes
+        wait = next((n for n in nodes if n[0] == 'Wait'), None)
+        print(f'  ({box[0]}: pressed Wait)', flush=True)
+        if wait:
+            sh(f'input tap {wait[1][0]} {wait[1][1]}')
+        pause(3)
+    return nodes
+
+
+def _ui_nodes_once():
     root = read_screen()
     if root is None:
         return []
