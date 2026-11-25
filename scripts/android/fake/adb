@@ -41,14 +41,18 @@ if a[0] == 'logcat':
     if '-c' in a:
         st['attempt'] = st.get('attempt', 0) + 1; save()
     if '-d' in a and env_dying() and not ('-b' in a):
-        print(DYING); sys.exit()
+        print(DYING); print(E('FAKE_LOG_FIRST', '')); sys.exit()
     if '-d' in a:
         if '-b' in a and 'crash' in a: print(E('FAKE_CRASHLOG', ''))
         else: print(E('FAKE_LOG', '11-25 10:00 1 1 I Something: ok'))
     sys.exit()
 if a[0] == 'shell':
     c = a[1]
-    if c.startswith('pidof app'): print('' if (E('FAKE_DEAD') or env_dying()) else '1234')
+    if c.startswith('pidof app'): print('' if (E('FAKE_DEAD') or env_dying() or st.get('closed')) else '1234')
+    elif c.startswith('dumpsys window'):
+        print('  mCurrentFocus=Window{1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity}' if (st.get('bg') or st.get('closed'))
+              else '  mCurrentFocus=Window{2 u0 app.qqreader.reader/app.qqreader.reader.MainActivity}')
+    elif c.startswith('am start'): st['bg'] = False; st['closed'] = False
     elif c.startswith('pidof'): print('999')
     elif c.startswith('getprop'): print('14')
     elif c.startswith('dumpsys package'):
@@ -73,6 +77,10 @@ if a[0] == 'shell':
         if y > 900 and not E('FAKE_STUCK'):
             st['hist'].append(st['tab']); st['tab'] = TABS[min(x // (w // 4), 3)]
     elif 'KEYCODE_BACK' in c and st['hist']: st['tab'] = st['hist'].pop()
+    elif 'KEYCODE_BACK' in c:  # first page: app tucked away, or closed if FAKE_BACK_CLOSES
+        if E('FAKE_BACK_CLOSES'): st['closed'] = True; st['tab'] = 'Forums'
+        else: st['bg'] = True
+    elif 'KEYCODE_HOME' in c: st['bg'] = True
     elif 'user_rotation 1' in c: st['rot'] = 1
     elif 'user_rotation 0' in c: st['rot'] = 0
     elif c.startswith('am force-stop'): st['tab'] = 'Forums'; st['hist'] = []

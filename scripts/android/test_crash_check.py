@@ -76,6 +76,16 @@ class CrashCheck(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn('Google Play Services restarted', out)
 
+    def test_real_crash_is_not_hidden_by_the_redo(self):
+        self.assertFails('crash/freeze', FAKE_DYING='once',
+                         FAKE_LOG_FIRST='E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: app.qqreader.reader, PID: 1')
+
+    def test_unusual_service_record_still_counts(self):
+        self.assertFails('background service', FAKE_SERVICES='  * ServiceRecord{1a2b u0 app.qqreader.reader/.SyncService c:app.qqreader.reader}')
+
+    def test_back_on_first_page_closing_the_app_fails(self):
+        self.assertFails('Back on the first page closed the app', FAKE_BACK_CLOSES='1')
+
     def test_play_services_restart_every_time_fails(self):
         self.assertFails('app stopped', FAKE_DYING='always')
 

@@ -229,6 +229,10 @@ def main() -> int:
     print('Crash check on pretend phone:', sh('getprop ro.build.version.release').strip(), flush=True)
 
     settle()
+    # Start from a clean phone: app closed, upright, online.
+    sh(f'am force-stop {PKG}')
+    sh('settings put system user_rotation 0')
+    sh('cmd connectivity airplane-mode disable'); sh('svc wifi enable'); sh('svc data enable')
     adb('install', '-r', apk, timeout=180)
     adb('logcat', '-G', '16M', check=False)  # big enough that early crashes aren't pushed out
     adb('logcat', '-c', check=False)
@@ -296,6 +300,10 @@ def main() -> int:
     if wait_for(page_is('Forums'), 'Forums after fresh start', 30):
         sh('input keyevent KEYCODE_BACK')
         pause(2)
+        if not app_alive():
+            problem('Back on the first page closed the app (should tuck it away)')
+        elif PKG in (re.search(r'mCurrentFocus=.*', sh('dumpsys window')) or [''])[0]:
+            problem("Back on the first page didn't tuck the app away")
         launch()
         wait_for(menu_visible, 'menu after Back on the first page and reopening', 30)
 
@@ -318,12 +326,16 @@ def main() -> int:
     jobs = [l for l in sh('dumpsys jobscheduler').splitlines() if PKG in l and 'JOB #' in l]
     if jobs:
         problem(f'background jobs scheduled: {jobs[:3]}')
-    # Only services that belong to this app count; the phone's built-in web
-    # viewer runs its own helper services on the app's behalf.
-    # The page renderer (org.chromium.*) runs under the app's name but only
-    # while the app is open; it isn't background work.
-    ours = [f'{p}/{c}' for p, c in re.findall(r'ServiceRecord\{\S+ u\d+ ([\w.]+)/(\S+?)\}', sh(f'dumpsys activity services {PKG}'))
-            if p == PKG and not c.startswith('org.chromium.')]
+    # Only services that belong to this app count; the page renderer
+    # (org.chromium.*) runs under the app's name only while the app is open.
+    records = re.findall(r'ServiceRecord\{[^}]*\}', sh(f'dumpsys activity services {PKG}'))
+    ours = []
+    for rec in records:
+        m = re.search(r' u\d+ ([\w.]+)/([^\s}]+)', rec)
+        if not m:
+            problem(f'could not read a service record: {rec[:120]}')
+        elif m.group(1) == PKG and not m.group(2).startswith('org.chromium.'):
+            ours.append(f'{m.group(1)}/{m.group(2)}')
     if ours:
         problem(f'a background service is running after leaving the app: {ours}')
     mem = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', sh(f'dumpsys meminfo {PKG}'))
@@ -394,12 +406,29 @@ def attempt() -> int:
         return finish() or 1
 
 
+# Problems that are never excused by a Play Services restart.
+REAL_FAULTS = ('crash/freeze', 'page error', "QQ Reader isn't responding", 'unexpected permissions',
+               'background service', 'could not read a service', 'Back on the first page', 'memory use high')
+
+
+def reset() -> None:
+    global unreadable_reported, app_froze_reported, last_lines
+    problems.clear()
+    unreadable_reported = app_froze_reported = False
+    last_lines = []
+
+
 if __name__ == '__main__':
     code = attempt()
-    if code and any(PLAY_SERVICES_KILL.search(l) for l in last_lines):
+    excusable = code and not any(p.startswith(REAL_FAULTS) for p in problems)
+    if excusable and any(PLAY_SERVICES_KILL.search(l) for l in last_lines):
+        first = list(problems)
+        os.replace(f'{OUT}/logcat.txt', f'{OUT}/logcat-attempt1.txt')
         print('Note: Google Play Services restarted on the pretend phone and Android closed the app '
-              'with it (not the app\'s fault). Redoing the whole check once.', flush=True)
-        problems.clear()
-        unreadable_reported = False
+              "with it (not the app's fault). First attempt's problems, for the record:", flush=True)
+        for p in first:
+            print(f'    (attempt 1) {p}')
+        print('Redoing the whole check once.', flush=True)
+        reset()
         attempt()
     sys.exit(report())
