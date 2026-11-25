@@ -68,6 +68,14 @@ class CrashCheck(unittest.TestCase):
     def test_our_own_background_service_fails(self):
         self.assertFails('background service', FAKE_SERVICES='  * ServiceRecord{1a2b u0 app.qqreader.reader/.SyncService}')
 
+    def test_play_services_restart_once_is_retried_and_passes(self):
+        code, out = run_check(FAKE_DYING='once')
+        self.assertEqual(code, 0, out)
+        self.assertIn('Google Play Services restarted', out)
+
+    def test_play_services_restart_every_time_fails(self):
+        self.assertFails('app stopped', FAKE_DYING='always')
+
     def test_app_not_running_fails(self):
         self.assertFails('app stopped', FAKE_DEAD='1')
 

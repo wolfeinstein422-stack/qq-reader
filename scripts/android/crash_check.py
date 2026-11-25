@@ -191,11 +191,25 @@ def launch() -> None:
     sh(f'am start -W -n {PKG}/.MainActivity', timeout=90)
 
 
+def settle() -> None:
+    """Waits for a freshly started pretend phone to calm down: Google Play
+    Services must keep the same process for 30 seconds (max ~3 minutes)."""
+    last, steady = None, 0
+    for _ in range(18):
+        pid = sh('pidof com.google.android.gms.persistent').strip()
+        steady = steady + 1 if pid and pid == last else 0
+        if steady >= 3:
+            return
+        last = pid
+        pause(10)
+
+
 def main() -> int:
     apk = sys.argv[1]
     os.makedirs(OUT, exist_ok=True)
     print('Crash check on pretend phone:', sh('getprop ro.build.version.release').strip(), flush=True)
 
+    settle()
     adb('install', '-r', apk, timeout=180)
     adb('logcat', '-G', '16M', check=False)  # big enough that early crashes aren't pushed out
     adb('logcat', '-c', check=False)
@@ -303,11 +317,16 @@ def main() -> int:
     return finish()
 
 
+last_lines: list[str] = []
+
+
 def finish() -> int:
+    global last_lines
     log = adb('logcat', '-d', check=False, timeout=60) + '\n' + adb('logcat', '-b', 'crash', '-d', check=False, timeout=60)
     with open(f'{OUT}/logcat.txt', 'w') as f:
         f.write(log)
     lines = log.splitlines()
+    last_lines = lines
     for i, l in enumerate(lines):
         crash = 'FATAL EXCEPTION' in l and any(f'Process: {PKG}' in x for x in lines[i:i + 3])
         if crash or f'ANR in {PKG}' in l:
@@ -324,6 +343,11 @@ def finish() -> int:
         if not app_alive():
             problem('app is not running at the end of the check')
 
+    return 1 if problems else 0
+
+
+def report() -> int:
+    lines = last_lines
     if problems:
         # The phone's own log lines about the app, to show the real cause.
         clues = [l.strip()[:220] for l in lines if (PKG in l or 'chromium' in l.lower() or 'lowmemorykiller' in l)
@@ -338,9 +362,25 @@ def finish() -> int:
     return 0
 
 
-if __name__ == '__main__':
+# Android closed the app because Google Play Services on the pretend phone
+# restarted (common just after it starts up) — not the app's fault.
+PLAY_SERVICES_KILL = re.compile(r'Killing \d+:' + re.escape(PKG) + r'/\S+ .*in dying proc com\.google\.android\.gms')
+
+
+def attempt() -> int:
     try:
-        sys.exit(main())
+        return main()
     except Exception as e:  # report setup errors clearly
         problem(f'check could not run: {e}')
-        sys.exit(finish() or 1)
+        return finish() or 1
+
+
+if __name__ == '__main__':
+    code = attempt()
+    if code and any(PLAY_SERVICES_KILL.search(l) for l in last_lines):
+        print('Note: Google Play Services restarted on the pretend phone and Android closed the app '
+              'with it (not the app\'s fault). Redoing the whole check once.', flush=True)
+        problems.clear()
+        unreadable_reported = False
+        attempt()
+    sys.exit(report())

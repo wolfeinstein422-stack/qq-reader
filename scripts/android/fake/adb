@@ -3,7 +3,10 @@
 Behaviour is switched with FAKE_* environment variables."""
 import json, os, sys
 st_path = os.environ['FAKE_STATE']
-st = json.load(open(st_path)) if os.path.exists(st_path) else {'tab': 'Forums', 'hist': [], 'rot': 0, 'dumps': 0, 'ui': False}
+st = json.load(open(st_path)) if os.path.exists(st_path) else {'tab': 'Forums', 'hist': [], 'rot': 0, 'dumps': 0, 'ui': False, 'attempt': 0}
+DYING = 'I ActivityManager: Killing 3131:app.qqreader.reader/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent'
+def env_dying():  # Google Play Services restarting kills the app (FAKE_DYING=once|always)
+    return E('FAKE_DYING') == 'always' or (E('FAKE_DYING') == 'once' and st.get('attempt', 0) <= 1)
 TABS = ['Forums', 'Library', 'History', 'Account']
 E = os.environ.get
 a = sys.argv[1:]
@@ -22,13 +25,18 @@ def xml():
 if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG'); sys.exit()
 if a[0] == 'install': sys.exit()
 if a[0] == 'logcat':
+    if '-c' in a:
+        st['attempt'] = st.get('attempt', 0) + 1; save()
+    if '-d' in a and env_dying() and not ('-b' in a):
+        print(DYING); sys.exit()
     if '-d' in a:
         if '-b' in a and 'crash' in a: print(E('FAKE_CRASHLOG', ''))
         else: print(E('FAKE_LOG', '11-25 10:00 1 1 I Something: ok'))
     sys.exit()
 if a[0] == 'shell':
     c = a[1]
-    if c.startswith('pidof'): print('' if E('FAKE_DEAD') else '1234')
+    if c.startswith('pidof app'): print('' if (E('FAKE_DEAD') or env_dying()) else '1234')
+    elif c.startswith('pidof'): print('999')
     elif c.startswith('getprop'): print('14')
     elif c.startswith('dumpsys package'):
         print('  requested permissions:\n    android.permission.INTERNET\n    app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' + E('FAKE_PERM', '') + '\n  install permissions:\n')
