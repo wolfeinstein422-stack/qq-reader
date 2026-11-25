@@ -90,6 +90,15 @@ def read_screen():
 
 
 def screen_size():
+    for _ in range(5):  # the screen may be mid-turn for a moment
+        size = _screen_size_once()
+        if size:
+            return size
+        pause(2)
+    return None
+
+
+def _screen_size_once():
     root = read_screen()
     first = root.find('node') if root is not None else None
     m = re.match(r'\[0,0\]\[(\d+),(\d+)\]', first.get('bounds', '')) if first is not None else None
@@ -278,7 +287,10 @@ def main() -> int:
         problem(f'background jobs scheduled: {jobs[:3]}')
     # Only services that belong to this app count; the phone's built-in web
     # viewer runs its own helper services on the app's behalf.
-    ours = [f'{p}/{c}' for p, c in re.findall(r'ServiceRecord\{\S+ u\d+ ([\w.]+)/(\S+?)\}', sh(f'dumpsys activity services {PKG}')) if p == PKG]
+    # The page renderer (org.chromium.*) runs under the app's name but only
+    # while the app is open; it isn't background work.
+    ours = [f'{p}/{c}' for p, c in re.findall(r'ServiceRecord\{\S+ u\d+ ([\w.]+)/(\S+?)\}', sh(f'dumpsys activity services {PKG}'))
+            if p == PKG and not c.startswith('org.chromium.')]
     if ours:
         problem(f'a background service is running after leaving the app: {ours}')
     mem = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', sh(f'dumpsys meminfo {PKG}'))
@@ -313,6 +325,13 @@ def finish() -> int:
             problem('app is not running at the end of the check')
 
     if problems:
+        # The phone's own log lines about the app, to show the real cause.
+        clues = [l.strip()[:220] for l in lines if (PKG in l or 'chromium' in l.lower() or 'lowmemorykiller' in l)
+                 and re.search(r'has died|Kill|kill|ANR|crash|Crash|FATAL|Force finishing|\sE\s|\sF\s|\sW\s|died|Start proc', l)]
+        if clues:
+            print('Phone log about the app (last 30):')
+            for l in clues[-30:]:
+                print('    ' + l)
         print(f'✘ Crash check found {len(problems)} problem(s)')
         return 1
     print('✔ Crash check passed: all pages, Back, rotation, offline, background, fast taps — no crashes or freezes')

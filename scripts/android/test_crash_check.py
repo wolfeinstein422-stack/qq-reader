@@ -57,6 +57,14 @@ class CrashCheck(unittest.TestCase):
     def test_borrowed_web_viewer_service_is_ignored(self):
         self.assertPasses(FAKE_SERVICES='ACTIVITY MANAGER SERVICES\n  * ServiceRecord{1a2b u0 com.google.android.webview/org.chromium.content.app.SandboxedProcessService0:0}\n    app=ProcessRecord{3c u0a99 app.qqreader.reader}')
 
+    def test_page_renderer_running_under_our_name_is_ignored(self):
+        self.assertPasses(FAKE_SERVICES='  * ServiceRecord{9f u0 app.qqreader.reader/org.chromium.content.app.SandboxedProcessService0:0}')
+
+    def test_problems_come_with_phone_log_lines_about_the_app(self):
+        code, out = run_check(FAKE_STUCK='1', FAKE_LOG='11-25 10:00 I ActivityManager: Process app.qqreader.reader (pid 1234) has died: fg TOP')
+        self.assertNotEqual(code, 0)
+        self.assertIn('has died', out)
+
     def test_our_own_background_service_fails(self):
         self.assertFails('background service', FAKE_SERVICES='  * ServiceRecord{1a2b u0 app.qqreader.reader/.SyncService}')
 
