@@ -39,6 +39,9 @@ class CrashCheck(unittest.TestCase):
     def test_screen_not_rotating_fails(self):
         self.assertFails('did not rotate', FAKE_NO_ROTATE='1')
 
+    def test_rotation_seen_when_camera_hole_shifts_the_app(self):
+        self.assertPasses(FAKE_CUTOUT='1')
+
     def test_extra_permission_fails(self):
         self.assertFails('unexpected permissions', FAKE_PERM='\n    android.permission.CAMERA')
 

@@ -32,7 +32,9 @@ def xml():
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
         else:
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"/>'
-    return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{st['rot']}\"><node text=\"\" bounds=\"[0,0][{w},{h}]\">{nodes}</node></hierarchy>"
+    rot = 0 if E('FAKE_NO_ROTATE') else st['rot']
+    left = 80 if (rot and E('FAKE_CUTOUT')) else 0  # landscape app area shifted clear of a camera hole
+    return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{rot}\"><node text=\"\" bounds=\"[{left},0][{w},{h}]\">{nodes}</node></hierarchy>"
 if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG'); sys.exit()
 if a[0] == 'install': sys.exit()
 if a[0] == 'logcat':

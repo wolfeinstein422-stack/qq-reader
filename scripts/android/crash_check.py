@@ -89,20 +89,14 @@ def read_screen():
     return None
 
 
-def screen_size():
+def screen_rotation():
+    """The screen's turn as Android reports it: 0 = upright, 1 or 3 = sideways."""
     for _ in range(5):  # the screen may be mid-turn for a moment
-        size = _screen_size_once()
-        if size:
-            return size
+        root = read_screen()
+        if root is not None and root.get('rotation') is not None:
+            return int(root.get('rotation'))
         pause(2)
     return None
-
-
-def _screen_size_once():
-    root = read_screen()
-    first = root.find('node') if root is not None else None
-    m = re.match(r'\[0,0\]\[(\d+),(\d+)\]', first.get('bounds', '')) if first is not None else None
-    return (int(m.group(1)), int(m.group(2))) if m else None
 
 
 app_froze_reported = False
@@ -266,12 +260,12 @@ def main() -> int:
 
     # 4. Rotate to landscape and back
     sh('settings put system accelerometer_rotation 0')
-    before = screen_size()
+    before = screen_rotation()
     sh('settings put system user_rotation 1')
     pause(3)
-    after = screen_size()
-    if not (before and after and before[0] < before[1] and after[0] > after[1]):
-        problem(f'screen did not rotate (size before {before}, after {after})')
+    after = screen_rotation()
+    if before != 0 or after not in (1, 3):
+        problem(f'screen did not rotate (turn before {before}, after {after})')
     elif wait_for(menu_visible, 'menu after rotating', 20):
         screenshot('landscape')
         visit_all_pages('landscape')
