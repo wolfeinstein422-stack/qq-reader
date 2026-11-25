@@ -56,6 +56,9 @@ Format: **date · decision.** Why.
   pretend-phone check found that without it the phone's Back button closes
   the app. Now Back goes to the previous page; on the first page it tucks the
   app away (like other Android apps) instead of closing it.
+- **2026-11-26 · GitHub publishes each new version by itself, after every
+  check passes.** Claude's workspace can't create version labels on GitHub;
+  owner approved letting the build create them.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
