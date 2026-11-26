@@ -17,11 +17,21 @@ the file map in `CLAUDE.md` and any index that lists the files.
 
 ## Slow tests
 Time each test file. Speed up the slowest first, or move them to a slow
-group that runs only when a feature is finished. For a long run, set a
+group that runs only with full testing. For a long run, set a
 time limit that fits, or run it in the background and check once at
-the end. Don't keep checking on it.
+the end. Don't keep checking on it. For checks that run on GitHub after
+an upload, wait with one background command that ends when they finish,
+then show only the result and any errors.
 
-## Updating reference results
-Update them only for an intended change, such as a feature the owner
-approved. Say in plain English which results moved and why, record it
-in `docs/decisions.md`, then save the new results.
+## Reference results
+If a change moves them when it shouldn't, find out why before going on.
+Never guess new ones: run once, print the real values, check that they
+make sense, then save them. Update them only for an intended change,
+such as a feature the owner approved. Say in plain English which results
+moved and why, record it in `docs/decisions.md`, then save the new ones.
+
+## Screen checks
+While fixing, check one screen size. With full testing, check every
+size. Wait until the page is ready, not for a fixed time. I can't see the
+owner's phone, so for anything only the phone shows, ask the owner to
+check, one thing at a time.

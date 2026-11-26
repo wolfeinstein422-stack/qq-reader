@@ -74,6 +74,15 @@ Format: **date · decision.** Why.
 - **2026-11-26 · Notes merged.** The two rules above were first written only
   in the Project's copies (that chat couldn't reach GitHub); owner chose to
   merge them with GitHub's newer step 1.2 notes into both copies.
+- **2026-11-26 · Rules updated from setup guide v2.0, merged with this
+  project's rules.** Owner's choice. New: light vs full testing (ask before
+  each feature; full for releases), "passes tests" until the owner confirms
+  on the phone, a "Not yet checked by owner" list, one GitHub run per
+  feature, fix flaky tests at once, made-up test data, log files for build
+  output, check the session's abilities at the start, new how-to sections
+  (reference results, screen checks). Kept from this project: release
+  checks, Early versions, Avoiding long waits. Left out again: the
+  medical-content rule (doesn't apply).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

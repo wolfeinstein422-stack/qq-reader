@@ -23,7 +23,9 @@ installable Android app with Capacitor; the APK is built by GitHub Actions.
 1. If the workspace has unsaved work, keep it. Then check whether the
    code is up to date with GitHub, and download it only if it's missing
    or out of date. If that fails, tell the owner and don't build until
-   it's fixed.
+   it's fixed. Check what this session can actually do (edit files, run
+   commands, save to GitHub, write to the Project) and tell the owner
+   plainly about anything it can't.
 2. Read `plan.md` (current step) and `progress.md` (handoff).
 3. Once app code exists, run the quick tests, not the full run. If
    anything fails, tell the owner before starting new work.
@@ -38,7 +40,7 @@ installable Android app with Capacitor; the APK is built by GitHub Actions.
 | `docs/design.md` | Features, look, devices, tech explained simply, content rules, later-phase steps | Building or changing a feature, or starting a new phase |
 | `docs/decisions.md` | Every decision and why; sources; index of step files | Owner asks "why did we…?", or before changing an earlier decision |
 | `docs/steps/` | One file per feature or phase: build details, sources, limits | Working on or asked about that step |
-| `docs/how-to.md` | Occasional procedures: undoing changes, notes copies that differ, splitting a large file, slow tests, reference results | When that situation comes up |
+| `docs/how-to.md` | Occasional procedures: undoing changes, notes copies that differ, splitting a large file, slow tests, reference results, screen checks | When that situation comes up |
 
 If unsure whether an unread file matters, read it. Missing a rule
 costs more than a few tokens.
@@ -99,16 +101,22 @@ costs more than a few tokens.
 - Before building, say in plain terms what the owner will be able to do
   and how you will check that it works. For a new screen, first show a
   simple picture of the layout and wait for the owner's OK.
-- It is finished only when those checks and all tests pass, known limits
-  are recorded, and it is saved and pushed.
+- It is finished only when its agreed tests pass (Running tests), known
+  limits are recorded, and it is saved and pushed.
 - Always say clearly whether work is only in the workspace, backed up on
-  GitHub, or live online (installed on the phone).
-- At the end of each phase, and after a feature that affects much of the
-  app, have a fresh reviewer on the strongest model, that didn't write
-  the code, check the changes against the plan and look for bugs. Fix
-  what it finds.
+  GitHub, or live online (installed on the phone). I can't run the app on
+  the owner's phone, so say "passes tests" until the owner confirms it
+  works there.
+- If the owner postpones their own check, list it under "Not yet checked
+  by owner" in `progress.md`, and remind them before a phase is finished.
+- With full testing, have a fresh reviewer on the strongest model, that
+  didn't write the code, check the changes against the plan and look
+  for bugs. Fix what it finds.
+- The GitHub checks run after each upload, so review and fix before
+  uploading, so they run once per feature.
 
 ## Before giving the owner any APK (every version)
+Every release gets full testing (Running tests), plus:
 - Give each release a version number (1.0, 1.1, …) and a short plain list
   of what changed.
 - All tests pass, and the Android build succeeds.
@@ -127,7 +135,8 @@ Owner's choice (26 Nov 2026): while the app has only placeholder pages,
 full release care costs hours for little gain.
 - Release check: all tests, the Android build, the permission check and
   one passing crash check. Skip the strongest-model reviewer unless the
-  change touches signing, login, stored data or security.
+  change touches signing, login, stored data or security. Features before
+  then get light testing unless the owner asks for full.
 - Failing test first still applies to real app bugs. For problems that only
   happen on the pretend phone (emulator quirks), fix them and note them in
   the step file; add a test only if the same problem comes back.
@@ -142,8 +151,9 @@ full release care costs hours for little gain.
   upload once. Don't upload after each single fix.
 - After any upload or version label, confirm it reached GitHub before
   waiting on a build.
-- No long fixed pauses. Check build status about every 30 seconds and
-  give up waiting after about 20 minutes, then report.
+- No long fixed pauses. Wait with one background command that ends when
+  the checks finish (`docs/how-to.md` → Slow tests); give up after about
+  20 minutes, then report.
 - Run reviewers in the background while other work continues.
 - Keep the crash check's own tests out of everyday `npm test`; run them
   when the crash check script changes.
@@ -153,15 +163,15 @@ full release care costs hours for little gain.
 ## Helpers (subagents)
 - Use helpers whenever your judgement says they help. Choose each
   helper's model for its job: Haiku for quick searching and reading,
-  Sonnet for anything harder. The end-of-phase reviewer uses the
-  strongest model.
+  Sonnet for anything harder. The reviewer uses the strongest model.
 - Use helpers when tasks can run in parallel, need their own separate
   context, or are independent and don't need to share progress. For
   simple tasks, steps that depend on each other, single-file edits, or
   work that needs context kept across steps, work directly instead.
 - Give each helper a complete brief, since it can't see this chat, and
   ask for a short summary back.
-- Check what helpers return before relying on it.
+- Check what helpers return before relying on it, especially specialist
+  facts.
 
 ## Owner's commands
 - "update notes": see Keeping notes current.
@@ -197,11 +207,16 @@ decisions.
 - Step files stay on GitHub and aren't copied to the Project.
 
 ## Running tests
-- Before saying any change works, run every test if the full run takes
-  under about 2 minutes. If it takes longer, run the tests for the changed
-  part, everything that uses that part, and the quick group. Run every
-  test when a feature is finished, and when the owner says "update
-  notes" if code changed since the last full run.
+- Before building a feature, say whether it is major (it changes core
+  parts, affects much of the app, or changes facts people rely on) or
+  minor, and ask the owner whether it needs full testing. Do full
+  testing only for a major feature the owner agrees on, and for every
+  release (Before giving the owner any APK).
+- Light testing (every other feature): the tests for the changed part,
+  everything that uses that part, and the quick group.
+- Full testing: every test, every screen size, the GitHub crash check on
+  the pretend phone, and the fresh reviewer. When a phase is finished,
+  ask the owner again whether it needs full testing.
 - After every fix, rerun the test that failed.
 - Keep a quick group of tests that runs in under about 30 seconds, for
   the start of each session. It must include a short check of the app's
@@ -211,20 +226,22 @@ decisions.
   finish instead of stopping at the first failure.
 - Keep a small set of reference results for standard cases (saved QQ
   sample pages and what the app should extract from them). If a change
-  moves them when it shouldn't, find out why before going on. Update
-  them only for an intended change (`docs/how-to.md`).
+  moves them, follow `docs/how-to.md` → Reference results.
 - Test each new feature from three angles: what it should do, its
   extremes (such as the lowest and highest settings, or empty input),
   and its effect on the rest of the app.
 - When a bug turns up, first write a test that fails because of it, then
   fix the bug so the test passes. Never change that test to make it pass.
+- If a test passes and fails without any change, fix it straight away.
+  Never ignore it or rerun it until it passes.
+- Tests use made-up data or public QQ sample pages, never the owner's
+  login, account or personal details.
 - Keep the quick group fast. The full run may take longer as the app
   grows: give it a time limit that fits, or run it in the background
   (`docs/how-to.md` → Slow tests). Never weaken what a test checks just
   to make it faster.
-- Screen checks: only when the screen changed. While fixing, check one
-  screen size; check every size when the feature is finished. Wait until
-  the page is ready, not for a fixed time.
+- Screen checks: only when the screen changed. Follow `docs/how-to.md`
+  → Screen checks.
 - Don't make tests run automatically after every reply unless they take
   only a few seconds.
 
@@ -256,21 +273,12 @@ decisions.
 - Check pages by reading their text. Use screenshots only when the look itself
   must be checked.
 - Make automatic checks print only problems, not long success lists.
-- Before saying a change works, run every test if the full run takes under
-  about 2 minutes; otherwise run the tests for the changed part, what uses it,
-  and the quick group. Check one screen size while fixing. The test rules
-  above have the details.
-- Copy notes to the Project only when a phase is finished or the owner says
-  "update notes". GitHub gets them after every feature.
+- Downloads, installs and builds: send all their output to a log file and
+  show only errors and the result.
 - Keep progress.md under about one page. Move old details to that step's file
   in docs/steps/.
 - In plan.md, shrink finished phases to one "✅ done" line.
-- Start a fresh session after a finished and saved feature, or when moving to
-  unrelated work, because long conversations cost the most. Small related
-  features can share a session while it is still short.
-- Match the model to the task. When suggesting a fresh session, recommend the
-  strongest model for complex or specialist work, and a lighter model or lower
-  effort for sessions that only update notes or make small fixes. The owner
-  should choose the model at the start of a session, because switching models
-  partway through can make the next message much more expensive. Effort can
-  usually be changed partway through without that cost.
+- Long conversations cost the most, so suggest fresh sessions as the owner's
+  rules say. Recommend the strongest model for complex or specialist work, and
+  a lighter model or lower effort for notes or small fixes. Switching models
+  partway through a session can cost much more; effort can usually be changed.

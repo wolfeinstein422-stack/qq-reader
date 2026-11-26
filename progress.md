@@ -12,12 +12,15 @@ _Last updated: 26 November 2026_
   itself after all checks pass). Back button fixed (found by the crash
   check). Signing key locked with the owner's GitHub secret. Details:
   docs/steps/1.2-android-build.md.
-- Notes merged (26 Nov): new rules "Early versions" and "Avoiding long
-  waits" (CLAUDE.md) now in both GitHub and Project copies.
+- Rules (26 Nov): "Early versions" and "Avoiding long waits" merged from the
+  Project; then setup guide v2.0 merged in (light/full testing etc.).
 
 ## Half-done or broken
-- Nothing broken. Waiting for the owner to confirm 0.1 installs and works
-  on the phone.
+- Nothing broken.
+
+## Not yet checked by owner
+- Version 0.1 (passes tests): installs on the phone; pages, rotation and
+  Back work there.
 
 ## Next
 1. Make the build match the 26 Nov rules (needs owner's OK on the plan):
