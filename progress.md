@@ -12,6 +12,9 @@ _Last updated: 26 November 2026_
   itself after all checks pass). Back button fixed (found by the crash
   check). Signing key locked with the owner's GitHub secret. Details:
   docs/steps/1.2-android-build.md.
+- Build follows the 26 Nov rules: crash check only for new versions or
+  Android/check changes; saved pretend phone; crash check script tests in
+  `npm run test:crash-check`.
 - Rules (26 Nov): "Early versions" and "Avoiding long waits" merged from the
   Project; then setup guide v2.0 merged in (light/full testing etc.).
 
@@ -23,12 +26,7 @@ _Last updated: 26 November 2026_
   Back work there.
 
 ## Next
-1. Make the build match the 26 Nov rules (needs owner's OK on the plan):
-   crash check only before a release or when the crash check or Android
-   setup changes; save the pretend phone after its first start (emulator
-   snapshot cache) so it boots faster; move the crash-check script tests
-   (~110 s) out of `npm test` into their own command.
-2. Step 1.3: forum sections and thread lists (layout picture first).
+1. Step 1.3: forum sections and thread lists (layout picture first).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,

@@ -15,6 +15,8 @@ installable Android app with Capacitor; the APK is built by GitHub Actions.
 - All tests: `npm test`
 - One test file: `npx vitest run path/to/file.test.ts`
 - Screen check: `npm run screens`
+- Crash check script's own tests (~2 min): `npm run test:crash-check`
+  (run when `scripts/android/` changes; GitHub runs them before each crash check)
 - Android app (APK): built automatically on GitHub on every push. To release,
   raise the version in `package.json` and add `docs/releases/vX.Y.md`; after
   every check passes, GitHub posts it on the Releases page by itself

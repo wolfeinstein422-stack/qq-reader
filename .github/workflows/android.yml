@@ -1,6 +1,8 @@
-# Builds the Android app (APK) on every save to GitHub, then checks it on a
-# pretend phone. A version tag (v0.1, v0.2, ...) also publishes the APK on the
-# Releases page, after every check has passed. Older releases are kept.
+# On every save to GitHub: run the tests and build the Android app (APK).
+# The pretend-phone crash check runs only before publishing a new version, or
+# when the Android setup, the crash check or these build steps changed.
+# A new version (docs/releases/vX.Y.md for the package.json version, not yet
+# published) goes on the Releases page after every check passed. Old ones stay.
 name: Android build
 
 on:
@@ -17,6 +19,39 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  decide:
+    name: Decide what to run
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.d.outputs.release }}
+      crash_check: ${{ steps.d.outputs.crash_check }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: d
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          TAG="v${version%.0}"
+          release=false
+          if [ -f "docs/releases/$TAG.md" ] && ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then release=true; fi
+          # Files that change the Android app's setup or how it is checked.
+          watched='^(android/|scripts/android/|scripts/ci/|\.github/workflows/|capacitor\.config\.ts$|package\.json$|package-lock\.json$)'
+          changed=true
+          if [ "${GITHUB_EVENT_NAME}" = "push" ] && [ "${GITHUB_REF_TYPE}" = "branch" ] && [ -n "${BEFORE:-}" ] \
+             && ! echo "$BEFORE" | grep -qx '0*' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            if git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE "$watched"; then changed=true; else changed=false; fi
+          fi
+          crash_check=false
+          if [ "$release" = true ] || [ "$changed" = true ]; then crash_check=true; fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "crash_check=$crash_check" >> "$GITHUB_OUTPUT"
+          echo "Version $TAG: new release=$release; Android setup or checks changed=$changed; crash check=$crash_check"
+
   tests:
     name: Tests
     runs-on: ubuntu-latest
@@ -98,11 +133,14 @@ jobs:
 
   crash-check:
     name: Crash check on pretend phone
-    needs: build
+    needs: [build, decide]
+    if: needs.decide.outputs.crash_check == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
+      - name: Crash check script's own tests
+        run: scripts/ci/run-step.sh "Crash check script tests" node scripts/run-tests.mjs crash-check
       - uses: actions/download-artifact@v8
         with:
           name: apk
@@ -112,6 +150,30 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # A saved copy of the pretend phone, already started once, so later
+      # checks skip the slow first start-up.
+      - name: Saved pretend phone
+        uses: actions/cache@v5
+        id: avd-cache
+        with:
+          path: |
+            ~/.android/avd/*
+            ~/.android/adb*
+          key: avd-api34-google_apis-x86_64-pixel_6-3cores-4g-v1
+      - name: First start of the pretend phone (saved for next time)
+        if: steps.avd-cache.outputs.cache-hit != 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          force-avd-creation: false
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: echo "Pretend phone started and saved."
       - name: Run crash check
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -121,8 +183,9 @@ jobs:
           profile: pixel_6
           cores: 3
           ram-size: 4096M
+          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk'
       - uses: actions/upload-artifact@v7
         if: always()
@@ -135,8 +198,8 @@ jobs:
     # Publishes a version once: when docs/releases/v<version>.md exists and
     # that version isn't on the Releases page yet. Runs only after every check passed.
     name: Publish on Releases page
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
-    needs: [build, crash-check]
+    needs: [build, crash-check, decide]
+    if: needs.decide.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -160,7 +223,7 @@ jobs:
           if [ ! -f "$notes" ]; then
             echo "No release notes for $TAG yet: nothing to publish."; exit 0
           fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" >/dev/null 2>&1; then
             echo "$TAG is already published: nothing to do."; exit 0
           fi
           scripts/ci/run-step.sh "Publish" gh release create "$TAG" out/*.apk --title "QQ Reader $TAG" --notes-file "$notes" --target "$GITHUB_SHA"

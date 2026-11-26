@@ -1,6 +1,6 @@
 // Runs the tests and prints a short summary:
 //   passing → one line; failing → one line per failed test + full reason for the first.
-// Usage: node scripts/run-tests.mjs quick | all | screens
+// Usage: node scripts/run-tests.mjs quick | all | screens | crash-check
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 
@@ -84,8 +84,13 @@ function crashCheckScript() {
   return { name: 'crash-check script', ok, total, failed, crash: ok || failed.length ? undefined : text.slice(-3000), secs: r.secs };
 }
 
+// The crash check script's own tests (~110 s) run on their own: when that
+// script changes, and on GitHub before every pretend-phone check.
 const results =
-  mode === 'quick' ? [unit(true)] : mode === 'screens' ? [screens()] : [unit(false), screens(), crashCheckScript()];
+  mode === 'quick' ? [unit(true)]
+  : mode === 'screens' ? [screens()]
+  : mode === 'crash-check' ? [crashCheckScript()]
+  : [unit(false), screens()];
 
 const strip = (s) => String(s ?? '').replace(/\u001b\[[0-9;]*m/g, '');
 const allFailed = results.flatMap((r) => r.failed);

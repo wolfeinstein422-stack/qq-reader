@@ -12,7 +12,8 @@
     "test": "node scripts/run-tests.mjs all",
     "test:quick": "node scripts/run-tests.mjs quick",
     "screens": "node scripts/run-tests.mjs screens",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:crash-check": "node scripts/run-tests.mjs crash-check"
   },
   "repository": {
     "type": "git",
