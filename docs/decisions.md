@@ -59,6 +59,21 @@ Format: **date · decision.** Why.
 - **2026-11-26 · GitHub publishes each new version by itself, after every
   check passes.** Claude's workspace can't create version labels on GitHub;
   owner approved letting the build create them.
+- **2026-11-26 · Lighter release check for early versions.** Owner's choice.
+  Step 1.2's last reply took a couple of hours, mostly waiting on about 8
+  GitHub runs to fix emulator-only quirks and two strongest-model reviews,
+  all for placeholder pages. Until real QQ content is shown: no extra
+  reviewer unless signing/login/data/security changes; emulator quirks
+  fixed without a new test unless they recur. See CLAUDE.md → Early versions.
+- **2026-11-26 · Rules to avoid long build waits.** Owner's choice. Crash
+  check only before releases or when Android setup changes; batch fixes into
+  one upload; confirm uploads reached GitHub before waiting; no long fixed
+  pauses; reviewers in the background; crash-check script tests out of
+  everyday `npm test`; ask the owner past ~3 GitHub runs in one reply. See
+  CLAUDE.md → Avoiding long waits on GitHub builds.
+- **2026-11-26 · Notes merged.** The two rules above were first written only
+  in the Project's copies (that chat couldn't reach GitHub); owner chose to
+  merge them with GitHub's newer step 1.2 notes into both copies.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

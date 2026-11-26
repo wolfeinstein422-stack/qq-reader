@@ -15,7 +15,9 @@ installable Android app with Capacitor; the APK is built by GitHub Actions.
 - All tests: `npm test`
 - One test file: `npx vitest run path/to/file.test.ts`
 - Screen check: `npm run screens`
-- Android app (APK): built automatically on GitHub on every push (Actions tab)
+- Android app (APK): built automatically on GitHub on every push. To release,
+  raise the version in `package.json` and add `docs/releases/vX.Y.md`; after
+  every check passes, GitHub posts it on the Releases page by itself
 
 ## Start of every session
 1. If the workspace has unsaved work, keep it. Then check whether the
@@ -116,9 +118,37 @@ costs more than a few tokens.
 - Check for things that could harm the phone: no unneeded permissions, no
   endless background work or battery drain, storage use stays small.
 - A fresh reviewer on the strongest model, that didn't write the code,
-  checks the release for bugs.
+  checks the release for bugs (see Early versions for when this is skipped).
 - Only then share the APK. Keep the previous version's APK on GitHub so
   the owner can go back to it.
+
+## Early versions (until the app shows real QQ content)
+Owner's choice (26 Nov 2026): while the app has only placeholder pages,
+full release care costs hours for little gain.
+- Release check: all tests, the Android build, the permission check and
+  one passing crash check. Skip the strongest-model reviewer unless the
+  change touches signing, login, stored data or security.
+- Failing test first still applies to real app bugs. For problems that only
+  happen on the pretend phone (emulator quirks), fix them and note them in
+  the step file; add a test only if the same problem comes back.
+- The full release rules apply again from the first version that shows
+  real QQ content (step 1.3 onward), and to every login or security change.
+
+## Avoiding long waits on GitHub builds
+- Normal uploads run tests and the build only. The pretend-phone crash
+  check runs before a release, or when the crash check or Android setup
+  changed.
+- Batch fixes: read every problem one run reports, fix them together,
+  upload once. Don't upload after each single fix.
+- After any upload or version label, confirm it reached GitHub before
+  waiting on a build.
+- No long fixed pauses. Check build status about every 30 seconds and
+  give up waiting after about 20 minutes, then report.
+- Run reviewers in the background while other work continues.
+- Keep the crash check's own tests out of everyday `npm test`; run them
+  when the crash check script changes.
+- If one reply would need more than about 3 GitHub runs, stop, tell the
+  owner what's happening and how long it may take, and ask before going on.
 
 ## Helpers (subagents)
 - Use helpers whenever your judgement says they help. Choose each

@@ -30,6 +30,9 @@
 - Dark theme only (for now). Clean, uncluttered, reading-first.
 - Teal highlight colour (to be changeable later).
 - Bottom menu: Forums, Library, History, Account.
+- App icon: two teal book spines on dark; dark start-up screen.
+- Phone Back button: goes to the previous page; on the first page it tucks
+  the app away instead of closing it.
 - Smooth, stutter-free scrolling in very long chapters.
 
 ## Devices
@@ -46,6 +49,8 @@
   in a small database on the phone only.
 - **GitHub Actions:** GitHub's free robot that builds the Android install file
   (APK) every time new code is saved, so nothing needs installing on a laptop.
+  Each new version is posted on the repo's Releases page for download on the
+  phone; older versions stay there.
 - **Tests (Vitest):** small automatic checks that the app reads QQ pages
   correctly, using saved sample pages.
 - **Git:** saves a snapshot of the project each time we finish something, so we
@@ -55,6 +60,7 @@
 ## Content rules
 - Never save the QQ password; keep only the login session, on the phone only.
 - Never upload the session, account details or reading history anywhere.
+  App data is kept out of Google backups and phone-to-phone transfers.
 - Request QQ pages gently (about one per second at most).
 - Clean every QQ page before showing it, so no scripts from it can run.
 - QQ's content belongs to its authors; saved chapters stay on the phone for
