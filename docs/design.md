@@ -49,6 +49,8 @@
   password). Stay logged in until Log out. No app lock for now. Blank picture
   in the recent-apps screen. Logged out: normal sections plus a "Log in to
   see more sections" line.
+- Account page: real QQ profile picture, name, join date, message count,
+  links to Library and History; Log out at the bottom with "Are you sure?".
 - App icon: two teal book spines on dark; dark start-up screen.
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.

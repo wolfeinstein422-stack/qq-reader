@@ -100,6 +100,12 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Step 1.5 login choices.** Owner's choice: QQ's own login
   page inside the app, so the password never passes through app code; stay
   logged in until Log out; no app lock for now; blank recent-apps picture.
+- **2026-11-29 · Step 1.6 Account page approved.** Owner's choice: real
+  profile picture (one image), name, join date, message count, Library and
+  History links, Log out with a confirm question.
+- **2026-11-29 · Phases marked by their last version instead of a
+  `phase-N-done` label.** Claude's workspace can't push labels; GitHub
+  already labels each version. Owner's choice.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

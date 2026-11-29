@@ -30,16 +30,13 @@ _Last updated: 29 November 2026_
 1. Step 1.3: forum sections, thread lists and side bar. Layout approved
    29 Nov (docs/design.md → Look and feel). Full testing (real QQ content).
 2. Step 1.4: thread page; layout approved 29 Nov (same place).
-3. Step 1.5: login choices made 29 Nov (same place).
+3. Steps 1.5 and 1.6: choices made 29 Nov (same place). All Phase 1
+   choices are made; step 1.7 (Search QQ) details can wait until it is built.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.
-- Rule clash: "label each finished phase in Git (phase-1-done)" can't be
-  done from Claude's workspace (it can't push labels). Suggested fix: let the
-  GitHub build add the phase label, like it does for versions. Needs the
-  owner's OK.
 
 ## Reminders
 - Logged-out QQ pages can be fetched from the workspace for test samples;

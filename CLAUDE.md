@@ -197,8 +197,9 @@ decisions.
 - Phase finished, or owner says "update notes": check the chat for
   anything missed, update the notes, commit, push, update the Project's
   copies (if in a Project), then say in one line what changed.
-- When a phase is finished, also label that version in Git (for example
-  `phase-1-done`) and push the label.
+- When a phase is finished, end it with a new app version; its version label
+  (added by GitHub) marks the phase. Note it in `plan.md` (e.g. "Phase 1 =
+  v0.6").
 - Prompt the owner to say "update notes" when they say they're stopping
   or taking a break, after an important decision, before suggesting a
   fresh session, and when the chat winds down with unsaved changes.

@@ -2,7 +2,8 @@
 
 ## Undoing changes
 By default, go back to the most recent save where all tests passed. The
-owner can also name a phase label, such as `phase-1-done`. Say in plain English what would be lost and wait for OK. Then restore
+owner can also name a version (such as `v0.6`) or a phase; `plan.md` says
+which version ended each phase. Say in plain English what would be lost and wait for OK. Then restore
 that version in a way that keeps the earlier history, and push it.
 
 ## Notes copies that differ
