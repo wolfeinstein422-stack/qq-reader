@@ -128,3 +128,4 @@ Format: **date · decision.** Why.
 - `docs/steps/1.1-app-skeleton.md`: app shell, menu, theme, test setup.
 - `docs/steps/1.2-android-build.md`: Android wrapper, GitHub build, signing, crash check.
 - `docs/steps/1.3-forums.md`: forums, thread lists, side bar, how QQ is read.
+- `docs/steps/1.4-thread-page.md`: thread page, post cleaning, pictures.
