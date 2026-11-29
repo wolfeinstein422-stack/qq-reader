@@ -30,6 +30,7 @@ _Last updated: 29 November 2026_
 1. Step 1.3: forum sections, thread lists and side bar. Layout approved
    29 Nov (docs/design.md → Look and feel). Full testing (real QQ content).
 2. Step 1.4: thread page; layout approved 29 Nov (same place).
+3. Step 1.5: login choices made 29 Nov (same place).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,

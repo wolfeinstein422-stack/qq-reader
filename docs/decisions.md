@@ -97,6 +97,9 @@ Format: **date · decision.** Why.
   stories open on page 1, chat threads on the newest page; pictures shown;
   initials instead of profile pictures (fewer QQ requests); likes and
   reaction counts shown (read-only).
+- **2026-11-29 · Step 1.5 login choices.** Owner's choice: QQ's own login
+  page inside the app, so the password never passes through app code; stay
+  logged in until Log out; no app lock for now; blank recent-apps picture.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

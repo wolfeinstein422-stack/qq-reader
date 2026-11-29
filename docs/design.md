@@ -45,6 +45,10 @@
   until tapped; pictures shown. Opens on page 1 for stories, newest page for
   chat threads (until step 2.2 remembers the spot). Previous / Go to page… /
   Next at the bottom.
+- Login: QQ's own login page shown inside the app (the app never sees the
+  password). Stay logged in until Log out. No app lock for now. Blank picture
+  in the recent-apps screen. Logged out: normal sections plus a "Log in to
+  see more sections" line.
 - App icon: two teal book spines on dark; dark start-up screen.
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.
