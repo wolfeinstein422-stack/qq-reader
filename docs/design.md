@@ -14,6 +14,7 @@
 - Text settings: size, font, line spacing.
 - Hide images and/or spoilers (option).
 - Word search inside the current page.
+- Search QQ for stories by title.
 - Save chapters to read offline.
 - Library of the owner's stories.
 - Reading history.
@@ -31,7 +32,13 @@
 - Teal highlight colour (to be changeable later).
 - Bottom menu: Forums, Library, History, Account. Hidden while reading a
   chapter or thread; a setting keeps it always shown.
-- Side bar (slides in from the left) for extra items; contents to be agreed.
+- Side bar (menu icon or swipe from the left edge): favourite forums (star a
+  forum to add it), recent stories, Search QQ, Settings, Log in / Log out.
+  Each item appears once its feature exists.
+- Forums page: sections grouped like QQ (Writing, Off-topic, …) with thread
+  count and latest activity. Thread list: title, author, chapters, replies,
+  last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
+  endless scrolling (gentler on QQ).
 - App icon: two teal book spines on dark; dark start-up screen.
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.

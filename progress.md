@@ -27,14 +27,13 @@ _Last updated: 29 November 2026_
   Back work there.
 
 ## Next
-1. Step 1.3: forum sections and thread lists (layout picture first).
+1. Step 1.3: forum sections, thread lists and side bar. Layout approved
+   29 Nov (docs/design.md → Look and feel). Full testing (real QQ content).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.
-- Side bar contents (decided: side bar + bottom menu, see decisions.md):
-  what goes in it is still undecided.
 - Rule clash: "label each finished phase in Git (phase-1-done)" can't be
   done from Claude's workspace (it can't push labels). Suggested fix: let the
   GitHub build add the phase label, like it does for versions. Needs the

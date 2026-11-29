@@ -89,6 +89,10 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Keep the bottom menu and add a side bar for extra items;
   bottom menu hides while reading, with a setting to keep it always shown.**
   Owner's choice (option 2 of 3). More reading room without losing one-tap jumps.
+- **2026-11-29 · Side bar holds favourite forums, recent stories, Search QQ,
+  Settings, Log in / Log out; step 1.3 layout approved with page buttons.**
+  Owner's choice. Page buttons ask QQ for fewer pages than endless scrolling.
+  Search QQ added to the plan as step 1.7.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
