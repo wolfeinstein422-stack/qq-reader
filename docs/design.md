@@ -39,7 +39,7 @@
 - Side bar (☰ button, top left; no swipe from the left edge, which is
   Android's Back gesture): favourite forums (star a forum to add it), recent
   stories, Search QQ, Settings, Log in / Log out. Each item appears once its
-  feature exists (now: favourites, Log in / Log out).
+  feature exists (now: Search QQ, favourites, Log in / Log out).
 - Forums page: sections grouped like QQ (Writing, Off-topic, …) with thread
   count and latest activity. Thread list: title, author, words (QQ's list
   shows words, not chapter counts), replies, last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
@@ -84,7 +84,7 @@
 - **Tests (Vitest):** small automatic checks that the app reads QQ pages
   correctly, using saved sample pages.
 - **Git:** saves a snapshot of the project each time we finish something, so we
-  can go back. GitHub keeps a private copy online. To see saved versions, the
+  can go back. GitHub keeps a copy online (public since 29 Nov 2026). To see saved versions, the
   command is `git log --oneline` (Claude can run it for you).
 
 ## Content rules
