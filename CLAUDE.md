@@ -7,7 +7,8 @@ scrolling in very long chapters. Runs on the owner's Redmi Note 13 Pro 5G.
 Technology: web code (TypeScript + Preact, built with Vite) packaged as an
 installable Android app with Capacitor; the APK is built by GitHub Actions.
 
-**GitHub:** wolfeinstein422-stack/qq-reader (private)
+**GitHub:** wolfeinstein422-stack/qq-reader (public since 29 Nov 2026, so
+builds are free; anyone can read it, so never commit anything private)
 
 ## Commands
 - Run the app: `npm run dev` (in-browser preview; QQ requests need the phone build)

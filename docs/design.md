@@ -14,7 +14,11 @@
 - Text settings: size, font, line spacing.
 - Hide images and/or spoilers (option).
 - Word search inside the current page.
-- Search QQ for stories by title.
+- Search QQ (side bar): every option QQ's own search has; sort menu (best
+  match first) and a Filters panel; results show title, forum, author, date
+  and first lines.
+- Forum pages: QQ's sort order and filters (prefix, started by, last
+  updated); active filters shown as removable labels; remembered per forum.
 - Save chapters to read offline.
 - Library of the owner's stories.
 - Reading history.
@@ -56,7 +60,8 @@
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.
 - Smooth, stutter-free scrolling in very long chapters.
-- Pull down at the top of a page to refresh it; Back returns to the same
+- Pull down at the top of a page to refresh it (spinning ring, then
+  "Updated"); Back returns to the same
   spot (the same post in long threads).
 
 ## Devices

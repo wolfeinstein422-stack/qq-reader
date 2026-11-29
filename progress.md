@@ -59,8 +59,10 @@ _Last updated: 29 November 2026 (late evening)_
 - Pictures QQ only shows to members may not load in posts (to check on phone).
 
 ## Reminders
-- Logged-out QQ pages can be fetched from the workspace for test samples;
-  NSFW/logged-in pages can only be checked on the phone.
+- Since 29 Nov the workspace can't open QQ pages (blocked), so new samples
+  are hand-written (tests/fixtures/qq-madeup/); NSFW/logged-in pages can
+  only be checked on the phone. Changing GitHub settings from the workspace
+  is also blocked: the owner does it on github.com.
 - Android build tools could be downloaded before, but on 29 Nov a download
   from Maven failed here (404), so 0.2 was built on GitHub only. The
   pretend phone only runs on GitHub.
