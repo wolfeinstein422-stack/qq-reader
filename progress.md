@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 29 November 2026 (evening)_
+_Last updated: 29 November 2026 (late evening)_
 
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed.
@@ -37,7 +37,9 @@ _Last updated: 29 November 2026 (evening)_
    time, in the 29 Nov chat) and answers the pull-to-refresh question.
 2. Pull-to-refresh sign (spinner + "Updated"), light testing.
 3. Step 1.7: Search QQ with all QQ's options (layout approved); light testing only.
-4. Step 1.8: forum-page filters and sort order (layout to agree); light testing only.
+4. Step 1.8: forum-page filters and sort order (layout approved; each forum
+   remembers its sort/filters); light testing only.
+5. Phase 1 release: crash + permission checks only (short), no reviewer.
 Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
 page is checked on the phone.
 

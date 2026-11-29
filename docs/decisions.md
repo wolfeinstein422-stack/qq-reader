@@ -147,6 +147,12 @@ Format: **date · decision.** Why.
   filters (1.8): light testing of only the features built in that session.**
   Owner's choice, to save tokens (overrides the earlier full-testing choice
   for search).
+- **2026-11-29 · Phase 1 release check: GitHub crash check and permission
+  check only, no strongest-model reviewer. Keep the crash check short: one
+  run, at most one retry after a batched fix, then report.** Owner's choice.
+- **2026-11-29 · Step 1.8 forum filters layout approved: sort menu, Filters
+  panel, chips for active filters; each forum remembers its own sort and
+  filters.** Owner's choice.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
