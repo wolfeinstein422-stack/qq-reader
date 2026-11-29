@@ -153,6 +153,14 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Step 1.8 forum filters layout approved: sort menu, Filters
   panel, chips for active filters; each forum remembers its own sort and
   filters.** Owner's choice.
+- **2026-11-29 · Project made public on GitHub.** Owner's choice: GitHub
+  stopped starting builds on the private project (billing/limit); public
+  projects build free. Checked first: no secrets or personal details in the
+  history. Owner told that views/clones show only as counts, copies can't be
+  taken back, and public QQ sample pages in the tests become visible.
+- **2026-11-29 · Version 0.3 = Phase 1 release.** Crash check still covers the
+  four bottom-menu pages only (owner asked to keep it short); search and
+  forum filters are covered by unit and screen tests.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

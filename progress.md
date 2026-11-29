@@ -30,9 +30,8 @@ _Last updated: 29 November 2026 (late evening)_
   docs/steps/1.8-forum-filters.md.
 
 ## Half-done or broken
-- GitHub stopped starting builds on 29 Nov ~17:34 UTC ("payments have failed
-  or spending limit"). Owner to choose: wait for reset, fix billing, or make
-  the project public. No new APK or release until fixed.
+- GitHub stopped starting builds on 29 Nov (billing/limit); owner made the
+  project public the same day so builds are free again.
 - Nothing else known in the app.
 
 ## Not yet checked by owner

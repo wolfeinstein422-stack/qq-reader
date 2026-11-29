@@ -4,7 +4,7 @@ Status: **pending** · **in progress** · **completed**
 
 - ✅ Phase 0: Project setup (done)
 
-## Phase 1 — Browse, read and log in on the phone (current)
+## Phase 1 — Browse, read and log in on the phone (current; ends with v0.3)
 Goal: install the app, browse QQ's forums and threads, read posts, log in to
 see NSFW sections, and see the account page.
 | # | Step | Status |
