@@ -34,13 +34,15 @@ let openRun = 0;
 let openedAt = 0;
 let busy = false;
 let endOpen: (() => void) | null = null;
-const notes = new Set<(msg: string) => void>();
+const notes = new Set<(msg: string, ms?: number) => void>();
 /** Short messages for the owner (e.g. "Logged in as …"). */
-export function onAuthNote(fn: (msg: string) => void): () => void {
+export function onAuthNote(fn: (msg: string, ms?: number) => void): () => void {
   notes.add(fn);
   return () => void notes.delete(fn);
 }
-const note = (m: string) => notes.forEach((n) => n(m));
+/** Shows a short message at the bottom; `ms` is how long it stays. */
+export const showNote = (m: string, ms?: number) => notes.forEach((n) => n(m, ms));
+const note = (m: string) => showNote(m);
 
 /** Asks QQ again whether we're logged in (fresh copy of the front page). */
 export async function refreshLoginState(): Promise<void> {

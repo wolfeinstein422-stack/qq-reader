@@ -3,13 +3,14 @@ import { useEffect, useState } from 'preact/hooks';
 import { onAuthNote } from '../auth';
 
 export function Toast() {
-  const [msg, setMsg] = useState<string | null>(null);
-  useEffect(() => onAuthNote(setMsg), []);
+  const [note, setNote] = useState<{ msg: string; ms: number } | null>(null);
+  useEffect(() => onAuthNote((msg, ms = 3500) => setNote({ msg, ms })), []);
   useEffect(() => {
-    if (!msg) return;
-    const t = setTimeout(() => setMsg(null), 3500);
+    if (!note) return;
+    const t = setTimeout(() => setNote(null), note.ms);
     return () => clearTimeout(t);
-  }, [msg]);
+  }, [note]);
+  const msg = note?.msg;
   return msg ? (
     <div class="toast" role="status" aria-live="polite">
       {msg}

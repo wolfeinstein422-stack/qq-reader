@@ -726,6 +726,20 @@ body {
 .ptr.ready {
   color: var(--accent);
 }
+/* While reloading: the arrow becomes a spinning ring */
+.ptr.loading {
+  color: transparent;
+}
+.ptr.loading::after {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
 
 /* ---------- Side bar ---------- */
 .sidebar-layer {

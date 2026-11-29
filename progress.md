@@ -20,6 +20,8 @@ _Last updated: 29 November 2026 (late evening)_
 - Steps 1.3–1.6 (29 Nov, one chat, owner's choice): forums + thread lists +
   side bar, thread page, log in/out, Account page. Light tests after each,
   full testing at the end; version 0.2. Details: docs/steps/1.3–1.6.
+- Pull-to-refresh sign (29 Nov): spinner while reloading, then "Updated"
+  for ~1 s; nothing shown if the reload fails. Passes tests.
 
 ## Half-done or broken
 - Nothing known. GitHub builds for 1.3–1.5 failed until the lowest Android
@@ -34,12 +36,11 @@ _Last updated: 29 November 2026 (late evening)_
 
 ## Next
 1. Owner finishes the 8 untried checks (reminder set for 30 Nov, 7 pm India
-   time, in the 29 Nov chat). Pull-to-refresh question answered (item 2).
-2. Pull-to-refresh sign (spinner + "Updated"), light testing.
-3. Step 1.7: Search QQ with all QQ's options (layout approved); light testing only.
-4. Step 1.8: forum-page filters and sort order (layout approved; each forum
+   time, in the 29 Nov chat). Pull-to-refresh sign now built.
+2. Step 1.7: Search QQ with all QQ's options (layout approved); light testing only.
+3. Step 1.8: forum-page filters and sort order (layout approved; each forum
    remembers its sort/filters); light testing only.
-5. Phase 1 release: crash + permission checks only (short), no reviewer.
+4. Phase 1 release: crash + permission checks only (short), no reviewer.
 Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
 page is checked on the phone.
 
