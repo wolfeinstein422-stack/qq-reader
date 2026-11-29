@@ -134,6 +134,15 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Step 1.7 search: best match first, with a switch for
   "Titles only" or "Titles + first post".** Owner's choice. Light testing for
   the refresh sign; full testing (reviewer + pretend-phone check) for search.
+- **2026-11-29 · Search offers every option QQ's own search form has; the
+  app reads that form on the phone and builds the filters from it.** Owner
+  asked for all QQ's options. This workspace can't open QQ's search page, and
+  reading the live form keeps up with logged-in-only and future options.
+  Layout approved: search box, type and sort menus, Filters button opening
+  a panel. If QQ has no "first post only" search, "Titles + all text" is used.
+- **2026-11-29 · Forum pages get QQ's own thread-list filters and sort
+  order (prefix, started by, last updated, sort by), read the same way.**
+  Owner's choice. Added to the plan as step 1.8.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
