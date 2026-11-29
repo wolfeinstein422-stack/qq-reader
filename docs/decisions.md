@@ -106,6 +106,18 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Phases marked by their last version instead of a
   `phase-N-done` label.** Claude's workspace can't push labels; GitHub
   already labels each version. Owner's choice.
+- **2026-11-29 · Steps 1.3–1.6 built in one chat; light tests after each,
+  full testing once at the end.** Owner's choice (Claude had suggested one
+  step per chat).
+- **2026-11-29 · Side bar opens with the ☰ button, not an edge swipe.** The
+  left-edge swipe is Android's Back gesture on the owner's phone.
+- **2026-11-29 · QQ pages fetched by Android itself (Capacitor's built-in
+  CapacitorHttp), shared login cookie.** No add-on; a normal web request from
+  the app would be blocked as "another site".
+- **2026-11-29 · Add-on: @capacitor/inappbrowser 4.1 (official Capacitor
+  plugin, ~55k downloads a week).** Shows QQ's own login page inside the app
+  so the password never passes through app code. Runs with `isIsolated:
+  false` so its login cookie is shared with the app; it only ever opens QQ.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
@@ -115,3 +127,4 @@ Format: **date · decision.** Why.
 ## Index of docs/steps/
 - `docs/steps/1.1-app-skeleton.md`: app shell, menu, theme, test setup.
 - `docs/steps/1.2-android-build.md`: Android wrapper, GitHub build, signing, crash check.
+- `docs/steps/1.3-forums.md`: forums, thread lists, side bar, how QQ is read.

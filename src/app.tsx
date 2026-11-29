@@ -1,43 +1,75 @@
 import { useEffect, useState } from 'preact/hooks';
 import { BottomNav } from './components/BottomNav';
+import { SideBar } from './components/SideBar';
+import { ConfirmSheet } from './components/ConfirmSheet';
+import { Toast } from './components/Toast';
 import { ForumsScreen } from './screens/Forums';
+import { ForumScreen } from './screens/Forum';
+import { ThreadScreen } from './screens/Thread';
 import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
-import { hashForTab, tabFromHash, type TabId } from './tabs';
+import { hashForTab, type TabId } from './tabs';
+import { parseRoute, tabForRoute, type Route } from './routes';
+import { go, saveScroll } from './navigate';
 
-const SCREENS: Record<TabId, () => preact.JSX.Element> = {
+const TAB_SCREENS: Record<TabId, () => preact.JSX.Element> = {
   forums: ForumsScreen,
   library: LibraryScreen,
   history: HistoryScreen,
   account: AccountScreen,
 };
 
-export function App() {
-  const [tab, setTab] = useState<TabId>(() => tabFromHash(location.hash));
+function Screen({ route }: { route: Route }) {
+  switch (route.kind) {
+    case 'forum':
+      return <ForumScreen id={route.id} page={route.page} />;
+    case 'thread':
+    case 'post':
+      return <ThreadScreen route={route} />;
+    default: {
+      const S = TAB_SCREENS[route.tab];
+      return <S />;
+    }
+  }
+}
 
-  // Keep the tab in step with the address, so the phone's Back button works.
+export function App() {
+  const [hash, setHash] = useState(() => location.hash);
+
+  // Keep the page in step with the address, so the phone's Back button works.
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash(location.hash));
+    const onHash = (e: HashChangeEvent) => {
+      const old = new URL(e.oldURL || location.href).hash;
+      saveScroll(old);
+      setHash(location.hash);
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  const route = parseRoute(hash);
+  const tab = tabForRoute(route);
+
   const select = (next: TabId) => {
-    if (next === tab) {
+    // Tapping the open section's button again: back to its top (or its first page).
+    if (route.kind === 'tab' && next === tab) {
       document.getElementById('main')?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    location.hash = hashForTab(next);
+    go(hashForTab(next));
   };
 
-  const Screen = SCREENS[tab];
   return (
     <div class="app">
-      <main id="main" class="screen" key={tab}>
-        <Screen />
+      <div id="ptr" class="ptr" aria-hidden="true">↓</div>
+      <main id="main" class="screen" key={hash}>
+        <Screen route={route} />
       </main>
       <BottomNav current={tab} onSelect={select} />
+      <SideBar />
+      <ConfirmSheet />
+      <Toast />
     </div>
   );
 }

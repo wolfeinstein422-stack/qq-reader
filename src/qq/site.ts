@@ -1,0 +1,70 @@
+// Addresses on Questionable Questing and how they map to pages in the app.
+
+export const QQ_ORIGIN = 'https://forum.questionablequesting.com';
+
+/** Turns a QQ link (relative or full) into a full QQ address, or null if it points elsewhere. */
+export function qqUrl(href: string | null | undefined): string | null {
+  if (!href) return null;
+  try {
+    const u = new URL(href, QQ_ORIGIN + '/');
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+    if (u.hostname !== 'forum.questionablequesting.com' && u.hostname !== 'questionablequesting.com') return null;
+    u.protocol = 'https:';
+    u.hostname = 'forum.questionablequesting.com';
+    return u.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** A full web address for any link (for outside links), or null if unsafe (javascript:, data:, …). */
+export function safeExternalUrl(href: string | null | undefined): string | null {
+  if (!href) return null;
+  try {
+    const u = new URL(href, QQ_ORIGIN + '/');
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Address of a picture: QQ pictures and https pictures only. */
+export function safeImageUrl(src: string | null | undefined): string | null {
+  if (!src || src.startsWith('data:')) return null;
+  try {
+    const u = new URL(src, QQ_ORIGIN + '/');
+    return u.protocol === 'https:' ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
+
+/**
+ * The app page (address after #) for a QQ link, or null if the app can't show it.
+ * Forums: #/forums/slug.19[/page-2]; threads: #/threads/slug.41752[/page-3|/post-123|/latest]; posts: #/posts/123
+ */
+export function appRouteForQQ(href: string | null | undefined): string | null {
+  const full = qqUrl(href);
+  if (!full) return null;
+  const u = new URL(full);
+  const path = u.pathname;
+  if (path === '/' || path === '/forums/' || path === '') return '#/forums';
+  let m = new RegExp(`^/forums/(${ID})/(?:page-(\\d+))?$`).exec(path);
+  if (m) return `#/forums/${m[1]}${m[2] && m[2] !== '1' ? `/page-${m[2]}` : ''}`;
+  m = new RegExp(`^/threads/(${ID})/(?:(page-\\d+|post-\\d+|latest|unread)/?)?$`).exec(path);
+  if (m) {
+    const extra = m[2] && m[2] !== 'page-1' ? `/${m[2] === 'unread' ? 'latest' : m[2]}` : '';
+    const post = /^#post-(\d+)$/.exec(u.hash);
+    if (!extra && post) return `#/threads/${m[1]}/post-${post[1]}`;
+    return `#/threads/${m[1]}${extra}`;
+  }
+  m = /^\/posts\/(\d+)\/?$/.exec(path);
+  if (m) return `#/posts/${m[1]}`;
+  if (path.startsWith('/goto/post')) {
+    const id = u.searchParams.get('id');
+    if (id && /^\d+$/.test(id)) return `#/posts/${id}`;
+  }
+  return null;
+}

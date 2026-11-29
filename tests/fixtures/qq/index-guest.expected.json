@@ -1,0 +1,81 @@
+{
+ "session": {
+  "known": true,
+  "loggedIn": false,
+  "csrf": "present"
+ },
+ "sections": [
+  {
+   "title": "Announcements and Rules",
+   "forums": [
+    {
+     "id": "announcements-and-rules.4",
+     "title": "Announcements and Rules",
+     "threads": "363",
+     "messages": "10.9K",
+     "latest": "Wtf happened to the Quickbar on Mobile",
+     "subforums": []
+    },
+    {
+     "id": "suggestions-bugs.5",
+     "title": "Suggestions & Bugs",
+     "threads": "1.2K",
+     "messages": "11.6K",
+     "latest": "(Partially) fixing the tag system",
+     "subforums": []
+    }
+   ]
+  },
+  {
+   "title": "Writing",
+   "forums": [
+    {
+     "id": "creative-writing.19",
+     "title": "Creative Writing",
+     "threads": "3K",
+     "messages": "282.1K",
+     "latest": "Reaching for home (Exalted SI/Halo)",
+     "subforums": [
+      "story-archive.28",
+      "cw-index.21"
+     ]
+    },
+    {
+     "id": "questing.20",
+     "title": "Questing",
+     "threads": "528",
+     "messages": "101.2K",
+     "latest": "My Second Life is a Quest!?",
+     "subforums": [
+      "quest-archive.22",
+      "q-r-index.31"
+     ]
+    },
+    {
+     "id": "play-by-post.24",
+     "title": "Play-by-Post",
+     "threads": "68",
+     "messages": "4.9K",
+     "latest": "Daggerheart Dungeon Crawler Experiment 1 (Completed)",
+     "subforums": [
+      "pbp-ic.25",
+      "pbp-ooc.26"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Off-Topic",
+   "forums": [
+    {
+     "id": "general.8",
+     "title": "General",
+     "threads": "1.4K",
+     "messages": "94.5K",
+     "latest": "Would you bang the avatar above you?",
+     "subforums": []
+    }
+   ]
+  }
+ ]
+}

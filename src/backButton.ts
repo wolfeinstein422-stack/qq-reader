@@ -6,9 +6,24 @@ interface BackActions {
   minimize: () => void;
 }
 
-/** Phone Back button: go back a page, or on the first page tuck the app away. */
+// Things open on top of the page (side bar, "Are you sure?" box) that the
+// Back button should close first, newest first.
+const closers: (() => void)[] = [];
+
+/** While something is open on top of the page, Back closes it. Returns a function to stop. */
+export function closeOnBack(close: () => void): () => void {
+  closers.push(close);
+  return () => {
+    const i = closers.lastIndexOf(close);
+    if (i >= 0) closers.splice(i, 1);
+  };
+}
+
+/** Phone Back button: close what's open on top, else go back a page, or on the first page tuck the app away. */
 export function handleBack(canGoBack: boolean, actions: BackActions): void {
-  if (canGoBack) actions.back();
+  const close = closers.pop();
+  if (close) close();
+  else if (canGoBack) actions.back();
   else actions.minimize();
 }
 

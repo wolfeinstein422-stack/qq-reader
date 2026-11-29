@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { serveQQ } from './qq';
 
 const TABS = ['Forums', 'Library', 'History', 'Account'];
 const TEAL = 'rgb(45, 212, 191)';
@@ -6,6 +7,7 @@ const TEAL = 'rgb(45, 212, 191)';
 async function open(page: Page, errors: string[]) {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
+  await serveQQ(page);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Forums');
 }

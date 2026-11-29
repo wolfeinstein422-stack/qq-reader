@@ -1,0 +1,351 @@
+{
+ "title": "Creative Writing",
+ "page": 1,
+ "pages": 143,
+ "subforums": [
+  "story-archive.28",
+  "cw-index.21"
+ ],
+ "threads": [
+  {
+   "id": "fanfic-search-thread.953",
+   "title": "Fanfic Search Thread",
+   "author": "Biigoh",
+   "sticky": true,
+   "isStory": false,
+   "words": null,
+   "replies": "896",
+   "lastPage": 30,
+   "tags": [],
+   "labels": []
+  },
+  {
+   "id": "suggested-tags.38717",
+   "title": "Suggested Tags",
+   "author": "LurkingInTheDeceit",
+   "sticky": true,
+   "isStory": true,
+   "words": "Words: 220",
+   "replies": "4",
+   "lastPage": 1,
+   "tags": [],
+   "labels": []
+  },
+  {
+   "id": "qq-writing-club.1266",
+   "title": "QQ Writing Club",
+   "author": "GiftofLove",
+   "sticky": true,
+   "isStory": false,
+   "words": null,
+   "replies": "501",
+   "lastPage": 17,
+   "tags": [],
+   "labels": []
+  },
+  {
+   "id": "reaching-for-home-exalted-si-halo.41752",
+   "title": "Reaching for home (Exalted SI/Halo)",
+   "author": "Yzarc",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 113k",
+   "replies": "26",
+   "lastPage": 1,
+   "tags": [
+    "ai assisted",
+    "exalted",
+    "halo"
+   ],
+   "labels": []
+  },
+  {
+   "id": "kim-possible-my-villain-dad-left-me-a-lair-and-a-27-million-debt.41805",
+   "title": "Kim Possible: My Villain Dad Left Me a Lair and a $27 Million Debt",
+   "author": "expero",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 119k",
+   "replies": "79",
+   "lastPage": 3,
+   "tags": [
+    "adventure",
+    "comedy",
+    "kim possible"
+   ],
+   "labels": []
+  },
+  {
+   "id": "son-of-kaos-pjo-chaos-gacha.39560",
+   "title": "Son of Kaos (PJO Chaos Gacha)",
+   "author": "Bakkughan",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 154k",
+   "replies": "227",
+   "lastPage": 8,
+   "tags": [
+    "chaos gacha",
+    "percy jackson and the olympians"
+   ],
+   "labels": []
+  },
+  {
+   "id": "with-this-ring-young-justice-si-thread-fourteen.8938",
+   "title": "With This Ring (Young Justice SI) (Thread Fourteen)",
+   "author": "Mr Zoat",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 3.3m",
+   "replies": "90K",
+   "lastPage": 3016,
+   "tags": [
+    "self-insert",
+    "young justice"
+   ],
+   "labels": []
+  },
+  {
+   "id": "cast-in-fire-wh40k-tau.38166",
+   "title": "Cast in Fire (WH40k Tau)",
+   "author": "arg3nt",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 25k",
+   "replies": "74",
+   "lastPage": 3,
+   "tags": [
+    "warhammer 40k"
+   ],
+   "labels": []
+  },
+  {
+   "id": "dcu-blacklist.31985",
+   "title": "DCU: Blacklist",
+   "author": "Samael61",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 232k",
+   "replies": "450",
+   "lastPage": 16,
+   "tags": [
+    "dc universe",
+    "justice league",
+    "oc insert"
+   ],
+   "labels": []
+  },
+  {
+   "id": "kids-next-door-gameverse-the-nextgen-kids.40035",
+   "title": "Kids Next Door Gameverse: The Nextgen Kids",
+   "author": "Gamen Watch",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 982k",
+   "replies": "102",
+   "lastPage": 4,
+   "tags": [
+    "adventure",
+    "codename: kids next door",
+    "elementals"
+   ],
+   "labels": []
+  },
+  {
+   "id": "rwby-a-character-arc-jaune-arc-rwby-si-bs-revised.41467",
+   "title": "[RWBY] A Character Arc: Jaune Arc RWBY SI BS Revised",
+   "author": "AJ_Talon",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 47k",
+   "replies": "178",
+   "lastPage": 6,
+   "tags": [
+    "isekai",
+    "jaune arc",
+    "rwby"
+   ],
+   "labels": []
+  },
+  {
+   "id": "mcu-mortal-considerations-hela-x-original-human-character.41554",
+   "title": "MCU- Mortal Considerations : Hela x Original Human Character",
+   "author": "Samael61",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 26k",
+   "replies": "39",
+   "lastPage": 2,
+   "tags": [
+    "hela",
+    "loki",
+    "mcu"
+   ],
+   "labels": []
+  },
+  {
+   "id": "death-gates-act-1.41726",
+   "title": "Death Gates: Act 1",
+   "author": "Wolfthunder7",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 14k",
+   "replies": "3",
+   "lastPage": 1,
+   "tags": [
+    "action",
+    "adventure",
+    "astarion"
+   ],
+   "labels": []
+  },
+  {
+   "id": "off-on-a-tangent.41873",
+   "title": "Off on a TANGENT!",
+   "author": "Tangent",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 21k",
+   "replies": "39",
+   "lastPage": 2,
+   "tags": [],
+   "labels": []
+  },
+  {
+   "id": "harry-potter-malfoid-stories.41066",
+   "title": "[Harry Potter] Malfoid Stories",
+   "author": "AJ_Talon",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 96k",
+   "replies": "426",
+   "lastPage": 15,
+   "tags": [
+    "harry potter",
+    "malfoid"
+   ],
+   "labels": []
+  },
+  {
+   "id": "new-game-plus-a-gta-vi-story.42091",
+   "title": "New Game Plus - A GTA VI Story",
+   "author": "Ceartugarda",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 2.6k",
+   "replies": "3",
+   "lastPage": 1,
+   "tags": [
+    "ai-edited",
+    "canon typical behavior",
+    "canon typical violence"
+   ],
+   "labels": []
+  },
+  {
+   "id": "rwby-rwby-shorts.25863",
+   "title": "[RWBY] RWBY Shorts",
+   "author": "AJ_Talon",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 1.3m",
+   "replies": "12K",
+   "lastPage": 398,
+   "tags": [
+    "rwby",
+    "snippets and plot bunnies"
+   ],
+   "labels": []
+  },
+  {
+   "id": "anakin-skywalker-sorcerer-supreme.37920",
+   "title": "Anakin Skywalker : Sorcerer Supreme",
+   "author": "Samael61",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 102k",
+   "replies": "160",
+   "lastPage": 6,
+   "tags": [
+    "action",
+    "adventure",
+    "anakin skywalker"
+   ],
+   "labels": []
+  },
+  {
+   "id": "whats-junk-the-mech-touch.36548",
+   "title": "What's Junk? (The Mech Touch)",
+   "author": "lost star",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 501k",
+   "replies": "2K",
+   "lastPage": 55,
+   "tags": [
+    "mecha"
+   ],
+   "labels": []
+  },
+  {
+   "id": "a-new-player-in-the-force-sw-lite-gamer.11902",
+   "title": "A New Player in the Force (SW/Lite Gamer)",
+   "author": "USSExplorer",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 1.7m",
+   "replies": "2K",
+   "lastPage": 63,
+   "tags": [
+    "canon divergence",
+    "extended universe - au",
+    "gamer-lite"
+   ],
+   "labels": []
+  },
+  {
+   "id": "an-agent-in-the-apocalypse-project-zomboid-waifu-catalog.40633",
+   "title": "An agent in the apocalypse [Project Zomboid] [Waifu Catalog]",
+   "author": "kira-sakuya",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 37k",
+   "replies": "21",
+   "lastPage": 1,
+   "tags": [],
+   "labels": []
+  },
+  {
+   "id": "naruto-reborn-as-an-otsutsuki.41720",
+   "title": "Naruto: Reborn as an Otsutsuki",
+   "author": "Seigan",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 100k",
+   "replies": "64",
+   "lastPage": 3,
+   "tags": [
+    "action",
+    "adventure",
+    "anime"
+   ],
+   "labels": []
+  },
+  {
+   "id": "geeks-guide-to-thriving-in-a-low-end-fantasy-world-robert-baratheon-oc-si-au.31937",
+   "title": "Geek's Guide to Thriving in a Low End Fantasy World ( Robert Baratheon OC SI AU)",
+   "author": "Samael61",
+   "sticky": false,
+   "isStory": true,
+   "words": "Words: 275k",
+   "replies": "230",
+   "lastPage": 8,
+   "tags": [
+    "a song of ice and fire",
+    "crossover at chapter 84",
+    "game of thrones"
+   ],
+   "labels": []
+  }
+ ]
+}

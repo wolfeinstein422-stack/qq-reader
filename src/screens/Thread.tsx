@@ -1,0 +1,104 @@
+// A thread page: its posts, read-only, page by page.
+import { useEffect } from 'preact/hooks';
+import { getPage } from '../qq/fetcher';
+import { parseThreadPage, type Post } from '../qq/parse';
+import { useSession } from '../qq/session';
+import { forumHash, qqPathFor, threadHash, type Route } from '../routes';
+import { go, main, restoreScroll } from '../navigate';
+import { useQQ } from '../useQQ';
+import { usePullToRefresh } from '../usePullToRefresh';
+import { timeLabel } from '../ui/format';
+import { TopBar } from '../components/TopBar';
+import { Loading, Problem } from '../components/Status';
+import { PageButtons } from '../components/PageButtons';
+import { Initials } from '../components/Initials';
+import { Content } from '../components/Content';
+
+type ThreadRoute = Extract<Route, { kind: 'thread' | 'post' }>;
+
+function PostView({ p }: { p: Post }) {
+  return (
+    <article class={p.threadmark ? 'post marked' : 'post'} id={`post-${p.id}`}>
+      {p.threadmark && <div class="post-mark">{p.threadmark}</div>}
+      <header class="post-head">
+        <Initials name={p.author} />
+        <div class="post-who">
+          <span class="post-name">
+            {p.author}
+            {p.isStarter && <span class="badge author">Author</span>}
+          </span>
+          <span class="post-when">{timeLabel(p.when)}</span>
+        </div>
+        {p.number && <span class="post-num">{p.number}</span>}
+      </header>
+      <Content content={p.body} />
+      {p.reactions && p.reactions.count > 0 && (
+        <footer class="post-foot" aria-label="Reactions">
+          <span class="react-icon" aria-hidden="true">♥</span>
+          <span>{p.reactions.kinds.join(', ') || 'Reactions'}</span>
+          <span class="react-count">{p.reactions.count}</span>
+        </footer>
+      )}
+    </article>
+  );
+}
+
+export function ThreadScreen({ route }: { route: ThreadRoute }) {
+  const session = useSession();
+  const key = qqPathFor(route);
+  const { data, error, loading, reload } = useQQ(
+    async (fresh) => {
+      const page = await getPage(key, { fresh });
+      return parseThreadPage(page.doc, page.url);
+    },
+    [key, session.loggedIn],
+  );
+  usePullToRefresh(() => reload(true));
+
+  const wanted = route.kind === 'post' ? route.post : route.post;
+  useEffect(() => {
+    if (!data) return;
+    const target = wanted ? document.getElementById(`post-${wanted}`) : null;
+    if (target) {
+      const m = main();
+      if (m) m.scrollTop += target.getBoundingClientRect().top - m.getBoundingClientRect().top - 8;
+    } else if (route.kind === 'thread' && route.latest) {
+      document.querySelector('.post:last-of-type')?.scrollIntoView();
+    } else restoreScroll();
+  }, [data]);
+
+  const id = data?.id || (route.kind === 'thread' ? route.id : '');
+  const hrefFor = (p: number) => threadHash(id, p);
+  const forum = data?.forum;
+  return (
+    <section class="page thread-page">
+      <TopBar
+        title={data?.title || 'Thread'}
+        over={
+          forum ? (
+            <a href={forumHash(forum.id)} onClick={(e) => { e.preventDefault(); go(forumHash(forum.id)); }}>
+              {forum.title}
+            </a>
+          ) : undefined
+        }
+      />
+      {loading && !data && <Loading />}
+      {error && <Problem error={error} onRetry={() => void reload(true)} />}
+      {data && (
+        <>
+          <PageButtons page={data.page} pages={data.pages} hrefFor={hrefFor} onGo={go} />
+          {data.posts.length ? (
+            <div class="posts">
+              {data.posts.map((p) => (
+                <PostView key={p.id} p={p} />
+              ))}
+            </div>
+          ) : (
+            <div class="empty"><p class="empty-text">No posts on this page.</p></div>
+          )}
+          <PageButtons page={data.page} pages={data.pages} hrefFor={hrefFor} onGo={go} wide />
+        </>
+      )}
+    </section>
+  );
+}

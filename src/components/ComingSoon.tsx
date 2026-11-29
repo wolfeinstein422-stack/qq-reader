@@ -1,3 +1,5 @@
+import { TopBar } from './TopBar';
+
 interface Props {
   title: string;
   message: string;
@@ -7,7 +9,7 @@ interface Props {
 export function ComingSoon({ title, message }: Props) {
   return (
     <section class="page">
-      <h1 class="page-title">{title}</h1>
+      <TopBar title={title} />
       <div class="empty">
         <p class="empty-heading">Coming soon</p>
         <p class="empty-text">{message}</p>
