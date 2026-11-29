@@ -4,21 +4,9 @@ Status: **pending** · **in progress** · **completed**
 
 - ✅ Phase 0: Project setup (done)
 
-## Phase 1 — Browse, read and log in on the phone (current; ends with v0.3)
-Goal: install the app, browse QQ's forums and threads, read posts, log in to
-see NSFW sections, and see the account page.
-| # | Step | Status |
-|---|------|--------|
-| 1.1 | App skeleton: dark theme, bottom menu, tests set up | completed |
-| 1.2 | Automatic Android build + crash check on a pretend phone on GitHub; owner installs the app | completed |
-| 1.3 | Browse forum sections and their thread lists; side bar | completed |
-| 1.4 | Open a thread and read its posts, page by page | completed |
-| 1.5 | Log in / log out; session kept on the phone only; NSFW sections appear | completed |
-| 1.6 | Account page (name, avatar, links to library and history) | completed |
-| 1.7 | Search QQ with all of QQ's search options and filters (read-only) | completed |
-| 1.8 | Forum pages: QQ's thread filters and sort order | completed |
+- ✅ Phase 1: Browse, read, log in, search and forum filters (done = v0.3)
 
-## Phase 2 — Story reader and offline reading (next)
+## Phase 2 — Story reader and offline reading (current)
 Goal: read stories comfortably, pick up at the exact line, and read without
 internet.
 | # | Step | Status |

@@ -22,4 +22,15 @@ https://claude.ai/artifact/W24pcbP3P3PQyEwsDCRrtW
   content loads, with no "updated" sign. Possible fix, waiting for the
   owner's OK: a short "Updated" message or a spinner while it reloads.
 
-Remind the owner of these before Phase 1 ends (after step 1.7).
+## Version 0.3 — new checks (29 Nov 2026), not tried yet
+- #32 Pull down on a page: a spinning ring, then "Updated" (answers #8).
+- #33 ☰ → Search QQ: type a story name, press Search: results with first
+  lines appear; tapping one opens the story on page 1.
+- #34 Search → Filters: QQ's options appear (titles only, posted by, …);
+  turning one on shows "Filters (1 on)" and changes the results.
+- #35 Search while logged in: NSFW stories can appear in results.
+- #36 A forum → Sort: pick Title → list re-sorts; leave and come back:
+  still sorted by Title.
+- #37 A forum → Filters → Prefix: a chip appears; tap ✕ to remove it.
+
+Remind the owner of the untried checks before Phase 2 ends.

@@ -28,28 +28,29 @@ _Last updated: 29 November 2026 (late evening)_
 - Step 1.8 forum filters (29 Nov): QQ's sort and filters on each forum,
   chips, remembered per forum. Passes tests (made-up QQ pages). Details:
   docs/steps/1.8-forum-filters.md.
+- Version 0.3 published 29 Nov (Phase 1 done): tests, build, permission
+  check (internet only) and crash check passed. First crash check run was
+  blocked by the emulator's own launcher freezing ("Pixel Launcher isn't
+  responding"); the retry passed.
 
 ## Half-done or broken
-- GitHub stopped starting builds on 29 Nov (billing/limit); owner made the
-  project public the same day so builds are free again.
 - Nothing else known in the app.
 
 ## Not yet checked by owner
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
   Back work there.
-- Version 0.2: 22 of 31 checks work, 8 not tried, 1 unclear (pull to
-  refresh gives no sign it reloaded). List: docs/owner-checks.md.
+- Version 0.2: 22 of 31 checks work, 8 not tried. List: docs/owner-checks.md.
+- Version 0.3: refresh sign, search and forum filters (new checks in
+  docs/owner-checks.md). Search/filters were built on hand-written pages.
 
 ## Next
-1. Owner finishes the 8 untried checks (reminder set for 30 Nov, 7 pm India
-   time, in the 29 Nov chat). Pull-to-refresh sign now built.
-2. Phase 1 release: crash + permission checks only (short), no reviewer.
-Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
-page is checked on the phone.
+1. Owner installs 0.3 and tries the checks in docs/owner-checks.md
+   (reminder set for 30 Nov, 7 pm India time, in the 29 Nov chat).
+2. Fix anything search/filters get wrong on real QQ pages.
+3. Phase 2 choices (story reader), once the thread page is checked on the
+   phone.
 
 ## Open questions and ideas
-- Search and forum filters were built on hand-written pages; check on the
-  phone that QQ's real forms and results read correctly.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.
