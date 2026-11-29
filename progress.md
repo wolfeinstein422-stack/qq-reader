@@ -33,9 +33,9 @@ _Last updated: 29 November 2026_
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.
-- Back button: every page switch is one Back step (30 switches = 30
-  presses to leave). Many apps go back to Forums first, then leave. Ask the
-  owner which they prefer.
+- Side bar (owner asked, 29 Nov): open from the left to jump to Forums and
+  other pages. Undecided: does it replace the bottom menu or sit alongside
+  it, and what else goes in it. Show a layout picture before building.
 - Rule clash: "label each finished phase in Git (phase-1-done)" can't be
   done from Claude's workspace (it can't push labels). Suggested fix: let the
   GitHub build add the phase label, like it does for versions. Needs the

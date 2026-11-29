@@ -83,6 +83,9 @@ Format: **date · decision.** Why.
   (reference results, screen checks). Kept from this project: release
   checks, Early versions, Avoiding long waits. Left out again: the
   medical-content rule (doesn't apply).
+- **2026-11-29 · Back keeps going through every page visited, in reverse.**
+  Owner's choice. Instead of fewer Back steps, a side bar will give quick
+  jumps to Forums and the other pages (design to be agreed; see progress.md).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
