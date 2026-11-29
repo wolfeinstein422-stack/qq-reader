@@ -33,9 +33,7 @@ _Last updated: 29 November 2026 (late evening)_
 - GitHub stopped starting builds on 29 Nov ~17:34 UTC ("payments have failed
   or spending limit"). Owner to choose: wait for reset, fix billing, or make
   the project public. No new APK or release until fixed.
-- Nothing known. GitHub builds for 1.3–1.5 failed until the lowest Android
-  version was raised to 8 (login add-on needs it) and a too-short scroll
-  test was fixed.
+- Nothing else known in the app.
 
 ## Not yet checked by owner
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
