@@ -1,10 +1,9 @@
 // A thread page: its posts, read-only, page by page.
-import { useEffect } from 'preact/hooks';
 import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
-import { useSession } from '../qq/session';
+import { useLoginChanges } from '../qq/session';
 import { forumHash, qqPathFor, threadHash, type Route } from '../routes';
-import { go, main, restoreScroll } from '../navigate';
+import { go, main, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
@@ -44,20 +43,19 @@ function PostView({ p }: { p: Post }) {
 }
 
 export function ThreadScreen({ route }: { route: ThreadRoute }) {
-  const session = useSession();
+  const loginChanges = useLoginChanges();
   const key = qqPathFor(route);
   const { data, error, loading, reload } = useQQ(
     async (fresh) => {
       const page = await getPage(key, { fresh });
       return parseThreadPage(page.doc, page.url);
     },
-    [key, session.loggedIn],
+    [key, loginChanges],
   );
   usePullToRefresh(() => reload(true));
 
   const wanted = route.kind === 'post' ? route.post : route.post;
-  useEffect(() => {
-    if (!data) return;
+  useFirstShow(data, () => {
     const target = wanted ? document.getElementById(`post-${wanted}`) : null;
     if (target) {
       const m = main();
@@ -65,7 +63,7 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
     } else if (route.kind === 'thread' && route.latest) {
       document.querySelector('.post:last-of-type')?.scrollIntoView();
     } else restoreScroll();
-  }, [data]);
+  });
 
   const id = data?.id || (route.kind === 'thread' ? route.id : '');
   const hrefFor = (p: number) => threadHash(id, p);

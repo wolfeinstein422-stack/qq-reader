@@ -14,6 +14,8 @@ export interface Session {
 }
 
 let current: Session = { known: false, loggedIn: false };
+// Goes up each time the owner logs in or out (not when we first find out).
+let loginChanges = 0;
 const listeners = new Set<(s: Session) => void>();
 
 export function getSession(): Session {
@@ -27,6 +29,7 @@ export function setSession(next: Session): void {
     next.userId === current.userId &&
     next.name === current.name &&
     next.csrf === current.csrf;
+  if (current.known && next.known && current.loggedIn !== next.loggedIn) loginChanges++;
   current = next;
   if (!same) for (const l of listeners) l(current);
 }
@@ -43,6 +46,11 @@ export function useSession(): Session {
     return onSession(set);
   }, []);
   return s;
+}
+
+/** A number that changes only when the owner logs in or out: screens reload then. */
+export function useLoginChanges(): number {
+  return useSession() && loginChanges;
 }
 
 /** Reads the login state from any QQ page. */

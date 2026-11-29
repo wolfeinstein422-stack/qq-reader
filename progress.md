@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 29 November 2026_
+_Last updated: 29 November 2026 (evening)_
 
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed.
@@ -17,33 +17,40 @@ _Last updated: 29 November 2026_
   `npm run test:crash-check`.
 - Rules (26 Nov): "Early versions" and "Avoiding long waits" merged from the
   Project; then setup guide v2.0 merged in (light/full testing etc.).
+- Steps 1.3–1.6 (29 Nov, one chat, owner's choice): forums + thread lists +
+  side bar, thread page, log in/out, Account page. Light tests after each,
+  full testing at the end; version 0.2. Details: docs/steps/1.3–1.6.
 
 ## Half-done or broken
-- Nothing. Crash check passes again (29 Nov): the saved pretend phone was
-  removed, so each check starts a fresh one (a few minutes slower).
+- Nothing known. GitHub builds for 1.3–1.5 failed until the lowest Android
+  version was raised to 8 (login add-on needs it) and a too-short scroll
+  test was fixed.
 
 ## Not yet checked by owner
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
   Back work there.
+- Version 0.2 (passes tests), one at a time: forums and thread lists load;
+  a story and a chat thread read well, pictures show; log in on QQ's page →
+  NSFW sections appear; close and reopen the app → still logged in; Account
+  page; Log out; recent-apps picture is blank.
 
 ## Next
-1. Step 1.3: forum sections, thread lists and side bar. Layout approved
-   29 Nov (docs/design.md → Look and feel). Full testing (real QQ content).
-2. Step 1.4: thread page; layout approved 29 Nov (same place).
-3. Steps 1.5 and 1.6: choices made 29 Nov (same place). All Phase 1
-   choices are made; step 1.7 (Search QQ) details can wait until it is built.
-Owner wants these built back to back, one step per chat (strongest model),
-each tested and saved before the next; owner only installs each version
-and reports problems. Phase 2 choices wait until the thread page is on the
-phone. Login (1.5) gets the strongest-model review.
+1. Owner installs 0.2 and reports problems.
+2. Step 1.7: Search QQ for stories by title (details still to agree).
+Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
+page is checked on the phone.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.
+- Swipe from the left edge to open the side bar was left out (clashes with
+  Android's Back swipe). Owner may still want it.
+- Pictures QQ only shows to members may not load in posts (to check on phone).
 
 ## Reminders
 - Logged-out QQ pages can be fetched from the workspace for test samples;
   NSFW/logged-in pages can only be checked on the phone.
-- Android build tools can be downloaded into the workspace (local builds
-  work); the pretend phone only runs on GitHub.
+- Android build tools could be downloaded before, but on 29 Nov a download
+  from Maven failed here (404), so 0.2 was built on GitHub only. The
+  pretend phone only runs on GitHub.

@@ -1,10 +1,9 @@
 // One forum: its sub-forums, then its threads (stickies on top), page by page.
-import { useEffect } from 'preact/hooks';
 import { getPage } from '../qq/fetcher';
 import { parseForumPage, type ThreadItem } from '../qq/parse';
-import { useSession } from '../qq/session';
+import { useLoginChanges } from '../qq/session';
 import { forumHash, qqPathFor, threadHash } from '../routes';
-import { go, restoreScroll } from '../navigate';
+import { go, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
@@ -54,15 +53,13 @@ function ThreadRow({ t }: { t: ThreadItem }) {
 }
 
 export function ForumScreen({ id, page }: { id: string; page: number }) {
-  const session = useSession();
+  const loginChanges = useLoginChanges();
   const { data, error, loading, reload } = useQQ(
     async (fresh) => parseForumPage((await getPage(qqPathFor({ kind: 'forum', id, page }), { fresh })).doc),
-    [id, page, session.loggedIn],
+    [id, page, loginChanges],
   );
   usePullToRefresh(() => reload(true));
-  useEffect(() => {
-    if (data) restoreScroll();
-  }, [data]);
+  useFirstShow(data, () => restoreScroll());
 
   const title = data?.title || 'Forum';
   const pager = data && (

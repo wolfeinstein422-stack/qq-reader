@@ -5,6 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 
 const mode = process.argv[2] ?? 'all';
+const strip = (s) => String(s ?? '').replace(/\u001b\[[0-9;]*m/g, '');
 const out = 'test-results';
 mkdirSync(out, { recursive: true });
 
@@ -31,7 +32,9 @@ function readJson(path) {
 function unit(quick) {
   const file = `${out}/unit.json`;
   rmSync(file, { force: true });
-  const args = ['vitest', 'run', '--reporter=json', `--outputFile=${file}`];
+  // Two reporters: the JSON file for the summary, the normal one (kept quiet
+  // unless something fails) for errors that happen outside any test.
+  const args = ['vitest', 'run', '--reporter=json', '--reporter=dot', `--outputFile.json=${file}`];
   if (quick) args.push('--exclude', '**/*.slow.test.*');
   const r = run('npx', args);
   const j = readJson(file);
@@ -45,7 +48,11 @@ function unit(quick) {
       failed.push({ title: `${f.name} (could not run)`, why: f.message });
     }
   }
-  return { name: 'unit', ok: failed.length === 0 && j.success !== false, total: j.numTotalTests, failed, secs: r.secs };
+  // Vitest also fails (non-zero exit) on errors outside any test, e.g. a crash
+  // in a click handler. Those aren't in the JSON report, so show its output.
+  const outside = r.status !== 0 && failed.length === 0;
+  const errText = outside ? strip(`${r.stdout}\n${r.stderr}`).split(/Unhandled Errors/).slice(1).join('\n').slice(0, 3000) || strip(r.stderr).slice(-3000) : undefined;
+  return { name: 'unit', ok: failed.length === 0 && j.success !== false && r.status === 0, total: j.numTotalTests, failed, crash: outside ? `errors outside tests:\n${errText}` : undefined, secs: r.secs };
 }
 
 /** Screen checks (Playwright, pretend phone browser). */
@@ -92,7 +99,6 @@ const results =
   : mode === 'crash-check' ? [crashCheckScript()]
   : [unit(false), screens()];
 
-const strip = (s) => String(s ?? '').replace(/\u001b\[[0-9;]*m/g, '');
 const allFailed = results.flatMap((r) => r.failed);
 const crashed = results.filter((r) => r.crash);
 

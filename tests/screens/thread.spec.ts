@@ -25,8 +25,9 @@ test('thread page fits the screen, scrolls the long story, spoilers open on tap'
   // Scroll right through the very long page.
   const total = await page.evaluate(async () => {
     const main = document.getElementById('main')!;
-    for (let i = 0; i < 60 && main.scrollTop + main.clientHeight < main.scrollHeight - 2; i++) {
-      main.scrollTop += main.clientHeight * 3;
+    // Off-screen posts get their real height only when drawn, so keep going until the end stops moving.
+    for (let i = 0; i < 400 && main.scrollTop + main.clientHeight < main.scrollHeight - 2; i++) {
+      main.scrollTop += main.clientHeight * 5;
       await new Promise((r) => requestAnimationFrame(() => r(null)));
     }
     return main.scrollTop + main.clientHeight >= main.scrollHeight - 2;
@@ -50,4 +51,32 @@ test('thread page fits the screen, scrolls the long story, spoilers open on tap'
   }
   if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-chat-bottom.png' });
   expect(errors).toEqual([]);
+});
+
+test('Back from another page returns to the same post in a long story', async ({ page }) => {
+  await serveQQ(page);
+  await page.goto('/#/threads/reaching-for-home-exalted-si-halo.41752');
+  await expect(page.locator('article.post')).toHaveCount(27);
+  // Read down to chapter 15, a little into it.
+  const target = page.locator('article.post').nth(14);
+  const id = (await target.getAttribute('id'))!;
+  for (let i = 0; i < 4; i++) {
+    // Posts get their real height as they're drawn, so aim a few times.
+    await page.evaluate((pid) => {
+      const main = document.getElementById('main')!;
+      const el = document.getElementById(pid)!;
+      main.scrollTop += el.getBoundingClientRect().top - main.getBoundingClientRect().top + 300;
+    }, id);
+    await page.waitForTimeout(150);
+  }
+  const topBefore = await page.evaluate((pid) => document.getElementById(pid)!.getBoundingClientRect().top, id);
+  expect(topBefore, 'test reached chapter 15').toBeLessThan(0);
+  // Open the forum, then come back.
+  await page.evaluate(() => (location.hash = '#/forums/creative-writing.19'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Creative Writing');
+  await page.goBack();
+  await expect(page.locator('article.post')).toHaveCount(27);
+  await page.waitForTimeout(300);
+  const topAfter = await page.evaluate((pid) => document.getElementById(pid)!.getBoundingClientRect().top, id);
+  expect(Math.abs(topAfter - topBefore), `chapter 15 back at the same spot (${topBefore} → ${topAfter})`).toBeLessThan(8);
 });

@@ -121,6 +121,8 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Log out also tells QQ (its own Log out link), then removes
   the login cookie on the phone.** Ends the session on QQ's side too; it
   changes nothing on QQ the read-only rule protects (posts, likes).
+- **2026-11-29 · Lowest Android version raised from 7 to 8.** The login
+  add-on needs Android 8; the owner's phone has Android 13+.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

@@ -6,7 +6,7 @@ import { useSession } from '../qq/session';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { go } from '../navigate';
-import { askLogOut, logIn, refreshLoginState } from '../auth';
+import { askLogOut, logIn } from '../auth';
 import { TopBar } from '../components/TopBar';
 import { Loading, Problem } from '../components/Status';
 import { Initials } from '../components/Initials';
@@ -49,13 +49,13 @@ function LoggedIn({ userId, name }: { userId?: string; name?: string }) {
 
 export function AccountScreen() {
   const session = useSession();
-  // First visit before any QQ page was read: ask QQ once.
-  const { loading } = useQQ(async () => (session.known ? null : refreshLoginState()), [session.known]);
+  // First visit before any QQ page was read: ask QQ once (its front page).
+  const check = useQQ(async (fresh) => (session.known ? null : getPage('/', { fresh })), [session.known]);
   return (
     <section class="page">
       <TopBar title="Account" />
-      {!session.known && loading ? (
-        <Loading />
+      {!session.known ? (
+        check.error ? <Problem error={check.error} onRetry={() => void check.reload(true)} /> : <Loading />
       ) : session.loggedIn ? (
         <LoggedIn userId={session.userId} name={session.name} />
       ) : (

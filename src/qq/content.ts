@@ -27,7 +27,7 @@ const DROP_CLASSES = ['bbCodeBlock-expandLink', 'bbCodeBlock-shrinkLink', 'js-ex
 const SIMPLE: Record<string, string> = {
   b: 'b', strong: 'b', i: 'i', em: 'i', cite: 'i', u: 'u', ins: 'u', s: 's', strike: 's', del: 's',
   p: 'p', ul: 'ul', ol: 'ol', li: 'li', h1: 'h', h2: 'h', h3: 'h', h4: 'h', h5: 'h', h6: 'h',
-  sub: 'sub', sup: 'sup', pre: 'pre', code: 'pre', table: 'div', tbody: 'div', thead: 'div', tr: 'p', dl: 'div', dt: 'b', dd: 'div',
+  sub: 'sub', sup: 'sup', table: 'div', tbody: 'div', thead: 'div', tr: 'p', dl: 'div', dt: 'b', dd: 'div',
 };
 
 const MAX_DEPTH = 40;
@@ -99,6 +99,11 @@ function walk(n: Node, out: CNode[], depth: number): void {
     const src = safeImageUrl(el.getAttribute('data-src')) ?? safeImageUrl(el.getAttribute('src'));
     if (src) out.push(smilie ? { t: 'img', src, alt, smilie: true } : { t: 'img', src, alt });
     else if (smilie && alt) pushText(out, alt);
+    return;
+  }
+  if (tag === 'pre') {
+    const t = (el.textContent ?? '').replace(/^\n+|\s+$/g, '');
+    if (t) out.push({ t: 'pre', c: [t] });
     return;
   }
   if (tag === 'br') return void out.push({ t: 'br' });

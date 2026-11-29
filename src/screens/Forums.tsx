@@ -1,11 +1,10 @@
 // Forums page: QQ's sections grouped like on QQ (Writing, Off-Topic, …).
-import { useEffect } from 'preact/hooks';
 import { getPage } from '../qq/fetcher';
 import { parseForumIndex } from '../qq/parse';
-import { useSession } from '../qq/session';
+import { useLoginChanges, useSession } from '../qq/session';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
-import { restoreScroll } from '../navigate';
+import { restoreScroll, useFirstShow } from '../navigate';
 import { logIn } from '../auth';
 import { TopBar } from '../components/TopBar';
 import { Loading, Problem } from '../components/Status';
@@ -13,11 +12,10 @@ import { ForumRow } from '../components/ForumRow';
 
 export function ForumsScreen() {
   const session = useSession();
-  const { data, error, loading, reload } = useQQ(async (fresh) => parseForumIndex((await getPage('/', { fresh })).doc), [session.loggedIn]);
+  const loginChanges = useLoginChanges();
+  const { data, error, loading, reload } = useQQ(async (fresh) => parseForumIndex((await getPage('/', { fresh })).doc), [loginChanges]);
   usePullToRefresh(() => reload(true));
-  useEffect(() => {
-    if (data) restoreScroll();
-  }, [data]);
+  useFirstShow(data, () => restoreScroll());
 
   return (
     <section class="page">
