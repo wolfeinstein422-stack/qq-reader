@@ -32,6 +32,10 @@ _Last updated: 29 November 2026_
 2. Step 1.4: thread page; layout approved 29 Nov (same place).
 3. Steps 1.5 and 1.6: choices made 29 Nov (same place). All Phase 1
    choices are made; step 1.7 (Search QQ) details can wait until it is built.
+Owner wants these built back to back, one step per chat (strongest model),
+each tested and saved before the next; owner only installs each version
+and reports problems. Phase 2 choices wait until the thread page is on the
+phone. Login (1.5) gets the strongest-model review.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
