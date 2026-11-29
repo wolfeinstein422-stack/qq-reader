@@ -161,6 +161,15 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Version 0.3 = Phase 1 release.** Crash check still covers the
   four bottom-menu pages only (owner asked to keep it short); search and
   forum filters are covered by unit and screen tests.
+- **2026-11-30 · Step 2.1 chapter list and reader layout approved** (picture
+  in the 30 Nov chat): chapter list with story info, buttons to switch
+  QQ's chapter groups (main chapters, side stories, info), title + words +
+  date per chapter, "New" marked; reader shows one chapter with Previous /
+  Next at the bottom and a chapter-list button at the top. Owner's choice:
+  tapping a story still opens the thread page, which gets a "Chapters"
+  button. Light testing for 2.1 (owner's choice; full testing at release).
+  Technical choice: chapters load from QQ's own reader pages, which carry
+  several chapters per request (fewer requests to QQ).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
