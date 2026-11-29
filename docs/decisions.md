@@ -133,7 +133,7 @@ Format: **date · decision.** Why.
   short "Updated" message.** Owner's choice; before, it reloaded with no sign.
 - **2026-11-29 · Step 1.7 search: best match first, with a switch for
   "Titles only" or "Titles + first post".** Owner's choice. Light testing for
-  the refresh sign; full testing (reviewer + pretend-phone check) for search.
+  the refresh sign (search testing changed below).
 - **2026-11-29 · Search offers every option QQ's own search form has; the
   app reads that form on the phone and builds the filters from it.** Owner
   asked for all QQ's options. This workspace can't open QQ's search page, and
@@ -143,6 +143,10 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Forum pages get QQ's own thread-list filters and sort
   order (prefix, started by, last updated, sort by), read the same way.**
   Owner's choice. Added to the plan as step 1.8.
+- **2026-11-29 · No full testing for the refresh sign, search (1.7) or forum
+  filters (1.8): light testing of only the features built in that session.**
+  Owner's choice, to save tokens (overrides the earlier full-testing choice
+  for search).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
