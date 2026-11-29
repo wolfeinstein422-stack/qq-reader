@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 26 November 2026_
+_Last updated: 29 November 2026_
 
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed.
@@ -19,24 +19,15 @@ _Last updated: 26 November 2026_
   Project; then setup guide v2.0 merged in (light/full testing etc.).
 
 ## Half-done or broken
-- Crash check fails since the saved pretend phone was added (commit
-  7161cf0; tests and build pass). The emulator's launcher kept freezing
-  ("Pixel Launcher isn't responding"), menu taps were lost, and the app
-  was once restarted by Android. Only change since the last pass: starting
-  from the saved phone (snapshot cache), so that's the likely cause. Not an
-  app bug: 0.1 passed on the same checks before.
+- Nothing. Crash check passes again (29 Nov): the saved pretend phone was
+  removed, so each check starts a fresh one (a few minutes slower).
 
 ## Not yet checked by owner
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
   Back work there.
 
 ## Next
-1. Fix the crash check (one GitHub run, light testing): first try removing
-   the saved pretend phone (cache steps in android.yml) to confirm the
-   cause; if it passes, either leave it out or retry saving with
-   animations off and a longer settle. Ask the owner before going past ~3
-   runs.
-2. Step 1.3: forum sections and thread lists (layout picture first).
+1. Step 1.3: forum sections and thread lists (layout picture first).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
