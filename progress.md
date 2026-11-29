@@ -35,7 +35,9 @@ _Last updated: 29 November 2026 (evening)_
 ## Next
 1. Owner finishes the 8 untried checks (reminder set for 30 Nov, 7 pm India
    time, in the 29 Nov chat) and answers the pull-to-refresh question.
-2. Step 1.7: Search QQ for stories by title (details still to agree).
+2. Pull-to-refresh sign (spinner + "Updated"), light testing.
+3. Step 1.7: Search QQ, best match first, switch "Titles only" /
+   "Titles + first post"; full testing. Layout picture to agree first.
 Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
 page is checked on the phone.
 
@@ -46,8 +48,6 @@ page is checked on the phone.
 - Swipe from the left edge to open the side bar was left out (clashes with
   Android's Back swipe). Owner may still want it.
 - Pictures QQ only shows to members may not load in posts (to check on phone).
-- Pull to refresh gives no sign that it reloaded (owner unsure if it worked).
-  Idea: a short "Updated" message or spinner. Waiting for the owner's OK.
 
 ## Reminders
 - Logged-out QQ pages can be fetched from the workspace for test samples;

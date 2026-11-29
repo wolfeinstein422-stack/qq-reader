@@ -129,6 +129,11 @@ Format: **date · decision.** Why.
 - **2026-11-29 · New notes file `docs/owner-checks.md`.** Owner asked for a
   file listing which phone checks are done, untried or unclear, with a
   reminder. Added to the CLAUDE.md file map.
+- **2026-11-29 · Pull to refresh shows a spinner while reloading, then a
+  short "Updated" message.** Owner's choice; before, it reloaded with no sign.
+- **2026-11-29 · Step 1.7 search: best match first, with a switch for
+  "Titles only" or "Titles + first post".** Owner's choice. Light testing for
+  the refresh sign; full testing (reviewer + pretend-phone check) for search.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
