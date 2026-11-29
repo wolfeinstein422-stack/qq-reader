@@ -150,30 +150,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      # A saved copy of the pretend phone, already started once, so later
-      # checks skip the slow first start-up.
-      - name: Saved pretend phone
-        uses: actions/cache@v5
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-api34-google_apis-x86_64-pixel_6-3cores-4g-v1
-      - name: First start of the pretend phone (saved for next time)
-        if: steps.avd-cache.outputs.cache-hit != 'true'
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          target: google_apis
-          arch: x86_64
-          profile: pixel_6
-          cores: 3
-          ram-size: 4096M
-          force-avd-creation: false
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: echo "Pretend phone started and saved."
       - name: Run crash check
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -183,9 +159,8 @@ jobs:
           profile: pixel_6
           cores: 3
           ram-size: 4096M
-          force-avd-creation: false
           disable-animations: true
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk'
       - uses: actions/upload-artifact@v7
         if: always()
