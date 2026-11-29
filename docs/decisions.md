@@ -86,6 +86,9 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Back keeps going through every page visited, in reverse.**
   Owner's choice. Instead of fewer Back steps, a side bar will give quick
   jumps to Forums and the other pages (design to be agreed; see progress.md).
+- **2026-11-29 · Keep the bottom menu and add a side bar for extra items;
+  bottom menu hides while reading, with a setting to keep it always shown.**
+  Owner's choice (option 2 of 3). More reading room without losing one-tap jumps.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

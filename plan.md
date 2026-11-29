@@ -11,7 +11,7 @@ see NSFW sections, and see the account page.
 |---|------|--------|
 | 1.1 | App skeleton: dark theme, bottom menu, tests set up | completed |
 | 1.2 | Automatic Android build + crash check on a pretend phone on GitHub; owner installs the app | completed |
-| 1.3 | Browse forum sections and their thread lists | pending |
+| 1.3 | Browse forum sections and their thread lists; side bar | pending |
 | 1.4 | Open a thread and read its posts, page by page | pending |
 | 1.5 | Log in / log out; session kept on the phone only; NSFW sections appear | pending |
 | 1.6 | Account page (name, avatar, links to library and history) | pending |
@@ -23,7 +23,7 @@ internet.
 |---|------|--------|
 | 2.1 | Threadmark index and reader mode (chapters only, next/previous) | pending |
 | 2.2 | Remember the exact reading spot (chapter + line); bookmarks | pending |
-| 2.3 | Text size, font, line spacing; hide images / spoilers | pending |
+| 2.3 | Text size, font, line spacing; hide images / spoilers; bottom menu hides while reading (setting: always show) | pending |
 | 2.4 | Word search inside the page | pending |
 | 2.5 | Save chapters or whole stories for offline reading | pending |
 

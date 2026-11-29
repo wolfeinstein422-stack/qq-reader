@@ -29,7 +29,9 @@
 ## Look and feel
 - Dark theme only (for now). Clean, uncluttered, reading-first.
 - Teal highlight colour (to be changeable later).
-- Bottom menu: Forums, Library, History, Account.
+- Bottom menu: Forums, Library, History, Account. Hidden while reading a
+  chapter or thread; a setting keeps it always shown.
+- Side bar (slides in from the left) for extra items; contents to be agreed.
 - App icon: two teal book spines on dark; dark start-up screen.
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.
