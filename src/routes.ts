@@ -5,7 +5,9 @@ export type Route =
   | { kind: 'tab'; tab: TabId }
   | { kind: 'forum'; id: string; page: number }
   | { kind: 'thread'; id: string; page: number; post?: string; latest?: boolean }
-  | { kind: 'post'; post: string };
+  | { kind: 'post'; post: string }
+  /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
+  | { kind: 'search'; t?: string; w?: string; s?: string; r?: string };
 
 const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 
@@ -22,11 +24,20 @@ export function parseRoute(hash: string): Route {
   }
   m = /^posts\/(\d+)\/?$/.exec(path);
   if (m) return { kind: 'post', post: m[1]! };
+  if (path === 'search' || path === 'search/') {
+    const q = new URLSearchParams(hash.split('?').slice(1).join('?'));
+    const r: Route = { kind: 'search' };
+    for (const k of ['t', 'w', 's', 'r'] as const) {
+      const v = q.get(k);
+      if (v !== null) r[k] = v;
+    }
+    return r;
+  }
   return { kind: 'tab', tab: tabFromHash(hash) };
 }
 
 /** The QQ address to load for a forum, thread or post page. */
-export function qqPathFor(r: Exclude<Route, { kind: 'tab' }>): string {
+export function qqPathFor(r: Exclude<Route, { kind: 'tab' } | { kind: 'search' }>): string {
   if (r.kind === 'forum') return `/forums/${r.id}/${r.page > 1 ? `page-${r.page}` : ''}`;
   if (r.kind === 'post') return `/posts/${r.post}/`;
   if (r.post) return `/threads/${r.id}/post-${r.post}`;
@@ -40,6 +51,14 @@ export function forumHash(id: string, page = 1): string {
 
 export function threadHash(id: string, page = 1): string {
   return `#/threads/${id}${page > 1 ? `/page-${page}` : ''}`;
+}
+
+/** App address of the search page. */
+export function searchHash(p: { t?: string; w?: string; s?: string; r?: string } = {}): string {
+  const q = new URLSearchParams();
+  for (const k of ['t', 'w', 's', 'r'] as const) if (p[k]) q.set(k, p[k]!);
+  const qs = q.toString();
+  return `#/search${qs ? `?${qs}` : ''}`;
 }
 
 /** Which bottom-menu button lights up for this page. */

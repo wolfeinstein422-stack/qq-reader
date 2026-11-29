@@ -1,8 +1,8 @@
-// Side bar: favourite forums and Log in / Log out. Opened with the menu button.
+// Side bar: Search QQ, favourite forums and Log in / Log out. Opened with the menu button.
 import { useEffect, useState } from 'preact/hooks';
 import { closeOnBack } from '../backButton';
 import { useFavourites } from '../favourites';
-import { forumHash } from '../routes';
+import { forumHash, searchHash } from '../routes';
 import { go } from '../navigate';
 import { useSession } from '../qq/session';
 import { askLogOut, logIn } from '../auth';
@@ -41,6 +41,15 @@ export function SideBar() {
             </svg>
           </button>
         </div>
+
+        <ul class="sidebar-list">
+          <li>
+            <button type="button" class="sidebar-item" onClick={pick(() => go(searchHash()))}>
+              <span class="sidebar-icon" aria-hidden="true">🔍</span>
+              <span class="sidebar-item-text">Search QQ</span>
+            </button>
+          </li>
+        </ul>
 
         <h2 class="sidebar-heading">Favourite forums</h2>
         {favourites.length ? (

@@ -22,6 +22,9 @@ _Last updated: 29 November 2026 (late evening)_
   full testing at the end; version 0.2. Details: docs/steps/1.3–1.6.
 - Pull-to-refresh sign (29 Nov): spinner while reloading, then "Updated"
   for ~1 s; nothing shown if the reload fails. Passes tests.
+- Step 1.7 Search QQ (29 Nov): all of QQ's search options, read from QQ's
+  own form. Passes tests (made-up QQ pages; real QQ unchecked). Details:
+  docs/steps/1.7-search.md.
 
 ## Half-done or broken
 - Nothing known. GitHub builds for 1.3–1.5 failed until the lowest Android
@@ -37,14 +40,15 @@ _Last updated: 29 November 2026 (late evening)_
 ## Next
 1. Owner finishes the 8 untried checks (reminder set for 30 Nov, 7 pm India
    time, in the 29 Nov chat). Pull-to-refresh sign now built.
-2. Step 1.7: Search QQ with all QQ's options (layout approved); light testing only.
-3. Step 1.8: forum-page filters and sort order (layout approved; each forum
+2. Step 1.8: forum-page filters and sort order (layout approved; each forum
    remembers its sort/filters); light testing only.
-4. Phase 1 release: crash + permission checks only (short), no reviewer.
+3. Phase 1 release: crash + permission checks only (short), no reviewer.
 Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
 page is checked on the phone.
 
 ## Open questions and ideas
+- Search was built on hand-written pages; check on the phone that QQ's real
+  search form and results read correctly.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.

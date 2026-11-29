@@ -6,6 +6,10 @@ import type { RawResponse, Transport } from '../qq/fetcher';
 export const FIXTURES = resolve(process.cwd(), 'tests/fixtures/qq');
 export const fixture = (name: string) => readFileSync(resolve(FIXTURES, name), 'utf8');
 export const fixtureDoc = (name: string) => new DOMParser().parseFromString(fixture(name), 'text/html');
+/** Hand-written pages in QQ's layout, for pages this workspace can't fetch (see that folder's README). */
+export const MADEUP = resolve(process.cwd(), 'tests/fixtures/qq-madeup');
+export const madeup = (name: string) => readFileSync(resolve(MADEUP, name), 'utf8');
+export const madeupDoc = (name: string) => new DOMParser().parseFromString(madeup(name), 'text/html');
 
 /** Makes a saved logged-out page look as it would for the made-up member "TestReader". */
 export function asMember(html: string): string {
@@ -28,6 +32,9 @@ export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }):
     if (path.startsWith('/threads/fanfic-search-thread.953/'))
       return ok('thread-chat-p30.html', 'https://forum.questionablequesting.com/threads/fanfic-search-thread.953/page-30');
     if (path.startsWith('/members/')) return ok('member.html');
+    if (path === '/search/') return { status: 200, url, body: madeup('search-form.html') };
+    if (path === '/search/search' || path.startsWith('/search/777/'))
+      return { status: 200, url: path === '/search/search' ? 'https://forum.questionablequesting.com/search/777/?q=quest&o=relevance' : url, body: madeup('search-results.html') };
     if (path.startsWith('/logout/')) {
       state.loggedIn = false;
       return { status: 200, url: 'https://forum.questionablequesting.com/', body: fixture('index-guest.html') };

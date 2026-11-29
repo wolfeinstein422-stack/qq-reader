@@ -6,6 +6,7 @@ import { Toast } from './components/Toast';
 import { ForumsScreen } from './screens/Forums';
 import { ForumScreen } from './screens/Forum';
 import { ThreadScreen } from './screens/Thread';
+import { SearchScreen } from './screens/Search';
 import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
@@ -27,6 +28,8 @@ function Screen({ route }: { route: Route }) {
     case 'thread':
     case 'post':
       return <ThreadScreen route={route} />;
+    case 'search':
+      return <SearchScreen route={route} />;
     default: {
       const S = TAB_SCREENS[route.tab];
       return <S />;

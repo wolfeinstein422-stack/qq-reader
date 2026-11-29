@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html id="XF" data-app="public" data-template="search_form" data-logged-in="false">
+<head><title>Search | Questionable Questing</title></head>
+<body>
+<div class="tabs tabs--standalone">
+  <a href="/search/" class="tabs-tab">Search everything</a>
+  <a href="/search/?type=post" class="tabs-tab is-active">Search threads</a>
+  <a href="/search/?type=threadmark" class="tabs-tab">Search threadmarks</a>
+  <a href="/search/?type=profile_post" class="tabs-tab">Search profile posts</a>
+  <a href="/search/?type=tag" class="tabs-tab">Search tags</a>
+</div>
+<form action="/search/search" method="post" class="block">
+  <dl class="formRow"><dt><label for="ctrl_k">Keywords:</label></dt>
+    <dd><input type="search" id="ctrl_k" name="keywords" class="input" placeholder="Keywords…" />
+    <ul class="inputChoices">
+      <li><label><input type="checkbox" name="c[title_only]" value="1" /> Search titles only</label></li>
+      <li><label><input type="checkbox" name="c[first_post_only]" value="1" /> Search first post only</label></li>
+    </ul></dd></dl>
+  <dl class="formRow"><dt><label for="ctrl_u">Posted by:</label></dt>
+    <dd><input type="text" id="ctrl_u" name="c[users]" class="input" placeholder="Separate names with a comma." /></dd></dl>
+  <dl class="formRow"><dt><label for="ctrl_d">Newer than:</label></dt>
+    <dd><input type="date" id="ctrl_d" name="c[newer_than]" class="input" /></dd></dl>
+  <dl class="formRow"><dt><label for="ctrl_r">Minimum number of replies:</label></dt>
+    <dd><input type="number" id="ctrl_r" name="c[min_reply_count]" value="0" min="0" class="input" /></dd></dl>
+  <dl class="formRow"><dt><label for="ctrl_p">Prefixes:</label></dt>
+    <dd><select id="ctrl_p" name="c[prefixes][]" multiple="multiple" class="input">
+      <option value="1">Quest</option><option value="2">Story</option><option value="3">Snippets</option>
+    </select></dd></dl>
+  <dl class="formRow"><dt><label for="ctrl_n">Search in forums:</label></dt>
+    <dd><select id="ctrl_n" name="c[nodes][]" multiple="multiple" class="input">
+      <option value="" selected="selected">All forums</option>
+      <option value="19">Creative Writing</option>
+      <option value="20">&nbsp;&nbsp;&nbsp;Quests</option>
+      <option value="21">&nbsp;&nbsp;&nbsp;Fanfiction</option>
+      <option value="40">General</option>
+    </select>
+    <label><input type="checkbox" name="c[child_nodes]" value="1" checked="checked" /> Search sub-forums as well</label></dd></dl>
+  <dl class="formRow"><dt>Order by:</dt>
+    <dd><ul class="inputChoices">
+      <li><label><input type="radio" name="order" value="relevance" checked="checked" /> Relevance</label></li>
+      <li><label><input type="radio" name="order" value="date" /> Date</label></li>
+      <li><label><input type="radio" name="order" value="replies" /> Most replies</label></li>
+    </ul></dd></dl>
+  <dl class="formRow"><dt></dt>
+    <dd><label><input type="checkbox" name="grouped" value="1" checked="checked" /> Display results as threads</label></dd></dl>
+  <input type="hidden" name="search_type" value="post" />
+  <input type="hidden" name="_xfToken" value="SECRET-TOKEN-1" />
+  <button type="submit" class="button">Search</button>
+</form>
+</body></html>
