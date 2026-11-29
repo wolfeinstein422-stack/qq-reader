@@ -20,6 +20,7 @@ export async function serveQQ(page: Page, opts: { loggedIn?: boolean } = {}) {
     const html = (name: string) => r.fulfill({ status: 200, contentType: 'text/html', headers, body: opts.loggedIn ? asMember(file(name)) : file(name) });
     if (/\.(png|jpe?g|gif|webp)$/i.test(p) || p.startsWith('/proxy.php') || p.startsWith('/data/')) return r.fulfill({ status: 200, contentType: 'image/png', headers, body: PNG });
     if (p === '/') return html(opts.loggedIn ? 'index-member.html' : 'index-guest.html');
+    if (p === '/forums/creative-writing.19/filters') return r.fulfill({ status: 200, contentType: 'text/html', headers, body: madeup('forum-filters.html') });
     if (p.startsWith('/forums/creative-writing.19/')) return html('forum-creative-writing.html');
     if (p.startsWith('/threads/reaching-for-home-exalted-si-halo.41752/')) return html('thread-story.html');
     if (p.startsWith('/threads/fanfic-search-thread.953/')) return html('thread-chat-p30.html');

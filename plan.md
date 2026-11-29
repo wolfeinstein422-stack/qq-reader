@@ -16,7 +16,7 @@ see NSFW sections, and see the account page.
 | 1.5 | Log in / log out; session kept on the phone only; NSFW sections appear | completed |
 | 1.6 | Account page (name, avatar, links to library and history) | completed |
 | 1.7 | Search QQ with all of QQ's search options and filters (read-only) | completed |
-| 1.8 | Forum pages: QQ's thread filters and sort order | pending |
+| 1.8 | Forum pages: QQ's thread filters and sort order | completed |
 
 ## Phase 2 — Story reader and offline reading (next)
 Goal: read stories comfortably, pick up at the exact line, and read without

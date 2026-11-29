@@ -27,6 +27,7 @@ export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }):
     const path = new URL(url).pathname;
     const ok = (name: string, finalUrl = url): RawResponse => ({ status: 200, url: finalUrl, body: state.loggedIn ? asMember(fixture(name)) : fixture(name) });
     if (path === '/') return ok(state.loggedIn ? 'index-member.html' : 'index-guest.html');
+    if (path === '/forums/creative-writing.19/filters') return { status: 200, url, body: madeup('forum-filters.html') };
     if (path.startsWith('/forums/creative-writing.19/')) return ok('forum-creative-writing.html');
     if (path.startsWith('/threads/reaching-for-home-exalted-si-halo.41752/')) return ok('thread-story.html');
     if (path.startsWith('/threads/fanfic-search-thread.953/'))

@@ -25,8 +25,14 @@ _Last updated: 29 November 2026 (late evening)_
 - Step 1.7 Search QQ (29 Nov): all of QQ's search options, read from QQ's
   own form. Passes tests (made-up QQ pages; real QQ unchecked). Details:
   docs/steps/1.7-search.md.
+- Step 1.8 forum filters (29 Nov): QQ's sort and filters on each forum,
+  chips, remembered per forum. Passes tests (made-up QQ pages). Details:
+  docs/steps/1.8-forum-filters.md.
 
 ## Half-done or broken
+- GitHub stopped starting builds on 29 Nov ~17:34 UTC ("payments have failed
+  or spending limit"). Owner to choose: wait for reset, fix billing, or make
+  the project public. No new APK or release until fixed.
 - Nothing known. GitHub builds for 1.3–1.5 failed until the lowest Android
   version was raised to 8 (login add-on needs it) and a too-short scroll
   test was fixed.
@@ -40,15 +46,13 @@ _Last updated: 29 November 2026 (late evening)_
 ## Next
 1. Owner finishes the 8 untried checks (reminder set for 30 Nov, 7 pm India
    time, in the 29 Nov chat). Pull-to-refresh sign now built.
-2. Step 1.8: forum-page filters and sort order (layout approved; each forum
-   remembers its sort/filters); light testing only.
-3. Phase 1 release: crash + permission checks only (short), no reviewer.
+2. Phase 1 release: crash + permission checks only (short), no reviewer.
 Then Phase 1 ends with a new version; Phase 2 choices wait until the thread
 page is checked on the phone.
 
 ## Open questions and ideas
-- Search was built on hand-written pages; check on the phone that QQ's real
-  search form and results read correctly.
+- Search and forum filters were built on hand-written pages; check on the
+  phone that QQ's real forms and results read correctly.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.

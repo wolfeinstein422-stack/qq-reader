@@ -1,5 +1,13 @@
 // One forum: its sub-forums, then its threads (stickies on top), page by page.
+import { useRef, useState } from 'preact/hooks';
 import { getPage } from '../qq/fetcher';
+import {
+  activeChips, filterFieldsOf, filtersPath, forumQuery, isDefault, parseForumFilters, saveQuery, savedQuery, sortFieldsOf,
+  sortLabel, valuesFor, type ForumFilters,
+} from '../qq/forumFilters';
+import { QQError } from '../qq/fetcher';
+import type { Values } from '../qq/search';
+import { FieldInput } from './Search';
 import { parseForumPage, type ThreadItem } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
 import { forumHash, qqPathFor, threadHash } from '../routes';
@@ -52,22 +60,110 @@ function ThreadRow({ t }: { t: ThreadItem }) {
   );
 }
 
+/** Sort menu, Filters panel and chips for the filters that are on. */
+function FilterBar({ id, query, onApply }: { id: string; query: string; onApply: (q: string) => void }) {
+  const loginChanges = useLoginChanges();
+  const [open, setOpen] = useState(false);
+  // QQ's Filters menu is only asked for when needed: when opened, or to name
+  // filters that are already on.
+  const [wanted, setWanted] = useState(!!query);
+  const menu = useQQ<ForumFilters | null>(async (fresh) => {
+    if (!wanted) return null;
+    const f = parseForumFilters((await getPage(filtersPath(id), { fresh })).doc);
+    if (!f) throw new QQError("The app couldn't read this forum's filters on QQ.", 'bad');
+    return f;
+  }, [id, wanted, loginChanges]);
+  const f = menu.data ?? undefined;
+  const [draft, setDraft] = useState<Values | null>(null);
+  const current = f ? valuesFor(f, query) : {};
+  const values = draft ?? current;
+  const chips = f ? activeChips(f, current) : [];
+  const setField = (name: string) => (next: string[]) => setDraft({ ...values, [name]: next });
+  const toggle = () => {
+    setWanted(true);
+    setDraft(null);
+    setOpen(!open);
+  };
+  const apply = (v: Values) => {
+    if (!f) return;
+    setOpen(false);
+    setDraft(null);
+    onApply(isDefault(f, v) ? '' : forumQuery(f, v));
+  };
+  const on = chips.length || (!f && query ? 1 : 0);
+
+  return (
+    <div class="forum-filters">
+      <div class="search-bar">
+        <button type="button" class={f && !isDefault({ fields: sortFieldsOf(f), hidden: [] }, current) ? 'btn small filters-btn on' : 'btn small filters-btn'} aria-expanded={open} onClick={toggle}>
+          ⇅ {f ? sortLabel(f, current) : 'Sort'}
+        </button>
+        <button type="button" class={on ? 'btn small filters-btn on' : 'btn small filters-btn'} aria-expanded={open} onClick={toggle}>
+          ⚙ Filters{chips.length ? ` (${chips.length} on)` : ''}
+        </button>
+      </div>
+      {f && chips.length > 0 && (
+        <div class="chips filter-chips">
+          {chips.map((c) => (
+            <button
+              type="button"
+              class="chip"
+              key={c.field.name}
+              aria-label={`Remove filter ${c.label}`}
+              onClick={() => apply({ ...current, [c.field.name]: [...c.field.start] })}
+            >
+              {c.label} ✕
+            </button>
+          ))}
+        </div>
+      )}
+      {open && (
+        <div class="filters-panel">
+          {menu.loading && !f && <Loading />}
+          {menu.error && <Problem error={menu.error} onRetry={() => void menu.reload(true)} />}
+          {f && (
+            <>
+              {[...sortFieldsOf(f), ...filterFieldsOf(f)].map((x) => (
+                <FieldInput key={`${x.name}-${x.kind === 'check' ? x.value : ''}`} f={x} v={values[x.name] ?? []} set={setField(x.name)} />
+              ))}
+              <div class="sheet-buttons">
+                <button type="button" class="btn small" onClick={() => apply(valuesFor(f, ''))}>Reset</button>
+                <button type="button" class="btn primary small" onClick={() => apply(values)}>Apply</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ForumScreen({ id, page }: { id: string; page: number }) {
   const loginChanges = useLoginChanges();
+  const [query, setQuery] = useState(() => savedQuery(id));
   const { data, error, loading, reload } = useQQ(
-    async (fresh) => parseForumPage((await getPage(qqPathFor({ kind: 'forum', id, page }), { fresh })).doc),
-    [id, page, loginChanges],
+    async (fresh) => parseForumPage((await getPage(qqPathFor({ kind: 'forum', id, page }) + (query ? `?${query}` : ''), { fresh })).doc),
+    [id, page, query, loginChanges],
   );
+  const applyFilters = (q: string) => {
+    saveQuery(id, q);
+    setQuery(q);
+    if (page > 1) go(forumHash(id));
+  };
   usePullToRefresh(() => reload(true));
   useFirstShow(data, () => restoreScroll());
 
-  const title = data?.title || 'Forum';
+  // Keep the forum's name while a filtered list loads.
+  const lastTitle = useRef('');
+  if (data?.title) lastTitle.current = data.title;
+  const title = data?.title || lastTitle.current || 'Forum';
   const pager = data && (
     <PageButtons page={data.page} pages={data.pages} hrefFor={(p) => forumHash(id, p)} onGo={go} />
   );
   return (
     <section class="page">
       <TopBar title={title} actions={data?.title ? <Star id={id} title={data.title} /> : undefined} />
+      <FilterBar id={id} query={query} onApply={applyFilters} />
       {loading && !data && <Loading />}
       {error && <Problem error={error} onRetry={() => void reload(true)} />}
       {data && data.subforums.length > 0 && (
@@ -91,7 +187,7 @@ export function ForumScreen({ id, page }: { id: string; page: number }) {
               ))}
             </ul>
           ) : (
-            <div class="empty"><p class="empty-text">No threads here.</p></div>
+            <div class="empty"><p class="empty-text">{query ? 'No threads match these filters.' : 'No threads here.'}</p></div>
           )}
           {pager}
         </section>

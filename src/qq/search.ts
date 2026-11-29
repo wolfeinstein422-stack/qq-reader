@@ -75,10 +75,8 @@ function findForm(doc: Document): HTMLFormElement | null {
   return null;
 }
 
-/** Reads QQ's search page. Returns null if there is no search form on it. */
-export function parseSearchForm(doc: Document): SearchForm | null {
-  const form = findForm(doc);
-  if (!form) return null;
+/** Turns every input, checkbox, radio and list in a QQ form into a field. */
+export function readFields(doc: Document, form: Element): { fields: Field[]; hidden: [string, string][] } {
   const fields: Field[] = [];
   const hidden: [string, string][] = [];
   const seen = new Set<string>();
@@ -143,6 +141,14 @@ export function parseSearchForm(doc: Document): SearchForm | null {
     const value = tag === 'textarea' ? text(el) : el.getAttribute('value') ?? '';
     fields.push({ kind, name, label: name === WORDS ? 'Words' : labelFor(doc, el), placeholder: el.getAttribute('placeholder') ?? '', start: value ? [value] : [] });
   }
+  return { fields, hidden };
+}
+
+/** Reads QQ's search page. Returns null if there is no search form on it. */
+export function parseSearchForm(doc: Document): SearchForm | null {
+  const form = findForm(doc);
+  if (!form) return null;
+  const { fields, hidden } = readFields(doc, form);
 
   // The kinds of search: QQ's tabs at the top of the search page.
   const kinds: SearchKind[] = [];
@@ -163,7 +169,10 @@ export function parseSearchForm(doc: Document): SearchForm | null {
 /** Chosen values, by field name (a list, because some fields take several). */
 export type Values = Record<string, string[]>;
 
-export function startValues(f: SearchForm): Values {
+/** Any QQ form the app has read. */
+export type FormFields = Pick<SearchForm, 'fields' | 'hidden'>;
+
+export function startValues(f: FormFields): Values {
   const v: Values = {};
   for (const x of f.fields) {
     // Checkboxes can share a name (each with its own value): they share one list.
@@ -173,17 +182,22 @@ export function startValues(f: SearchForm): Values {
   return v;
 }
 
-const same = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x) => b.includes(x));
+export const same = (a: string[] = [], b: string[] = []) => a.length === b.length && a.every((x) => b.includes(x));
 
 /** How many filters (not words or sort) differ from QQ's start. */
 export function filtersOn(f: SearchForm, v: Values): number {
-  return filterFields(f).filter((x) =>
+  return changed(filterFields(f), v).length;
+}
+
+/** The fields whose choice differs from QQ's start. */
+export function changed(fields: Field[], v: Values): Field[] {
+  return fields.filter((x) =>
     x.kind === 'check' ? (v[x.name] ?? []).includes(x.value) !== x.start.includes(x.value) : !same(v[x.name], x.start),
-  ).length;
+  );
 }
 
 /** What gets sent to QQ, as the part after "?". */
-export function queryFor(f: SearchForm, v: Values): string {
+export function queryFor(f: FormFields, v: Values): string {
   const q = new URLSearchParams();
   for (const [n, val] of f.hidden) q.append(n, val);
   for (const x of f.fields) {
@@ -197,7 +211,7 @@ export function queryFor(f: SearchForm, v: Values): string {
 }
 
 /** Turns a saved query back into chosen values (to show what was searched). */
-export function valuesFromQuery(f: SearchForm, query: string): Values {
+export function valuesFromQuery(f: FormFields, query: string): Values {
   const q = new URLSearchParams(query);
   const v: Values = {};
   for (const x of f.fields) v[x.name] = q.getAll(x.name);

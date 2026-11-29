@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html id="XF" data-app="public" data-template="forum_filters" data-logged-in="false">
+<head><title>Filters | Questionable Questing</title></head>
+<body>
+<form action="/forums/creative-writing.19/filters" method="post" class="block">
+  <div class="menu-row menu-row--separated">
+    <label for="ctrl_prefix">Prefix:</label>
+    <div class="u-inputSpacer"><select name="prefix_id" id="ctrl_prefix" class="input">
+      <option value="0" selected="selected">(Any)</option>
+      <option value="1">Quest</option><option value="2">Story</option>
+    </select></div>
+  </div>
+  <div class="menu-row menu-row--separated">
+    <label for="ctrl_started_by">Started by:</label>
+    <div class="u-inputSpacer"><input type="text" name="starter" id="ctrl_started_by" class="input" /></div>
+  </div>
+  <div class="menu-row menu-row--separated">
+    <label for="ctrl_last_updated">Last updated:</label>
+    <div class="u-inputSpacer"><select name="last_days" id="ctrl_last_updated" class="input">
+      <option value="" selected="selected">Any time</option>
+      <option value="7">7 days</option><option value="30">30 days</option><option value="365">A year</option>
+    </select></div>
+  </div>
+  <div class="menu-row menu-row--separated">
+    <label for="ctrl_sort_by">Sort by:</label>
+    <div class="inputGroup u-inputSpacer">
+      <select name="order" id="ctrl_sort_by" class="input">
+        <option value="last_post_date" selected="selected">Last message</option>
+        <option value="post_date">First message</option>
+        <option value="title">Title</option>
+        <option value="reply_count">Replies</option>
+        <option value="view_count">Views</option>
+      </select>
+      <select name="direction" class="input" aria-label="Sort direction">
+        <option value="desc" selected="selected">Descending</option>
+        <option value="asc">Ascending</option>
+      </select>
+    </div>
+  </div>
+  <div class="menu-footer"><button type="submit" class="button">Filter</button></div>
+  <input type="hidden" name="apply" value="1" />
+  <input type="hidden" name="_xfToken" value="SECRET-TOKEN-2" />
+</form>
+</body></html>

@@ -23,7 +23,7 @@ type SearchRoute = Extract<Route, { kind: 'search' }>;
 /** Stories are threads, so "Search threads" is where search starts. */
 const DEFAULT_TYPE = 'post';
 
-function FieldInput({ f, v, set }: { f: Field; v: string[]; set: (next: string[]) => void }) {
+export function FieldInput({ f, v, set }: { f: Field; v: string[]; set: (next: string[]) => void }) {
   const id = `sf-${f.name.replace(/[^a-z0-9]/gi, '_')}${f.kind === 'check' ? `-${f.value}` : ''}`;
   if (f.kind === 'check') {
     const on = v.includes(f.value);

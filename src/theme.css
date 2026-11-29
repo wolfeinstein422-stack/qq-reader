@@ -1047,3 +1047,19 @@ select.sf-input[multiple] {
 .result-snippet {
   -webkit-line-clamp: 3;
 }
+.forum-filters {
+  margin-bottom: 16px;
+}
+.forum-filters .search-bar {
+  margin-top: 0;
+}
+.filter-chips {
+  margin-top: 10px;
+}
+.filter-chips .chip {
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
