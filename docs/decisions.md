@@ -118,6 +118,9 @@ Format: **date · decision.** Why.
   plugin, ~55k downloads a week).** Shows QQ's own login page inside the app
   so the password never passes through app code. Runs with `isIsolated:
   false` so its login cookie is shared with the app; it only ever opens QQ.
+- **2026-11-29 · Log out also tells QQ (its own Log out link), then removes
+  the login cookie on the phone.** Ends the session on QQ's side too; it
+  changes nothing on QQ the read-only rule protects (posts, likes).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
@@ -129,3 +132,4 @@ Format: **date · decision.** Why.
 - `docs/steps/1.2-android-build.md`: Android wrapper, GitHub build, signing, crash check.
 - `docs/steps/1.3-forums.md`: forums, thread lists, side bar, how QQ is read.
 - `docs/steps/1.4-thread-page.md`: thread page, post cleaning, pictures.
+- `docs/steps/1.5-login.md`: log in / log out, where the login is kept.
