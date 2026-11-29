@@ -126,6 +126,9 @@ Format: **date · decision.** Why.
 - **2026-11-29 · Location, camera and microphone permissions removed.** The
   login add-on's Android library adds them (found by the GitHub permission
   check); QQ's login page needs none. App still asks for internet only.
+- **2026-11-29 · New notes file `docs/owner-checks.md`.** Owner asked for a
+  file listing which phone checks are done, untried or unclear, with a
+  reminder. Added to the CLAUDE.md file map.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

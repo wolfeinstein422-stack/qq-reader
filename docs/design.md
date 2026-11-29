@@ -32,12 +32,13 @@
 - Teal highlight colour (to be changeable later).
 - Bottom menu: Forums, Library, History, Account. Hidden while reading a
   chapter or thread; a setting keeps it always shown.
-- Side bar (menu icon or swipe from the left edge): favourite forums (star a
-  forum to add it), recent stories, Search QQ, Settings, Log in / Log out.
-  Each item appears once its feature exists.
+- Side bar (☰ button, top left; no swipe from the left edge, which is
+  Android's Back gesture): favourite forums (star a forum to add it), recent
+  stories, Search QQ, Settings, Log in / Log out. Each item appears once its
+  feature exists (now: favourites, Log in / Log out).
 - Forums page: sections grouped like QQ (Writing, Off-topic, …) with thread
-  count and latest activity. Thread list: title, author, chapters, replies,
-  last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
+  count and latest activity. Thread list: title, author, words (QQ's list
+  shows words, not chapter counts), replies, last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
   endless scrolling (gentler on QQ).
 - Thread page: each post shows initials circle (no profile pictures, to save
   QQ requests), name (author marked), date, post number, likes and reaction
@@ -55,9 +56,12 @@
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.
 - Smooth, stutter-free scrolling in very long chapters.
+- Pull down at the top of a page to refresh it; Back returns to the same
+  spot (the same post in long threads).
 
 ## Devices
 - Android phone: Redmi Note 13 Pro 5G. Installed as a normal app.
+  Needs Android 8 or newer (the login add-on needs it).
 
 ## Technology, explained simply
 - **Web code (TypeScript + Preact + Vite):** the app's screens are written the
