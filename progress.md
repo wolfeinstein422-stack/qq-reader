@@ -29,10 +29,8 @@ _Last updated: 29 November 2026 (evening)_
 ## Not yet checked by owner
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
   Back work there.
-- Version 0.2 (passes tests), one at a time: forums and thread lists load;
-  a story and a chat thread read well, pictures show; log in on QQ's page →
-  NSFW sections appear; close and reopen the app → still logged in; Account
-  page; Log out; recent-apps picture is blank.
+- Version 0.2: 22 of 31 checks work, 8 not tried, 1 unclear (pull to
+  refresh gives no sign it reloaded). List: docs/owner-checks.md.
 
 ## Next
 1. Owner installs 0.2 and reports problems.
