@@ -23,14 +23,16 @@ https://claude.ai/artifact/W24pcbP3P3PQyEwsDCRrtW
   owner's OK: a short "Updated" message or a spinner while it reloads.
 
 ## Version 0.3 — new checks (29 Nov 2026), not tried yet
-- #32 Pull down on a page: a spinning ring, then "Updated" (answers #8).
-- #33 ☰ → Search QQ: type a story name, press Search: results with first
+Added to the checklist as rows #32–#38.
+- #32 Install 0.3 over 0.2; still logged in, favourites kept.
+- #33 Pull down on a page: a spinning ring, then "Updated" (replaces #8).
+- #34 ☰ → Search QQ: type a story name, press Search: results with first
   lines appear; tapping one opens the story on page 1.
-- #34 Search → Filters: QQ's options appear (titles only, posted by, …);
+- #35 Search → Filters: QQ's options appear (titles only, posted by, …);
   turning one on shows "Filters (1 on)" and changes the results.
-- #35 Search while logged in: NSFW stories can appear in results.
-- #36 A forum → Sort: pick Title → list re-sorts; leave and come back:
-  still sorted by Title.
-- #37 A forum → Filters → Prefix: a chip appears; tap ✕ to remove it.
+- #36 Search while logged in: NSFW stories can appear in results.
+- #37 A forum → ⇅ → Sort by Title → Apply; leave and come back: still
+  sorted by Title.
+- #38 A forum → Filters → Prefix → Apply: a label appears; ✕ removes it.
 
 Remind the owner of the untried checks before Phase 2 ends.
