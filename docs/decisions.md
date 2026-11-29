@@ -123,6 +123,9 @@ Format: **date · decision.** Why.
   changes nothing on QQ the read-only rule protects (posts, likes).
 - **2026-11-29 · Lowest Android version raised from 7 to 8.** The login
   add-on needs Android 8; the owner's phone has Android 13+.
+- **2026-11-29 · Location, camera and microphone permissions removed.** The
+  login add-on's Android library adds them (found by the GitHub permission
+  check); QQ's login page needs none. App still asks for internet only.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
