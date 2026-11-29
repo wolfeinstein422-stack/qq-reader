@@ -2,6 +2,7 @@
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { asMember } from '../../src/testing/fixtures';
 
 const dir = resolve(process.cwd(), 'tests/fixtures/qq');
 const file = (n: string) => readFileSync(resolve(dir, n), 'utf8');
@@ -15,7 +16,7 @@ export async function serveQQ(page: Page, opts: { loggedIn?: boolean } = {}) {
     const url = new URL(r.request().url());
     const p = url.pathname;
     const headers = { 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' };
-    const html = (name: string) => r.fulfill({ status: 200, contentType: 'text/html', headers, body: file(name) });
+    const html = (name: string) => r.fulfill({ status: 200, contentType: 'text/html', headers, body: opts.loggedIn ? asMember(file(name)) : file(name) });
     if (/\.(png|jpe?g|gif|webp)$/i.test(p) || p.startsWith('/proxy.php') || p.startsWith('/data/')) return r.fulfill({ status: 200, contentType: 'image/png', headers, body: PNG });
     if (p === '/') return html(opts.loggedIn ? 'index-member.html' : 'index-guest.html');
     if (p.startsWith('/forums/creative-writing.19/')) return html('forum-creative-writing.html');

@@ -7,12 +7,21 @@ export const FIXTURES = resolve(process.cwd(), 'tests/fixtures/qq');
 export const fixture = (name: string) => readFileSync(resolve(FIXTURES, name), 'utf8');
 export const fixtureDoc = (name: string) => new DOMParser().parseFromString(fixture(name), 'text/html');
 
+/** Makes a saved logged-out page look as it would for the made-up member "TestReader". */
+export function asMember(html: string): string {
+  if (html.includes('data-logged-in="true"')) return html;
+  const nav = fixture('index-member.html').match(/<div class="p-navgroup p-account p-navgroup--member">[\s\S]*?<\/a>\s*<\/div>/)![0];
+  return html
+    .replace('data-logged-in="false"', 'data-logged-in="true"')
+    .replace(/<div class="p-navgroup p-account p-navgroup--guest">[\s\S]*?(?=<div class="p-navgroup p-discovery)/, nav);
+}
+
 /** Which saved page answers which QQ address. `loggedIn` swaps in the made-up member front page. */
 export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }): Transport {
   return async (url: string): Promise<RawResponse> => {
     state.calls.push(url);
     const path = new URL(url).pathname;
-    const ok = (name: string, finalUrl = url): RawResponse => ({ status: 200, url: finalUrl, body: fixture(name) });
+    const ok = (name: string, finalUrl = url): RawResponse => ({ status: 200, url: finalUrl, body: state.loggedIn ? asMember(fixture(name)) : fixture(name) });
     if (path === '/') return ok(state.loggedIn ? 'index-member.html' : 'index-guest.html');
     if (path.startsWith('/forums/creative-writing.19/')) return ok('forum-creative-writing.html');
     if (path.startsWith('/threads/reaching-for-home-exalted-si-halo.41752/')) return ok('thread-story.html');
@@ -21,7 +30,7 @@ export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }):
     if (path.startsWith('/members/')) return ok('member.html');
     if (path.startsWith('/logout/')) {
       state.loggedIn = false;
-      return ok('index-guest.html', 'https://forum.questionablequesting.com/');
+      return { status: 200, url: 'https://forum.questionablequesting.com/', body: fixture('index-guest.html') };
     }
     if (path.startsWith('/forums/test-members-forum.901/') && !state.loggedIn) return { status: 403, url, body: fixture('index-guest.html').replace('data-template="forum_list"', 'data-template="login"') };
     return { status: 404, url, body: '<html id="XF" data-template="error"><body><div class="blockMessage">The requested page could not be found.</div></body></html>' };

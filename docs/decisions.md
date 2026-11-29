@@ -133,3 +133,4 @@ Format: **date · decision.** Why.
 - `docs/steps/1.3-forums.md`: forums, thread lists, side bar, how QQ is read.
 - `docs/steps/1.4-thread-page.md`: thread page, post cleaning, pictures.
 - `docs/steps/1.5-login.md`: log in / log out, where the login is kept.
+- `docs/steps/1.6-account.md`: Account page.

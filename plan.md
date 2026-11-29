@@ -14,7 +14,7 @@ see NSFW sections, and see the account page.
 | 1.3 | Browse forum sections and their thread lists; side bar | completed |
 | 1.4 | Open a thread and read its posts, page by page | completed |
 | 1.5 | Log in / log out; session kept on the phone only; NSFW sections appear | completed |
-| 1.6 | Account page (name, avatar, links to library and history) | pending |
+| 1.6 | Account page (name, avatar, links to library and history) | completed |
 | 1.7 | Search QQ for stories by title (read-only) | pending |
 
 ## Phase 2 — Story reader and offline reading (next)
