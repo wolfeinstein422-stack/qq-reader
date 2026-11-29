@@ -39,6 +39,12 @@
   count and latest activity. Thread list: title, author, chapters, replies,
   last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
   endless scrolling (gentler on QQ).
+- Thread page: each post shows initials circle (no profile pictures, to save
+  QQ requests), name (author marked), date, post number, likes and reaction
+  counts (display only). Quotes in a box with a teal line; spoilers folded
+  until tapped; pictures shown. Opens on page 1 for stories, newest page for
+  chat threads (until step 2.2 remembers the spot). Previous / Go to page… /
+  Next at the bottom.
 - App icon: two teal book spines on dark; dark start-up screen.
 - Phone Back button: goes to the previous page; on the first page it tucks
   the app away instead of closing it.

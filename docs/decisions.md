@@ -93,6 +93,10 @@ Format: **date · decision.** Why.
   Settings, Log in / Log out; step 1.3 layout approved with page buttons.**
   Owner's choice. Page buttons ask QQ for fewer pages than endless scrolling.
   Search QQ added to the plan as step 1.7.
+- **2026-11-29 · Step 1.4 thread page layout approved.** Owner's choice:
+  stories open on page 1, chat threads on the newest page; pictures shown;
+  initials instead of profile pictures (fewer QQ requests); likes and
+  reaction counts shown (read-only).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
