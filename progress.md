@@ -40,8 +40,10 @@ _Last updated: 6 December 2026_
 
 - Step 2.2 reading spot + bookmarks (6 Dec): Continue card/button, ✓ and ●
   on chapters, press and hold → bookmark with note / copy, per-story list.
-  Full testing: all tests on 3 sizes, 2 reviewer rounds fixed. On main
-  once GitHub passes; crash check runs with version 0.4. Details:
+  Full testing: all tests on 3 sizes, 2 reviewer rounds fixed. On main;
+  GitHub tests + build passed (3rd upload: GitHub's newer browser found
+  a real press-and-hold bug, then a test-setup bug). Crash check runs
+  with version 0.4. Details:
   docs/steps/2.2-reading-spot-bookmarks.md.
 
 ## Half-done or broken
@@ -74,6 +76,8 @@ _Last updated: 6 December 2026_
 - Pictures QQ only shows to members may not load in posts (to check on phone).
 
 ## Reminders
+- This note is newer on the work branch ccr-0ab85080-t9u55l than on main
+  (kept off main to avoid a 4th GitHub run); copy it to main with 0.4.
 - Since 6 Dec, sessions save to their own work branch on GitHub; GitHub
   only builds from main; since 6 Dec the owner allows copying finished
   work to main without asking.
