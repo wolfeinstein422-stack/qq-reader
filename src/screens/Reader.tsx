@@ -2,8 +2,14 @@
 import { getPage, QQError } from '../qq/fetcher';
 import { parseChapterPage, readerPath, type ChapterPage, type ChapterPost, type Neighbour } from '../qq/chapters';
 import { useLoginChanges } from '../qq/session';
-import { chaptersHash, readHash, type Route } from '../routes';
-import { go, restoreScroll, useFirstShow } from '../navigate';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { bookmarksHash, chaptersHash, readHash, type Route } from '../routes';
+import { addBookmark, removeBookmark, setBookmarkNote, useBookmarks, type Bookmark } from '../reading/store';
+import { useReadingSpot, type ChapterPlace } from '../reading/useReadingSpot';
+import { offsetOf, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from '../reading/textPos';
+import { ParagraphSheet, copyText } from '../components/ParagraphSheet';
+import { showNote } from '../auth';
+import { go } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
@@ -56,13 +62,168 @@ function neighbourHash(route: ReadRoute, d: Loaded, n: Neighbour, step: -1 | 1):
 
 const SVG = { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true } as const;
 
+/** Where a press and hold landed in the chapter's text. */
+function offsetAtPoint(text: HTMLElement, x: number, y: number, target: EventTarget | null): number {
+  const map = textMap(text);
+  const d = document as Document & {
+    caretRangeFromPoint?: (x: number, y: number) => Range | null;
+    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+  };
+  const r = d.caretRangeFromPoint?.(x, y);
+  const pos = r ? { node: r.startContainer, offset: r.startOffset } : (() => {
+    const p = d.caretPositionFromPoint?.(x, y);
+    return p ? { node: p.offsetNode, offset: p.offset } : null;
+  })();
+  if (pos && text.contains(pos.node)) {
+    const o = offsetOf(map, pos.node, pos.offset);
+    if (o >= 0) return o;
+  }
+  return target instanceof Node && text.contains(target) ? Math.max(0, offsetOf(map, target, 0)) : -1;
+}
+
+interface Held {
+  offset: number;
+  text: string;
+  mark?: Bookmark;
+}
+
+const HOLD_MS = 500;
+
+/** Teal stripes beside bookmarked paragraphs; redrawn when the text's size changes. */
+function useStripes(text: { current: HTMLElement | null }, marks: Bookmark[], shown: unknown) {
+  const [stripes, setStripes] = useState<{ id: string; top: number; height: number }[]>([]);
+  useEffect(() => {
+    const el = text.current;
+    if (!el) return;
+    const draw = () => {
+      if (!marks.length) return setStripes((s) => (s.length ? [] : s));
+      const map = textMap(el);
+      const base = el.getBoundingClientRect().top;
+      const out: { id: string; top: number; height: number }[] = [];
+      for (const b of marks) {
+        const p = paragraphAt(map, relocate(map, b.offset, b.para, b.snippet));
+        const range = rangeOf(map, p.start, Math.max(p.start + 1, p.end));
+        const rs = range && typeof range.getClientRects === 'function' ? [...range.getClientRects()].filter((r) => r.height) : [];
+        if (!rs.length) continue;
+        const top = Math.min(...rs.map((r) => r.top));
+        const bottom = Math.max(...rs.map((r) => r.bottom));
+        out.push({ id: b.id, top: top - base, height: bottom - top });
+      }
+      setStripes(out);
+    };
+    draw();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => draw());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [marks, shown]);
+  return stripes;
+}
+
 export function ReaderScreen({ route }: { route: ReadRoute }) {
   const loginChanges = useLoginChanges();
   const { data, error, loading, reload } = useQQ((fresh) => findChapter(route, fresh), [route.id, route.post, route.r, route.t, loginChanges]);
   usePullToRefresh(() => reload(true));
-  useFirstShow(data, () => restoreScroll());
 
   const id = data?.page.id || route.id;
+  const textRef = useRef<HTMLDivElement>(null);
+  const place = useMemo<ChapterPlace | null>(
+    () =>
+      data
+        ? {
+            thread: id,
+            post: route.post,
+            group: route.group,
+            ...(data.r ? { r: data.r } : route.t ? { t: route.t } : {}),
+            story: data.page.title,
+            chapter: data.chapter.threadmark || 'Chapter',
+          }
+        : null,
+    [data],
+  );
+  useReadingSpot(textRef, place, route.o);
+
+  const allMarks = useBookmarks(id);
+  const marks = useMemo(() => allMarks.filter((b) => b.post === route.post), [allMarks, route.post]);
+  const stripes = useStripes(textRef, marks, data);
+  const [held, setHeld] = useState<Held | null>(null);
+
+  // Press and hold a paragraph: open its sheet.
+  const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number; fired?: boolean } | null>(null);
+  const lastHold = useRef(0);
+  const openHeld = (x: number, y: number, target: EventTarget | null) => {
+    const el = textRef.current;
+    if (!el) return;
+    const o = offsetAtPoint(el, x, y, target);
+    if (o < 0) return;
+    const map = textMap(el);
+    // Held on the gap between paragraphs: take the next one.
+    const p = paragraphAt(map, skipSpace(map, o));
+    const paraText = map.text.slice(p.start, p.end).trim();
+    if (!paraText) return;
+    const mark = marks.find((b) => {
+      const at = relocate(map, b.offset, b.para, b.snippet);
+      return at >= p.start && at <= p.end;
+    });
+    setHeld({ offset: p.start, text: paraText, mark });
+  };
+  const cancelHold = () => {
+    if (hold.current) clearTimeout(hold.current.timer);
+    hold.current = null;
+  };
+  const onTouchStart = (e: TouchEvent) => {
+    cancelHold();
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0]!;
+    const target = e.target;
+    const h: NonNullable<typeof hold.current> = { x: t.clientX, y: t.clientY, timer: setTimeout(() => {
+      h.fired = true;
+      lastHold.current = Date.now();
+      openHeld(t.clientX, t.clientY, target);
+    }, HOLD_MS) };
+    hold.current = h;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    // Lifting the finger after a hold must not count as a tap (it would close the sheet straight away).
+    if (hold.current?.fired) e.preventDefault();
+    cancelHold();
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    const t = e.touches[0];
+    if (hold.current && t && Math.hypot(t.clientX - hold.current.x, t.clientY - hold.current.y) > 10) cancelHold();
+  };
+  const onContextMenu = (e: MouseEvent) => {
+    // Android also reports a press and hold this way: don't open the sheet twice.
+    e.preventDefault();
+    const h = hold.current;
+    if (h) {
+      // During a press and hold: open now (if not already), and still ignore the finger lifting.
+      clearTimeout(h.timer);
+      if (!h.fired) {
+        h.fired = true;
+        lastHold.current = Date.now();
+        openHeld(h.x, h.y, e.target);
+      }
+      return;
+    }
+    if (Date.now() - lastHold.current > 1000) openHeld(e.clientX, e.clientY, e.target);
+  };
+  useEffect(() => cancelHold, []);
+
+  const saveHeld = (note: string) => {
+    if (!held || !place) return;
+    if (held.mark) {
+      setBookmarkNote(held.mark.id, note);
+      showNote('Note saved', 2000);
+    } else {
+      const el = textRef.current;
+      const map = el ? textMap(el) : null;
+      const s = map ? snippetAt(map, held.offset) : { para: held.offset, snippet: held.text.slice(0, 160) };
+      const b = addBookmark({ ...place, offset: held.offset, ...s }, note);
+      showNote(b ? 'Bookmarked' : "Couldn't save the bookmark (the phone's storage may be full)", 2500);
+    }
+    setHeld(null);
+  };
   const list = chaptersHash(id, route.group);
   const toList = (e: Event) => {
     e.preventDefault();
@@ -82,11 +243,18 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
         title={c ? c.threadmark || 'Chapter' : 'Chapter'}
         over={data?.page.title}
         actions={
+          <>
+          <a class="icon-btn" href={bookmarksHash(id)} aria-label="Bookmarks" onClick={(e) => { e.preventDefault(); go(bookmarksHash(id)); }}>
+            <svg {...SVG}>
+              <path d="M6 3h12v18l-6-4-6 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" />
+            </svg>
+          </a>
           <a class="icon-btn" href={list} aria-label="Chapter list" onClick={toList}>
             <svg {...SVG}>
               <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none" />
             </svg>
           </a>
+          </>
         }
       />
       {loading && !data && <Loading />}
@@ -98,7 +266,20 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
               {c.author}
               {c.when && <> · {timeLabel(c.when)}</>}
             </p>
-            <Content content={c.body} />
+            <div
+              class="chapter-text"
+              ref={textRef}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+              onTouchCancel={cancelHold}
+              onContextMenu={onContextMenu}
+            >
+              <Content content={c.body} />
+              {stripes.map((x) => (
+                <div key={x.id} class="bookmark-stripe" data-no-text style={{ top: `${x.top}px`, height: `${x.height}px` }} aria-hidden="true" />
+              ))}
+            </div>
           </article>
           <nav class="chapter-nav" aria-label="Chapters">
             <a class={prev ? 'btn chapter-step' : 'btn chapter-step disabled'} href={prev ?? list} aria-disabled={!prev} onClick={step(prev)}>
@@ -112,6 +293,25 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
             </a>
           </nav>
         </>
+      )}
+      {held && (
+        <ParagraphSheet
+          text={held.text}
+          note={held.mark?.note}
+          bookmarked={!!held.mark}
+          onSave={saveHeld}
+          onRemove={() => {
+            if (held.mark) removeBookmark(held.mark.id);
+            showNote('Bookmark removed', 2000);
+            setHeld(null);
+          }}
+          onCopy={() => {
+            const t = held.text;
+            setHeld(null);
+            void copyText(t).then((ok) => showNote(ok ? 'Copied' : "Couldn't copy", 2000));
+          }}
+          onClose={() => setHeld(null)}
+        />
       )}
     </section>
   );

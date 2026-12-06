@@ -31,6 +31,11 @@ export function saveScroll(hash: string): void {
   if (spots.size > 50) spots.delete(spots.keys().next().value!);
 }
 
+/** True if coming back to this page with Back (its scroll was saved when leaving). */
+export function hasSavedScroll(hash = location.hash): boolean {
+  return spots.has(hash || '#/forums');
+}
+
 /** Put the scroll back for this page, once its content is shown. */
 export function restoreScroll(hash = location.hash): void {
   const spot = spots.get(hash || '#/forums');

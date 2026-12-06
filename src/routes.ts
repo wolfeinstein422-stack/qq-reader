@@ -8,8 +8,10 @@ export type Route =
   | { kind: 'post'; post: string }
   /** A story's chapter list. group: QQ's chapter group (1 = main chapters). */
   | { kind: 'chapters'; id: string; group: number; page: number }
-  /** One chapter. r: QQ reader page that should hold it; t: thread page that holds it. */
-  | { kind: 'read'; id: string; post: string; group: number; r?: number; t?: number }
+  /** One chapter. r: QQ reader page that should hold it; t: thread page that holds it; o: spot in its text to open at. */
+  | { kind: 'read'; id: string; post: string; group: number; r?: number; t?: number; o?: number }
+  /** A story's bookmarks. */
+  | { kind: 'bookmarks'; id: string }
   /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
   | { kind: 'search'; t?: string; w?: string; s?: string; r?: string };
 
@@ -29,8 +31,12 @@ export function parseRoute(hash: string): Route {
     const r: Route = { kind: 'read', id: m[1]!, post: m[2]!, group: num('g') ?? 1 };
     if (num('r')) r.r = num('r');
     if (num('t')) r.t = num('t');
+    const o = Number(q.get('o'));
+    if (q.has('o') && Number.isInteger(o) && o >= 0) r.o = o;
     return r;
   }
+  m = new RegExp(`^threads/(${ID})/bookmarks/?$`).exec(path);
+  if (m) return { kind: 'bookmarks', id: m[1]! };
   m = new RegExp(`^forums/(${ID})(?:/page-(\\d+))?/?$`).exec(path);
   if (m) return { kind: 'forum', id: m[1]!, page: Math.max(1, Number(m[2] ?? 1)) };
   m = new RegExp(`^threads/(${ID})(?:/(?:page-(\\d+)|post-(\\d+)|(latest)))?/?$`).exec(path);
@@ -79,14 +85,20 @@ export function chaptersHash(id: string, group = 1, page = 1): string {
   return `#/threads/${id}/chapters${qs ? `?${qs}` : ''}`;
 }
 
-/** App address of one chapter. r: reader page that should hold it; t: thread page that holds it. */
-export function readHash(id: string, post: string, opts: { group?: number; r?: number; t?: number } = {}): string {
+/** App address of one chapter. r: reader page that should hold it; t: thread page that holds it; o: spot to open at. */
+export function readHash(id: string, post: string, opts: { group?: number; r?: number; t?: number; o?: number } = {}): string {
   const q = new URLSearchParams();
   if (opts.group && opts.group !== 1) q.set('g', String(opts.group));
   if (opts.r) q.set('r', String(opts.r));
   else if (opts.t) q.set('t', String(opts.t));
+  if (opts.o !== undefined) q.set('o', String(opts.o));
   const qs = q.toString();
   return `#/threads/${id}/read/${post}${qs ? `?${qs}` : ''}`;
+}
+
+/** App address of a story's bookmarks. */
+export function bookmarksHash(id: string): string {
+  return `#/threads/${id}/bookmarks`;
 }
 
 /** App address of the search page. */

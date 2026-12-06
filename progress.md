@@ -66,8 +66,8 @@ _Last updated: 6 December 2026_
 
 ## Reminders
 - Since 6 Dec, sessions save to their own work branch on GitHub; GitHub
-  only builds from main, so ask the owner before copying work to main
-  (owner said yes for 2.1).
+  only builds from main; since 6 Dec the owner allows copying finished
+  work to main without asking.
 - Since 29 Nov the workspace can't open QQ pages (blocked), so new samples
   are hand-written (tests/fixtures/qq-madeup/); NSFW/logged-in pages can
   only be checked on the phone. Changing GitHub settings from the workspace

@@ -27,3 +27,15 @@ export function nameHue(name: string): number {
   for (const ch of name) h = (h * 31 + ch.codePointAt(0)!) % 360;
   return h;
 }
+
+/** For times saved by the app (ms): "just now", "2 h ago", "3 days ago", else "5 Dec" (with the year if not this year). */
+export function savedLabel(ms: number, nowMs = Date.now()): string {
+  const secs = Math.floor((nowMs - ms) / 1000);
+  if (secs < 60) return 'just now';
+  if (secs < 3600) return `${Math.floor(secs / 60)} min ago`;
+  if (secs < 86400) return `${Math.floor(secs / 3600)} h ago`;
+  if (secs < 7 * 86400) return `${Math.floor(secs / 86400)} day${secs < 2 * 86400 ? '' : 's'} ago`;
+  const d = new Date(ms);
+  const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+  return `${d.getDate()} ${month}${d.getFullYear() === new Date(nowMs).getFullYear() ? '' : ` ${d.getFullYear()}`}`;
+}

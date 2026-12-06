@@ -171,6 +171,20 @@ Format: **date · decision.** Why.
   Technical choice: chapters load from QQ's own reader pages, which carry
   several chapters per request (fewer requests to QQ).
 
+- **2026-12-06 · Step 2.2 reading spot and bookmarks layout approved**
+  (pictures in chat). Owner's choices: "Continue reading" card on the
+  chapter list (chapter, how far in, when); thread page's Chapters button
+  becomes Continue once started; ✓ finished / ● current chapter marks;
+  press and hold a paragraph → sheet with Bookmark, an optional note, and
+  Copy text; per-story bookmark list (🔖) with edit note and delete. An
+  all-stories bookmark list waits for the Library (Phase 3). Claude's
+  choices: spot saved automatically by text position (survives rotation
+  and text size), last 200 stories kept, bookmarks never dropped; full
+  testing (saves data on the phone).
+- **2026-12-06 · Owner gave full GitHub access**, including saving finished
+  work to main without asking each time. Repository settings still can't
+  be changed from the workspace (blocked by the workspace's own system).
+
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
 - Capacitor Android setup and SystemBars options: capacitorjs.com docs and the
@@ -186,3 +200,4 @@ Format: **date · decision.** Why.
 - `docs/steps/1.7-search.md`: Search QQ, how QQ's form is read, limits.
 - `docs/steps/1.8-forum-filters.md`: forum sort and filters, remembered per forum.
 - `docs/steps/2.1-reader.md`: chapter list, reader, how chapters load.
+- `docs/steps/2.2-reading-spot-bookmarks.md`: reading spot and bookmarks.

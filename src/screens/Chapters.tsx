@@ -2,7 +2,9 @@
 import { getPage } from '../qq/fetcher';
 import { chapterListPath, MAIN_GROUP, parseChapterList, readerPageFor, type Chapter, type ChapterList } from '../qq/chapters';
 import { useLoginChanges } from '../qq/session';
-import { chaptersHash, forumHash, readHash, threadHash, type Route } from '../routes';
+import { bookmarksHash, chaptersHash, forumHash, readHash, threadHash, type Route } from '../routes';
+import { placeHash, useBookmarks, useReading } from '../reading/store';
+import { savedLabel } from '../ui/format';
 import { go, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
@@ -49,12 +51,38 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
 
   const id = data?.id || route.id;
   const forum = data?.forum;
+  const reading = useReading(route.id);
+  const marks = useBookmarks(route.id);
+  const spot = reading.spot;
+  // Continue: the saved spot, or the next chapter once that one was read to the end.
+  let cont: { href: string; title: string; pct: number; next?: boolean } | null = spot ? { href: placeHash(spot), title: spot.chapter, pct: spot.pct } : null;
+  if (spot && data && spot.pct >= 100) {
+    const i = data.chapters.findIndex((c) => c.post === spot.post);
+    const next = i >= 0 ? data.chapters[i + 1] : undefined;
+    if (next) cont = { href: chapterHash(data, i + 1, next), title: next.title, pct: 0, next: true };
+  }
   return (
     <section class="page chapters-page">
       <TopBar
         title={data?.title || 'Chapters'}
         over={forum ? <a href={forumHash(forum.id)} onClick={open(forumHash(forum.id))}>{forum.title}</a> : undefined}
+        actions={
+          <a class="btn small marks-btn" href={bookmarksHash(id)} aria-label={`Bookmarks (${marks.length})`} onClick={open(bookmarksHash(id))}>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h12v18l-6-4-6 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" />
+            </svg>
+            {marks.length}
+          </a>
+        }
       />
+      {cont && (
+        <a class="continue-card" href={cont.href} onClick={open(cont.href)}>
+          <span class="continue-label">▶ Continue reading</span>
+          <span class="continue-chapter">{cont.title}</span>
+          <span class="continue-bar" aria-hidden="true"><span style={{ width: `${cont.pct}%` }} /></span>
+          <span class="continue-meta">{cont.next ? 'Next chapter' : cont.pct >= 100 ? 'Finished' : `about ${cont.pct}%`} · last read {savedLabel(spot!.at)}</span>
+        </a>
+      )}
       {loading && !data && <Loading />}
       {error && <Problem error={error} onRetry={() => void reload(true)} />}
       {data && (
@@ -95,6 +123,8 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
             <ol class="list chapter-list">
               {data.chapters.map((c, i) => {
                 const href = chapterHash(data, i, c);
+                const here = spot?.post === c.post && spot.pct < 100;
+                const done = !here && reading.done.has(c.post);
                 return (
                   <li class="row chapter-row" key={c.post} style={c.depth ? { paddingLeft: `${c.depth * 16}px` } : undefined}>
                     <a class="row-main" href={href} onClick={open(href)}>
@@ -107,6 +137,8 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
                         {c.when && <span>{timeLabel(c.when)}</span>}
                       </span>
                     </a>
+                    {here && <span class="chapter-mark here" title="Reading now" aria-label="Reading now">●</span>}
+                    {done && <span class="chapter-mark done" title="Read" aria-label="Read">✓</span>}
                   </li>
                 );
               })}

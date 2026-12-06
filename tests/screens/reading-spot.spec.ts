@@ -1,0 +1,158 @@
+import { expect, test, type Page } from '@playwright/test';
+import { serveQQ } from './qq';
+
+const STORY = 'reaching-for-home-exalted-si-halo.41752';
+const CH20 = '14043619';
+
+/** The text of the line at the top of the screen (a few words), found where the reader draws it. */
+const topWords = (page: Page) =>
+  page.evaluate(() => {
+    const main = document.getElementById('main')!;
+    const box = document.querySelector('.chapter-text')!.getBoundingClientRect();
+    const top = main.getBoundingClientRect().top;
+    // First line whose middle is below the top edge.
+    for (let y = top + 2; y < top + 120; y += 4) {
+      const r = document.caretRangeFromPoint(box.left + 4, y);
+      if (!r || r.startContainer.nodeType !== 3) continue;
+      const line = r.getBoundingClientRect();
+      if (line.top < top - 2) continue;
+      const t = (r.startContainer as Text).data;
+      let a = r.startOffset;
+      while (a > 0 && !/\s/.test(t[a - 1]!)) a--;
+      return t.slice(a, a + 30);
+    }
+    return '';
+  });
+
+/** True if these words are on screen within the top couple of lines. */
+const nearTop = (page: Page, want: string) =>
+  page.evaluate((want) => {
+    const top = document.getElementById('main')!.getBoundingClientRect().top;
+    const r = document.createRange();
+    const walker = document.createTreeWalker(document.querySelector('.chapter-text')!, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      for (let i = n.data.indexOf(want); i >= 0; i = n.data.indexOf(want, i + 1)) {
+        r.setStart(n, i);
+        r.setEnd(n, i + 1);
+        const y = r.getBoundingClientRect().top - top;
+        if (y > -5 && y < 80) return true;
+      }
+    }
+    return false;
+  }, want);
+
+async function scrollTo(page: Page, fraction: number) {
+  await page.evaluate((f) => {
+    const main = document.getElementById('main')!;
+    main.scrollTop = (main.scrollHeight - main.clientHeight) * f;
+  }, fraction);
+  await page.waitForTimeout(900); // saved a moment after scrolling stops
+}
+
+test('leaving mid-chapter and coming back by Continue opens the same line', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.4);
+  const before = await topWords(page);
+  expect(before.length, 'found the words at the top').toBeGreaterThan(3);
+
+  // Somewhere else entirely, then back through the chapter list's Continue card.
+  await page.evaluate(() => (location.hash = '#/forums'));
+  await page.evaluate((s) => (location.hash = `#/threads/${s}/chapters`), STORY);
+  const card = page.locator('.continue-card');
+  await expect(card).toContainText('Chapter 20 — The Mission');
+  await expect(card).toContainText(/about (3\d|4\d)%/);
+  await expect(page.locator('.chapter-row').nth(19).getByLabel('Reading now')).toBeVisible();
+  await card.tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await page.waitForTimeout(500);
+  // The line that was partly showing at the top edge is shown whole, so the words may be one line down.
+  expect(await nearTop(page, before), `"${before}" at the top (top shows "${await topWords(page)}")`).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('turning the phone keeps the same line at the top', async ({ page }) => {
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.6);
+  const before = await topWords(page);
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.waitForTimeout(600);
+  const sideways = await topWords(page);
+  const sidewaysOk = await nearTop(page, before);
+  await page.setViewportSize(size);
+  await page.waitForTimeout(600);
+  const back = await topWords(page);
+  expect(sidewaysOk, `sideways: "${before}" near the top (top shows "${sideways}")`).toBe(true);
+  expect(await nearTop(page, before), `turned back: "${before}" near the top (top shows "${back}")`).toBe(true);
+});
+
+test('press and hold: bookmark with a note, teal stripe, list, and jump back', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.5);
+  const words = await topWords(page);
+
+  // A real press and hold with a finger, in the middle of the screen.
+  const box = (await page.locator('#main').boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+  await page.waitForTimeout(800);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1); // opened once, not twice
+  for (const b of await sheet.getByRole('button').all()) {
+    expect((await b.boundingBox())!.height, 'buttons big enough to tap').toBeGreaterThanOrEqual(44);
+  }
+  if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-bookmark-sheet.png' });
+  const quote = (await sheet.locator('.para-quote').textContent())!.replace(/…$/, '').slice(0, 40);
+  await sheet.getByRole('textbox').fill('big fight');
+  await sheet.getByRole('button', { name: '🔖 Bookmark this paragraph' }).tap();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('.bookmark-stripe')).toHaveCount(1);
+  const stripe = (await page.locator('.bookmark-stripe').boundingBox())!;
+  expect(stripe.y, 'stripe beside the held paragraph').toBeLessThan(y + 4);
+  expect(stripe.y + stripe.height).toBeGreaterThan(y - 4);
+  if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-bookmark-stripe.png' });
+
+  // To the top of the chapter, then open the list from the top bar.
+  await page.evaluate(() => (document.getElementById('main')!.scrollTop = 0));
+  await page.getByRole('link', { name: 'Bookmarks' }).tap();
+  await expect(page.locator('.bookmark-row')).toHaveCount(1);
+  await expect(page.locator('.bookmark-row')).toContainText('big fight');
+  await expect(page.locator('.bookmark-row')).toContainText(quote);
+  const main = page.locator('#main');
+  expect(await main.evaluate((m) => m.scrollWidth <= m.clientWidth + 1), 'list fits the width').toBe(true);
+  if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-bookmarks.png' });
+  await page.locator('.bookmark-row .row-main').tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await page.waitForTimeout(500);
+  const top = await topWords(page);
+  expect(quote.startsWith(top.slice(0, 15)), `opens at the bookmarked paragraph ("${top}" vs "${quote}")`).toBe(true);
+  expect(words.length).toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test('chapter list with a Continue card and bookmark button fits every size', async ({ page }, info) => {
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.3);
+  await page.evaluate((s) => (location.hash = `#/threads/${s}/chapters`), STORY);
+  await expect(page.locator('.continue-card')).toBeVisible();
+  expect(await page.locator('#main').evaluate((m) => m.scrollWidth <= m.clientWidth + 1), 'fits the width').toBe(true);
+  const btn = (await page.getByRole('link', { name: /^Bookmarks/ }).boundingBox())!;
+  expect(btn.height).toBeGreaterThanOrEqual(40);
+  if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-continue.png' });
+});

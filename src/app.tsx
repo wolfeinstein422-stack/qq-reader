@@ -9,6 +9,7 @@ import { ThreadScreen } from './screens/Thread';
 import { SearchScreen } from './screens/Search';
 import { ChaptersScreen } from './screens/Chapters';
 import { ReaderScreen } from './screens/Reader';
+import { BookmarksScreen } from './screens/Bookmarks';
 import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
@@ -36,6 +37,8 @@ function Screen({ route }: { route: Route }) {
       return <ChaptersScreen route={route} />;
     case 'read':
       return <ReaderScreen route={route} />;
+    case 'bookmarks':
+      return <BookmarksScreen route={route} />;
     default: {
       const S = TAB_SCREENS[route.tab];
       return <S />;

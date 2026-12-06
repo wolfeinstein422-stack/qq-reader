@@ -3,6 +3,7 @@ import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
 import { chaptersHash, forumHash, qqPathFor, threadHash, type Route } from '../routes';
+import { placeHash, useReading } from '../reading/store';
 import { go, main, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
@@ -66,6 +67,8 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
   });
 
   const id = data?.id || (route.kind === 'thread' ? route.id : '');
+  const spot = useReading(id).spot;
+  const storyHref = spot ? placeHash(spot) : chaptersHash(id);
   const hrefFor = (p: number) => threadHash(id, p);
   const forum = data?.forum;
   return (
@@ -81,8 +84,8 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
         }
         actions={
           data?.isStory && id ? (
-            <a class="btn small chapters-btn" href={chaptersHash(id)} onClick={(e) => { e.preventDefault(); go(chaptersHash(id)); }}>
-              Chapters
+            <a class="btn small chapters-btn" href={storyHref} onClick={(e) => { e.preventDefault(); go(storyHref); }}>
+              {spot ? 'Continue' : 'Chapters'}
             </a>
           ) : undefined
         }
