@@ -20,6 +20,33 @@ export function asMember(html: string): string {
     .replace(/<div class="p-navgroup p-account p-navgroup--guest">[\s\S]*?(?=<div class="p-navgroup p-discovery)/, nav);
 }
 
+const STORY = 'reaching-for-home-exalted-si-halo.41752';
+const readerPages = new Map<number, string>();
+/**
+ * QQ's reader page N for the saved story, made from the real saved story page:
+ * only its chapters, 10 per page, with page buttons. (Made up: QQ's reader
+ * pages can't be fetched from this workspace.)
+ */
+export function storyReaderPage(n: number): string | null {
+  if (readerPages.has(n)) return readerPages.get(n)!;
+  const doc = fixtureDoc('thread-story.html');
+  const all = [...doc.querySelectorAll('article.message--post')];
+  const marked = all.filter((a) => a.classList.contains('hasThreadmark'));
+  const pages = Math.ceil(marked.length / 10);
+  if (n < 1 || n > pages) return null;
+  const keep = new Set(marked.slice((n - 1) * 10, n * 10));
+  for (const a of all) if (!keep.has(a)) a.remove();
+  const nav = doc.createElement('nav');
+  nav.className = 'pageNavWrapper';
+  nav.innerHTML = `<div class="pageNav"><ul class="pageNav-main">${Array.from({ length: pages }, (_, i) =>
+    `<li class="pageNav-page${i + 1 === n ? ' pageNav-page--current' : ''}"><a href="/threads/${STORY}/reader/${i ? `page-${i + 1}` : ''}">${i + 1}</a></li>`).join('')}</ul></div>`;
+  doc.querySelector('article.message--post')!.before(nav);
+  doc.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://forum.questionablequesting.com/threads/${STORY}/reader/${n > 1 ? `page-${n}` : ''}`);
+  const html = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  readerPages.set(n, html);
+  return html;
+}
+
 /** Which saved page answers which QQ address. `loggedIn` swaps in the made-up member front page. */
 export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }): Transport {
   return async (url: string): Promise<RawResponse> => {
@@ -29,7 +56,19 @@ export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }):
     if (path === '/') return ok(state.loggedIn ? 'index-member.html' : 'index-guest.html');
     if (path === '/forums/creative-writing.19/filters') return { status: 200, url, body: madeup('forum-filters.html') };
     if (path.startsWith('/forums/creative-writing.19/')) return ok('forum-creative-writing.html');
-    if (path.startsWith('/threads/reaching-for-home-exalted-si-halo.41752/')) return ok('thread-story.html');
+    if (path === `/threads/${STORY}/threadmarks`) {
+      const g = new URL(url).searchParams.get('threadmark_category');
+      const body = madeup(g === '2' ? 'threadmarks-sidestory.html' : 'threadmarks.html');
+      return { status: 200, url, body: state.loggedIn ? asMember(body) : body };
+    }
+    const reader = new RegExp(`^/threads/${STORY.replace('.', '\\.')}/reader/(?:page-(\\d+))?$`).exec(path);
+    if (reader) {
+      const body = storyReaderPage(Number(reader[1] ?? 1));
+      return body ? { status: 200, url, body } : { status: 404, url, body: '<html id="XF" data-template="error"><body><div class="blockMessage">The requested page could not be found.</div></body></html>' };
+    }
+    if (/^\/posts\/\d+\/$/.test(path) && fixture('thread-story.html').includes(`data-content="post-${path.split('/')[2]}"`))
+      return ok('thread-story.html', `https://forum.questionablequesting.com/threads/${STORY}/`);
+    if (path.startsWith(`/threads/${STORY}/`)) return ok('thread-story.html');
     if (path.startsWith('/threads/fanfic-search-thread.953/'))
       return ok('thread-chat-p30.html', 'https://forum.questionablequesting.com/threads/fanfic-search-thread.953/page-30');
     if (path.startsWith('/members/')) return ok('member.html');

@@ -35,4 +35,15 @@ Added to the checklist as rows #32–#38.
   sorted by Title.
 - #38 A forum → Filters → Prefix → Apply: a label appears; ✕ removes it.
 
+## Step 2.1 — new checks (6 Dec 2026), not tried yet
+Needs the next version installed. Rows #39–#43.
+- #39 Open a story → Chapters (top right): story info and every chapter
+  with words and date; unread ones say "New".
+- #40 A story with side stories: the group buttons switch lists.
+- #41 Tap a chapter: only that chapter shows; Next / Previous move one
+  chapter, quickly, and start at the top.
+- #42 First chapter: Previous greyed out; newest chapter: Next greyed out.
+- #43 Mid-chapter, press the phone's Back after opening the chapter list:
+  back at the same paragraph.
+
 Remind the owner of the untried checks before Phase 2 ends.

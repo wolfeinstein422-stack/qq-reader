@@ -1063,3 +1063,91 @@ select.sf-input[multiple] {
   font-size: 0.8rem;
   cursor: pointer;
 }
+
+/* ---------- Stories: chapter list and reader (step 2.1) ---------- */
+.chapters-btn {
+  display: inline-flex;
+  align-items: center;
+  margin-right: 4px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.story-card {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.story-by {
+  margin: 0 0 8px;
+  color: var(--text-muted);
+}
+.story-author {
+  color: var(--text);
+  font-weight: 600;
+}
+.story-info {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px 12px;
+  margin: 0 0 12px;
+}
+.story-info dt {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+.story-info dd {
+  margin: 0;
+  font-weight: 600;
+}
+.story-thread {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.group-chips {
+  margin: 0 0 14px;
+}
+.group-chips .chip {
+  min-height: 40px;
+  border: 1px solid var(--border);
+}
+.group-chips .chip.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.chapter-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chapter {
+  padding: 4px 2px 8px;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.chapter-meta {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.chapter-nav {
+  display: flex;
+  gap: 8px;
+  margin: 20px 0 8px;
+}
+.chapter-step {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  text-decoration: none;
+}
+.chapter-step.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}

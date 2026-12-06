@@ -2,7 +2,7 @@
 import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
-import { forumHash, qqPathFor, threadHash, type Route } from '../routes';
+import { chaptersHash, forumHash, qqPathFor, threadHash, type Route } from '../routes';
 import { go, main, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
@@ -76,6 +76,13 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
           forum ? (
             <a href={forumHash(forum.id)} onClick={(e) => { e.preventDefault(); go(forumHash(forum.id)); }}>
               {forum.title}
+            </a>
+          ) : undefined
+        }
+        actions={
+          data?.isStory && id ? (
+            <a class="btn small chapters-btn" href={chaptersHash(id)} onClick={(e) => { e.preventDefault(); go(chaptersHash(id)); }}>
+              Chapters
             </a>
           ) : undefined
         }

@@ -6,6 +6,10 @@ export type Route =
   | { kind: 'forum'; id: string; page: number }
   | { kind: 'thread'; id: string; page: number; post?: string; latest?: boolean }
   | { kind: 'post'; post: string }
+  /** A story's chapter list. group: QQ's chapter group (1 = main chapters). */
+  | { kind: 'chapters'; id: string; group: number; page: number }
+  /** One chapter. r: QQ reader page that should hold it; t: thread page that holds it. */
+  | { kind: 'read'; id: string; post: string; group: number; r?: number; t?: number }
   /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
   | { kind: 'search'; t?: string; w?: string; s?: string; r?: string };
 
@@ -13,7 +17,21 @@ const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '').split('?')[0] ?? '';
-  let m = new RegExp(`^forums/(${ID})(?:/page-(\\d+))?/?$`).exec(path);
+  const q = new URLSearchParams(hash.split('?').slice(1).join('?'));
+  const num = (k: string) => {
+    const n = Number(q.get(k));
+    return Number.isInteger(n) && n >= 1 ? n : undefined;
+  };
+  let m = new RegExp(`^threads/(${ID})/chapters/?$`).exec(path);
+  if (m) return { kind: 'chapters', id: m[1]!, group: num('g') ?? 1, page: num('p') ?? 1 };
+  m = new RegExp(`^threads/(${ID})/read/(\\d+)/?$`).exec(path);
+  if (m) {
+    const r: Route = { kind: 'read', id: m[1]!, post: m[2]!, group: num('g') ?? 1 };
+    if (num('r')) r.r = num('r');
+    if (num('t')) r.t = num('t');
+    return r;
+  }
+  m = new RegExp(`^forums/(${ID})(?:/page-(\\d+))?/?$`).exec(path);
   if (m) return { kind: 'forum', id: m[1]!, page: Math.max(1, Number(m[2] ?? 1)) };
   m = new RegExp(`^threads/(${ID})(?:/(?:page-(\\d+)|post-(\\d+)|(latest)))?/?$`).exec(path);
   if (m) {
@@ -25,7 +43,6 @@ export function parseRoute(hash: string): Route {
   m = /^posts\/(\d+)\/?$/.exec(path);
   if (m) return { kind: 'post', post: m[1]! };
   if (path === 'search' || path === 'search/') {
-    const q = new URLSearchParams(hash.split('?').slice(1).join('?'));
     const r: Route = { kind: 'search' };
     for (const k of ['t', 'w', 's', 'r'] as const) {
       const v = q.get(k);
@@ -37,7 +54,7 @@ export function parseRoute(hash: string): Route {
 }
 
 /** The QQ address to load for a forum, thread or post page. */
-export function qqPathFor(r: Exclude<Route, { kind: 'tab' } | { kind: 'search' }>): string {
+export function qqPathFor(r: Extract<Route, { kind: 'forum' | 'thread' | 'post' }>): string {
   if (r.kind === 'forum') return `/forums/${r.id}/${r.page > 1 ? `page-${r.page}` : ''}`;
   if (r.kind === 'post') return `/posts/${r.post}/`;
   if (r.post) return `/threads/${r.id}/post-${r.post}`;
@@ -51,6 +68,25 @@ export function forumHash(id: string, page = 1): string {
 
 export function threadHash(id: string, page = 1): string {
   return `#/threads/${id}${page > 1 ? `/page-${page}` : ''}`;
+}
+
+/** App address of a story's chapter list. */
+export function chaptersHash(id: string, group = 1, page = 1): string {
+  const q = new URLSearchParams();
+  if (group !== 1) q.set('g', String(group));
+  if (page > 1) q.set('p', String(page));
+  const qs = q.toString();
+  return `#/threads/${id}/chapters${qs ? `?${qs}` : ''}`;
+}
+
+/** App address of one chapter. r: reader page that should hold it; t: thread page that holds it. */
+export function readHash(id: string, post: string, opts: { group?: number; r?: number; t?: number } = {}): string {
+  const q = new URLSearchParams();
+  if (opts.group && opts.group !== 1) q.set('g', String(opts.group));
+  if (opts.r) q.set('r', String(opts.r));
+  else if (opts.t) q.set('t', String(opts.t));
+  const qs = q.toString();
+  return `#/threads/${id}/read/${post}${qs ? `?${qs}` : ''}`;
 }
 
 /** App address of the search page. */

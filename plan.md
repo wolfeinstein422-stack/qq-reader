@@ -11,7 +11,7 @@ Goal: read stories comfortably, pick up at the exact line, and read without
 internet.
 | # | Step | Status |
 |---|------|--------|
-| 2.1 | Threadmark index and reader mode (chapters only, next/previous) | pending |
+| 2.1 | Threadmark index and reader mode (chapters only, next/previous) | completed |
 | 2.2 | Remember the exact reading spot (chapter + line); bookmarks | pending |
 | 2.3 | Text size, font, line spacing; hide images / spoilers; bottom menu hides while reading (setting: always show) | pending |
 | 2.4 | Word search inside the page | pending |

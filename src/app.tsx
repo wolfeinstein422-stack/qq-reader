@@ -7,6 +7,8 @@ import { ForumsScreen } from './screens/Forums';
 import { ForumScreen } from './screens/Forum';
 import { ThreadScreen } from './screens/Thread';
 import { SearchScreen } from './screens/Search';
+import { ChaptersScreen } from './screens/Chapters';
+import { ReaderScreen } from './screens/Reader';
 import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
@@ -30,6 +32,10 @@ function Screen({ route }: { route: Route }) {
       return <ThreadScreen route={route} />;
     case 'search':
       return <SearchScreen route={route} />;
+    case 'chapters':
+      return <ChaptersScreen route={route} />;
+    case 'read':
+      return <ReaderScreen route={route} />;
     default: {
       const S = TAB_SCREENS[route.tab];
       return <S />;

@@ -43,7 +43,8 @@ const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 
 /**
  * The app page (address after #) for a QQ link, or null if the app can't show it.
- * Forums: #/forums/slug.19[/page-2]; threads: #/threads/slug.41752[/page-3|/post-123|/latest]; posts: #/posts/123
+ * Forums: #/forums/slug.19[/page-2]; threads: #/threads/slug.41752[/page-3|/post-123|/latest]; posts: #/posts/123;
+ * chapter lists: #/threads/slug.41752/chapters[?g=2]; chapters: #/threads/slug.41752/read/123?r=1
  */
 export function appRouteForQQ(href: string | null | undefined): string | null {
   const full = qqUrl(href);
@@ -59,6 +60,18 @@ export function appRouteForQQ(href: string | null | undefined): string | null {
     const post = /^#post-(\d+)$/.exec(u.hash);
     if (!extra && post) return `#/threads/${m[1]}/post-${post[1]}`;
     return `#/threads/${m[1]}${extra}`;
+  }
+  // A story's chapter list, and QQ's reader pages.
+  m = new RegExp(`^/threads/(${ID})/threadmarks/?$`).exec(path);
+  if (m) {
+    const g = Number(u.searchParams.get('threadmark_category'));
+    return `#/threads/${m[1]}/chapters${Number.isInteger(g) && g > 1 ? `?g=${g}` : ''}`;
+  }
+  m = new RegExp(`^/threads/(${ID})/reader/(?:page-(\\d+)/?)?$`).exec(path);
+  if (m) {
+    const post = /^#post-(\d+)$/.exec(u.hash);
+    if (!post || u.searchParams.has('threadmark_category')) return `#/threads/${m[1]}/chapters`;
+    return `#/threads/${m[1]}/read/${post[1]}?r=${m[2] ?? 1}`;
   }
   m = /^\/posts\/(\d+)\/?$/.exec(path);
   if (m) return `#/posts/${m[1]}`;

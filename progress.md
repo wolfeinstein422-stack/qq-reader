@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 29 November 2026 (late evening)_
+_Last updated: 6 December 2026_
 
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed.
@@ -33,6 +33,11 @@ _Last updated: 29 November 2026 (late evening)_
   blocked by the emulator's own launcher freezing ("Pixel Launcher isn't
   responding"); the retry passed.
 
+- Step 2.1 chapter list + reader (6 Dec): Chapters button on stories,
+  chapter groups, one chapter at a time with Previous / Next. Passes tests
+  (light testing; QQ's list/reader pages are hand-written guesses). Not in
+  an app version yet. Details: docs/steps/2.1-reader.md.
+
 ## Half-done or broken
 - Nothing else known in the app.
 
@@ -42,13 +47,13 @@ _Last updated: 29 November 2026 (late evening)_
 - Version 0.2: 22 of 31 checks work, 8 not tried. List: docs/owner-checks.md.
 - Version 0.3: refresh sign, search and forum filters (new checks in
   docs/owner-checks.md). Search/filters were built on hand-written pages.
+- Step 2.1 (#39–#43), once in a version. Built on hand-written QQ pages.
 
 ## Next
-1. Owner installs 0.3 and tries the checks in docs/owner-checks.md
-   (reminder set for 30 Nov, 7 pm India time, in the 29 Nov chat).
-2. Fix anything search/filters get wrong on real QQ pages.
-3. Phase 2 choices (story reader), once the thread page is checked on the
-   phone.
+1. Owner tries 0.3 on the phone (docs/owner-checks.md); fix what real QQ
+   pages get wrong (search, filters, and now chapter lists).
+2. Step 2.2: remember the exact reading spot; bookmarks. Or first a small
+   version (0.4) so the owner can try 2.1 on real QQ pages (recommended).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,

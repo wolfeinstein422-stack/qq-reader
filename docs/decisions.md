@@ -185,3 +185,4 @@ Format: **date · decision.** Why.
 - `docs/steps/1.6-account.md`: Account page.
 - `docs/steps/1.7-search.md`: Search QQ, how QQ's form is read, limits.
 - `docs/steps/1.8-forum-filters.md`: forum sort and filters, remembered per forum.
+- `docs/steps/2.1-reader.md`: chapter list, reader, how chapters load.
