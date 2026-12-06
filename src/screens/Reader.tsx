@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { bookmarksHash, chaptersHash, readHash, type Route } from '../routes';
 import { addBookmark, removeBookmark, setBookmarkNote, useBookmarks, type Bookmark } from '../reading/store';
 import { useReadingSpot, type ChapterPlace } from '../reading/useReadingSpot';
-import { offsetOf, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from '../reading/textPos';
+import { offsetAtY, offsetOf, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from '../reading/textPos';
 import { ParagraphSheet, copyText } from '../components/ParagraphSheet';
 import { showNote } from '../auth';
 import { go } from '../navigate';
@@ -62,22 +62,16 @@ function neighbourHash(route: ReadRoute, d: Loaded, n: Neighbour, step: -1 | 1):
 
 const SVG = { width: 22, height: 22, viewBox: '0 0 24 24', 'aria-hidden': true } as const;
 
-/** Where a press and hold landed in the chapter's text. */
-function offsetAtPoint(text: HTMLElement, x: number, y: number, target: EventTarget | null): number {
+/**
+ * Where a press and hold landed in the chapter's text: the line at that
+ * height, found by the app itself (the browser's own lookup fails on some
+ * browsers for text that can't be selected).
+ */
+function offsetAtPoint(text: HTMLElement, y: number, target: EventTarget | null): number {
   const map = textMap(text);
-  const d = document as Document & {
-    caretRangeFromPoint?: (x: number, y: number) => Range | null;
-    caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-  };
-  const r = d.caretRangeFromPoint?.(x, y);
-  const pos = r ? { node: r.startContainer, offset: r.startOffset } : (() => {
-    const p = d.caretPositionFromPoint?.(x, y);
-    return p ? { node: p.offsetNode, offset: p.offset } : null;
-  })();
-  if (pos && text.contains(pos.node)) {
-    const o = offsetOf(map, pos.node, pos.offset);
-    if (o >= 0) return o;
-  }
+  const r = text.getBoundingClientRect();
+  if (r.height > 0 && y >= r.top && y <= r.bottom) return offsetAtY(map, y);
+  // No layout (tests without a screen): the paragraph that was touched.
   return target instanceof Node && text.contains(target) ? Math.max(0, offsetOf(map, target, 0)) : -1;
 }
 
@@ -154,10 +148,10 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
   // Press and hold a paragraph: open its sheet.
   const hold = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number; fired?: boolean } | null>(null);
   const lastHold = useRef(0);
-  const openHeld = (x: number, y: number, target: EventTarget | null) => {
+  const openHeld = (y: number, target: EventTarget | null) => {
     const el = textRef.current;
     if (!el) return;
-    const o = offsetAtPoint(el, x, y, target);
+    const o = offsetAtPoint(el, y, target);
     if (o < 0) return;
     const map = textMap(el);
     // Held on the gap between paragraphs: take the next one.
@@ -182,7 +176,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
     const h: NonNullable<typeof hold.current> = { x: t.clientX, y: t.clientY, timer: setTimeout(() => {
       h.fired = true;
       lastHold.current = Date.now();
-      openHeld(t.clientX, t.clientY, target);
+      openHeld(t.clientY, target);
     }, HOLD_MS) };
     hold.current = h;
   };
@@ -205,11 +199,11 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
       if (!h.fired) {
         h.fired = true;
         lastHold.current = Date.now();
-        openHeld(h.x, h.y, e.target);
+        openHeld(h.y, e.target);
       }
       return;
     }
-    if (Date.now() - lastHold.current > 1000) openHeld(e.clientX, e.clientY, e.target);
+    if (Date.now() - lastHold.current > 1000) openHeld(e.clientY, e.target);
   };
   // Touch start/move: added as "passive" so the phone never waits for the app before scrolling.
   const touchHandlers = useRef({ onTouchStart, onTouchMove });
