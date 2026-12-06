@@ -103,9 +103,27 @@ test('press and hold: bookmark with a note, teal stripe, list, and jump back', a
   const words = await topWords(page);
 
   // A real press and hold with a finger, in the middle of the screen.
-  const box = (await page.locator('#main').boundingBox())!;
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
+  // A line of text near the middle of the screen (fonts differ between computers, so the exact middle may be a blank gap).
+  const { x, y, gap } = await page.evaluate(() => {
+    const main = document.getElementById('main')!.getBoundingClientRect();
+    const mid = main.top + main.height / 2;
+    const walker = document.createTreeWalker(document.querySelector('.chapter-text')!, NodeFilter.SHOW_TEXT);
+    let best: { y: number; d: number; gap: number } | null = null;
+    for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+      if (n.data.trim().length < 20) continue;
+      const r = document.createRange();
+      r.selectNodeContents(n);
+      const rects = [...r.getClientRects()];
+      if (!rects.length) continue;
+      const last = rects[rects.length - 1]!;
+      for (const b of rects) {
+        const cy = b.top + b.height / 2;
+        if (cy < main.top + 60 || cy > main.bottom - 60) continue;
+        if (!best || Math.abs(cy - mid) < best.d) best = { y: cy, d: Math.abs(cy - mid), gap: last.bottom + 6 };
+      }
+    }
+    return { x: main.left + main.width / 2, y: best!.y, gap: best!.gap };
+  });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
   await page.waitForTimeout(800);
@@ -126,6 +144,19 @@ test('press and hold: bookmark with a note, teal stripe, list, and jump back', a
   expect(stripe.y, 'stripe beside the held paragraph').toBeLessThan(y + 4);
   expect(stripe.y + stripe.height).toBeGreaterThan(y - 4);
   if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-bookmark-stripe.png' });
+
+  // Holding the blank gap just after a paragraph takes the next paragraph (below the gap).
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: gap }] });
+  await page.waitForTimeout(800);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  const gapSheet = page.getByRole('dialog');
+  await expect(gapSheet).toBeVisible();
+  const gapQuote = (await gapSheet.locator('.para-quote').textContent())!;
+  expect(gapQuote.length).toBeGreaterThan(0);
+  expect(gapQuote.startsWith(quote), `the next paragraph, not the held one ("${gapQuote.slice(0, 40)}")`).toBe(false);
+  await expect(gapSheet.getByRole('button', { name: 'Remove bookmark' })).toHaveCount(0);
+  await gapSheet.getByRole('button', { name: 'Cancel' }).tap();
+  await expect(gapSheet).toHaveCount(0);
 
   // To the top of the chapter, then open the list from the top bar.
   await page.evaluate(() => (document.getElementById('main')!.scrollTop = 0));
