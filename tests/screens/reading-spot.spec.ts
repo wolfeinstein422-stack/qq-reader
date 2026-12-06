@@ -42,6 +42,7 @@ const nearTop = (page: Page, want: string) =>
   }, want);
 
 async function scrollTo(page: Page, fraction: number) {
+  await page.locator('.chapter-meta').tap(); // the owner's finger on the page (a scroll by a script alone isn't the owner reading)
   await page.evaluate((f) => {
     const main = document.getElementById('main')!;
     main.scrollTop = (main.scrollHeight - main.clientHeight) * f;
@@ -155,4 +156,19 @@ test('chapter list with a Continue card and bookmark button fits every size', as
   const btn = (await page.getByRole('link', { name: /^Bookmarks/ }).boundingBox())!;
   expect(btn.height).toBeGreaterThanOrEqual(40);
   if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-continue.png' });
+});
+
+test('leaving right after scrolling to the end still saves (✓ on that chapter)', async ({ page }) => {
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await page.waitForTimeout(300);
+  await page.locator('#main').tap({ position: { x: 20, y: 300 } }); // the owner touches the page
+  await page.evaluate((s) => {
+    const main = document.getElementById('main')!;
+    main.scrollTop = main.scrollHeight;
+    setTimeout(() => (location.hash = `#/threads/${s}/chapters`), 50); // leave well within the save delay
+  }, STORY);
+  await expect(page.locator('.chapter-row')).toHaveCount(21);
+  await expect(page.locator('.chapter-row').nth(19).getByLabel('Read')).toBeVisible();
 });

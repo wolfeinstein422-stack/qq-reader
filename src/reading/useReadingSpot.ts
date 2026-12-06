@@ -11,6 +11,8 @@ export type ChapterPlace = Omit<Place, 'offset' | 'para' | 'snippet'>;
 /** Gap left above the saved line when opening at it. */
 export const TOP_GAP = 12;
 const SAVE_AFTER_MS = 600;
+/** On a page this long without touching it (a short chapter read through), it still counts as read. */
+export const STAYED_MS = 10_000;
 
 /** Scrolls so a position's line sits near the top. Keeps aiming for a moment while pictures load; stops on touch. */
 export function scrollToOffset(text: () => HTMLElement | null, find: (el: HTMLElement) => number, done: () => void): void {
@@ -50,6 +52,18 @@ export function scrollToOffset(text: () => HTMLElement | null, find: (el: HTMLEl
  */
 export function useReadingSpot(text: { current: HTMLElement | null }, place: ChapterPlace | null, start?: number): void {
   const armed = useRef(false);
+  /** The owner has touched or scrolled this page: only then does the saved spot move (a peek doesn't). */
+  const touched = useRef(false);
+  /** Scrolls the app makes itself (restoring, turning the phone) until this time: not the owner's. */
+  const ownScrollUntil = useRef(0);
+  /** When the chapter was ready to read. */
+  const armedAt = useRef(0);
+  // The chapter's text map, kept until the text changes (rebuilt from scratch it costs a walk over the whole chapter).
+  const cache = useRef<{ el: HTMLElement; map: ReturnType<typeof textMap> } | null>(null);
+  const mapOf = (el: HTMLElement) => {
+    if (cache.current?.el !== el) cache.current = { el, map: textMap(el) };
+    return cache.current.map;
+  };
   /** The spot last saved, to go back to after the phone is turned. */
   const last = useRef<{ offset: number } | null>(null);
   const where = useRef(place);
@@ -59,11 +73,12 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     const p = where.current;
     const el = text.current;
     const m = main();
-    if (!armed.current || !p || !el?.isConnected || !m) return;
-    const map = textMap(el);
+    const stayed = armedAt.current > 0 && Date.now() - armedAt.current >= STAYED_MS;
+    if (!armed.current || !(touched.current || stayed) || !p || !el?.isConnected || !m) return;
+    const map = mapOf(el);
     const top = m.getBoundingClientRect().top;
     const atEnd = m.scrollTop + m.clientHeight >= m.scrollHeight - 4 || el.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom;
-    const offset = el.getBoundingClientRect().top >= top ? 0 : skipSpace(map, offsetAtY(map, top + 1));
+    const offset = el.getBoundingClientRect().top >= top ? 0 : skipSpace(map, offsetAtY(map, top + TOP_GAP + 1));
     const s = snippetAt(map, offset);
     last.current = { offset };
     saveSpot({ ...p, offset, ...s, pct: atEnd ? 100 : map.text.length ? (offset / map.text.length) * 100 : 0 });
@@ -73,14 +88,29 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
   // Open at the right spot, once the chapter is shown.
   const ready = !!place;
   useEffect(() => {
-    if (!ready || armed.current) return;
-    const arm = () => {
+    if (!ready) {
+      // Text gone (e.g. reloading after logging in or out): nothing to measure until it's back.
+      armed.current = false;
+      cache.current = null;
+      return;
+    }
+    if (armed.current) return;
+    const arm = (settling = 200) => {
       armed.current = true;
-      save();
+      if (!armedAt.current) armedAt.current = Date.now();
+      ownScrollUntil.current = Date.now() + settling;
+      // Note the line at the top once the page has settled (for turning the phone).
+      setTimeout(() => {
+        const el = text.current;
+        const m = main();
+        if (!el?.isConnected || !m) return;
+        const top = m.getBoundingClientRect().top;
+        last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
+      }, settling);
     };
     if (hasSavedScroll(location.hash)) {
-      restoreScroll(); // Back to this page: exactly where it was.
-      arm();
+      restoreScroll(); // Back to this page: exactly where it was (keeps adjusting for up to ~0.5 s).
+      arm(700);
       return;
     }
     const p = where.current!;
@@ -94,7 +124,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     }
     if (!target || (target.offset === 0 && !target.snippet)) return arm();
     const t = target;
-    scrollToOffset(() => text.current, (el) => relocate(textMap(el), t.offset, t.para, t.snippet), arm);
+    scrollToOffset(() => text.current, (el) => relocate(textMap(el), t.offset, t.para, t.snippet), () => arm());
   }, [ready]);
 
   // Save a moment after scrolling stops, when leaving, and when the app goes to the background.
@@ -103,23 +133,25 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     if (!m) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let measured = 0;
+    let width = m.clientWidth;
     const onScroll = () => {
       clearTimeout(timer);
       timer = setTimeout(save, SAVE_AFTER_MS);
       // Note the line at the top now and then (cheap), in case the phone is turned before the save.
       const el = text.current;
-      if (!armed.current || !el || Date.now() - measured < 250) return;
+      // Not while the app itself is scrolling, nor mid-turn (the text is rewrapping: the resize handler deals with it).
+      if (!armed.current || !el || Date.now() < ownScrollUntil.current || m.clientWidth !== width || Date.now() - measured < 250) return;
       measured = Date.now();
       const top = m.getBoundingClientRect().top;
-      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(textMap(el), top + 1) };
+      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
     };
+    const onTouch = () => (touched.current = true);
     const now = () => {
       clearTimeout(timer);
       save();
     };
     const onHidden = () => document.visibilityState === 'hidden' && now();
     // Phone turned: the text rewraps, so put the same line back at the top.
-    let width = m.clientWidth;
     const onResize = () => {
       if (m.clientWidth === width) return; // e.g. the keyboard opening: nothing rewraps
       width = m.clientWidth;
@@ -127,15 +159,35 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
       if (!armed.current || !l || l.offset === 0) return;
       clearTimeout(timer);
       armed.current = false;
-      scrollToOffset(() => text.current, () => l.offset, () => (armed.current = true));
+      scrollToOffset(() => text.current, () => l.offset, () => {
+        armed.current = true;
+        ownScrollUntil.current = Date.now() + 200;
+      });
     };
     window.addEventListener('resize', onResize);
     m.addEventListener('scroll', onScroll, { passive: true });
+    m.addEventListener('touchstart', onTouch, { passive: true });
+    m.addEventListener('wheel', onTouch, { passive: true });
+    window.addEventListener('keydown', onTouch);
+    // Text changed (a spoiler opened, a refresh): measure it afresh next time.
+    const stripe = (n: Node) => n instanceof Element && n.classList.contains('bookmark-stripe');
+    const mo =
+      typeof MutationObserver === 'undefined'
+        ? null
+        : new MutationObserver((recs) => {
+            const onlyStripes = recs.every((r) => r.type === 'childList' && [...r.addedNodes, ...r.removedNodes].every(stripe));
+            if (!onlyStripes) cache.current = null;
+          });
+    mo?.observe(m, { childList: true, subtree: true, characterData: true });
     window.addEventListener('hashchange', now);
     document.addEventListener('visibilitychange', onHidden);
     return () => {
       clearTimeout(timer);
       m.removeEventListener('scroll', onScroll);
+      m.removeEventListener('touchstart', onTouch);
+      m.removeEventListener('wheel', onTouch);
+      window.removeEventListener('keydown', onTouch);
+      mo?.disconnect();
       window.removeEventListener('hashchange', now);
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('resize', onResize);

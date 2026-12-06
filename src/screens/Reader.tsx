@@ -109,7 +109,10 @@ function useStripes(text: { current: HTMLElement | null }, marks: Bookmark[], sh
         const bottom = Math.max(...rs.map((r) => r.bottom));
         out.push({ id: b.id, top: top - base, height: bottom - top });
       }
-      setStripes(out);
+      // Only redraw when a stripe really moved (pictures loading resize the text often).
+      setStripes((old) =>
+        old.length === out.length && old.every((x, i) => x.id === out[i]!.id && Math.abs(x.top - out[i]!.top) < 0.5 && Math.abs(x.height - out[i]!.height) < 0.5) ? old : out,
+      );
     };
     draw();
     if (typeof ResizeObserver === 'undefined') return;
@@ -208,7 +211,25 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
     }
     if (Date.now() - lastHold.current > 1000) openHeld(e.clientX, e.clientY, e.target);
   };
-  useEffect(() => cancelHold, []);
+  // Touch start/move: added as "passive" so the phone never waits for the app before scrolling.
+  const touchHandlers = useRef({ onTouchStart, onTouchMove });
+  touchHandlers.current = { onTouchStart, onTouchMove };
+  const hasText = !!data;
+  useEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const start = (e: TouchEvent) => touchHandlers.current.onTouchStart(e);
+    const move = (e: TouchEvent) => touchHandlers.current.onTouchMove(e);
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', start);
+      el.removeEventListener('touchmove', move);
+      cancelHold();
+    };
+  }, [hasText]);
+  // The chapter itself is drawn once per chapter, not again when the sheet or stripes change.
+  const body = useMemo(() => (data ? <Content content={data.chapter.body} /> : null), [data?.chapter]);
 
   const saveHeld = (note: string) => {
     if (!held || !place) return;
@@ -269,13 +290,11 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
             <div
               class="chapter-text"
               ref={textRef}
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
               onTouchEnd={onTouchEnd}
               onTouchCancel={cancelHold}
               onContextMenu={onContextMenu}
             >
-              <Content content={c.body} />
+              {body}
               {stripes.map((x) => (
                 <div key={x.id} class="bookmark-stripe" data-no-text style={{ top: `${x.top}px`, height: `${x.height}px` }} aria-hidden="true" />
               ))}

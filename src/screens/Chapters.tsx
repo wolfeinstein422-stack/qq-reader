@@ -137,8 +137,8 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
                         {c.when && <span>{timeLabel(c.when)}</span>}
                       </span>
                     </a>
-                    {here && <span class="chapter-mark here" title="Reading now" aria-label="Reading now">●</span>}
-                    {done && <span class="chapter-mark done" title="Read" aria-label="Read">✓</span>}
+                    {here && <span class="chapter-mark here" role="img" title="Reading now" aria-label="Reading now">●</span>}
+                    {done && <span class="chapter-mark done" role="img" title="Read" aria-label="Read">✓</span>}
                   </li>
                 );
               })}

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { App } from '../app';
 import { addBookmark, getBookmarks, getReading, markDone, saveSpot, type Place } from '../reading/store';
+import { STAYED_MS } from '../reading/useReadingSpot';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
 const CH2 = '13937063';
@@ -66,12 +67,48 @@ describe('Reading spot (step 2.2)', () => {
     expect(card.textContent).toContain('Next chapter');
   });
 
-  it('opening a chapter saves it as the reading spot', async () => {
+  it('just opening a chapter (a peek, or a bookmark) keeps the Continue spot; touching the page moves it', async () => {
+    saveSpot({ ...at(), pct: 40 });
     location.hash = `#/threads/${STORY}/read/${CH2}?r=1`;
     render(<App />);
     await waitFor(() => expect(heading()).toBe('Chapter 2 — The Unmasking'));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(getReading(STORY).spot?.post, 'peek: spot unchanged').toBe(CH20);
+    expect(getReading(STORY).done.has(CH2), 'peek: not marked read').toBe(false);
+    fireEvent.touchStart(document.getElementById('main')!, { touches: [{ clientX: 5, clientY: 5 }] });
+    fireEvent(window, new HashChangeEvent('hashchange'));
     await waitFor(() => expect(getReading(STORY).spot?.post).toBe(CH2));
     expect(getReading(STORY).spot).toMatchObject({ chapter: 'Chapter 2 — The Unmasking', story: 'Reaching for home (Exalted SI/Halo)', r: 1 });
+  });
+});
+
+describe('Reading spot: what counts as reading (step 2.2 review)', () => {
+  it('the page moving by itself (a picture loading) does not replace the Continue spot', async () => {
+    saveSpot({ ...at(), pct: 40 });
+    location.hash = `#/threads/${STORY}/read/${CH2}?r=1`;
+    render(<App />);
+    await waitFor(() => expect(heading()).toBe('Chapter 2 — The Unmasking'));
+    await new Promise((r) => setTimeout(r, 300));
+    fireEvent.scroll(document.getElementById('main')!);
+    await new Promise((r) => setTimeout(r, 800));
+    fireEvent(window, new HashChangeEvent('hashchange'));
+    expect(getReading(STORY).spot?.post).toBe(CH20);
+  });
+
+  it('staying on a chapter a while without touching (a short chapter read through) counts as reading', async () => {
+    saveSpot({ ...at(), pct: 40 });
+    location.hash = `#/threads/${STORY}/read/${CH2}?r=1`;
+    render(<App />);
+    await waitFor(() => expect(heading()).toBe('Chapter 2 — The Unmasking'));
+    await new Promise((r) => setTimeout(r, 300));
+    const real = Date.now;
+    Date.now = () => real() + STAYED_MS + 1000;
+    try {
+      fireEvent(window, new HashChangeEvent('hashchange'));
+    } finally {
+      Date.now = real;
+    }
+    expect(getReading(STORY).spot?.post).toBe(CH2);
   });
 });
 

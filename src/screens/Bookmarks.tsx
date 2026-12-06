@@ -3,7 +3,7 @@
 import { useState } from 'preact/hooks';
 import { placeHash, removeBookmark, setBookmarkNote, useBookmarks, useReading, type Bookmark } from '../reading/store';
 import { chaptersHash, type Route } from '../routes';
-import { go } from '../navigate';
+import { go, restoreScroll, useFirstShow } from '../navigate';
 import { savedLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
 import { confirm } from '../components/ConfirmSheet';
@@ -28,6 +28,7 @@ export function BookmarksScreen({ route }: { route: BookmarksRoute }) {
   const [editing, setEditing] = useState<Bookmark | null>(null);
   const story = marks[0]?.story || reading.spot?.story || '';
   const list = chaptersHash(route.id);
+  useFirstShow(true, () => restoreScroll()); // Back from a bookmark: same place in a long list
 
   const askRemove = (b: Bookmark) =>
     confirm({
