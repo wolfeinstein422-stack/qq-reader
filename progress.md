@@ -35,8 +35,8 @@ _Last updated: 6 December 2026_
 
 - Step 2.1 chapter list + reader (6 Dec): Chapters button on stories,
   chapter groups, one chapter at a time with Previous / Next. Passes tests
-  (light testing; QQ's list/reader pages are hand-written guesses). Not in
-  an app version yet. Details: docs/steps/2.1-reader.md.
+  (light testing; QQ's list/reader pages are hand-written guesses). On
+  main; GitHub tests + build passed. Not in an app version yet. Details: docs/steps/2.1-reader.md.
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -52,8 +52,9 @@ _Last updated: 6 December 2026_
 ## Next
 1. Owner tries 0.3 on the phone (docs/owner-checks.md); fix what real QQ
    pages get wrong (search, filters, and now chapter lists).
-2. Step 2.2: remember the exact reading spot; bookmarks. Or first a small
-   version (0.4) so the owner can try 2.1 on real QQ pages (recommended).
+2. Recommended: version 0.4 in a fresh session (strongest model) with full
+   release checks; add "scroll a very long chapter" to the crash check.
+3. Then step 2.2: remember the exact reading spot; bookmarks.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
@@ -64,6 +65,9 @@ _Last updated: 6 December 2026_
 - Pictures QQ only shows to members may not load in posts (to check on phone).
 
 ## Reminders
+- Since 6 Dec, sessions save to their own work branch on GitHub; GitHub
+  only builds from main, so ask the owner before copying work to main
+  (owner said yes for 2.1).
 - Since 29 Nov the workspace can't open QQ pages (blocked), so new samples
   are hand-written (tests/fixtures/qq-madeup/); NSFW/logged-in pages can
   only be checked on the phone. Changing GitHub settings from the workspace
