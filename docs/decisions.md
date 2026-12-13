@@ -197,6 +197,10 @@ Format: **date · decision.** Why.
   comparing screenshots.
   Slow-frame figures are printed for the record only (the pretend phone has
   no graphics chip). Reviewer: Opus (Fable needed usage credits).
+- **2026-12-14 · Reviewer only after asking the owner; it runs on Opus at
+  medium effort.** Owner's choice (from setup guide v2.5). Replaces the
+  earlier rules that used a strongest-model reviewer automatically for full
+  testing and every release.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

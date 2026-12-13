@@ -113,9 +113,10 @@ costs more than a few tokens.
   works there.
 - If the owner postpones their own check, list it under "Not yet checked
   by owner" in `progress.md`, and remind them before a phase is finished.
-- With full testing, have a fresh reviewer on the strongest model, that
-  didn't write the code, check the changes against the plan and look
-  for bugs. Fix what it finds.
+- Reviewer: only after asking the owner. Suggest one for a major
+  feature, a release or a phase being finished. It runs on Opus at
+  medium effort, didn't write the code, checks the changes against the
+  plan and looks for bugs. Fix what it finds.
 - The GitHub checks run after each upload, so review and fix before
   uploading, so they run once per feature.
 
@@ -129,8 +130,8 @@ Every release gets full testing (Running tests), plus:
   offline, and confirm the app never crashes or freezes.
 - Check for things that could harm the phone: no unneeded permissions, no
   endless background work or battery drain, storage use stays small.
-- A fresh reviewer on the strongest model, that didn't write the code,
-  checks the release for bugs (see Early versions for when this is skipped).
+- Ask the owner whether a reviewer (Opus, medium effort) should check
+  the release for bugs. Use one only if the owner says yes.
 - Only then share the APK. Keep the previous version's APK on GitHub so
   the owner can go back to it.
 
@@ -138,7 +139,7 @@ Every release gets full testing (Running tests), plus:
 Owner's choice (26 Nov 2026): while the app has only placeholder pages,
 full release care costs hours for little gain.
 - Release check: all tests, the Android build, the permission check and
-  one passing crash check. Skip the strongest-model reviewer unless the
+  one passing crash check. Suggest a reviewer (after asking) only if the
   change touches signing, login, stored data or security. Features before
   then get light testing unless the owner asks for full.
 - Failing test first still applies to real app bugs. For problems that only
@@ -167,7 +168,8 @@ full release care costs hours for little gain.
 ## Helpers (subagents)
 - Use helpers whenever your judgement says they help. Choose each
   helper's model for its job: Haiku for quick searching and reading,
-  Sonnet for anything harder. The reviewer uses the strongest model.
+  Sonnet for anything harder. The reviewer uses Opus at medium
+  effort and runs only after asking the owner.
 - Use helpers when tasks can run in parallel, need their own separate
   context, or are independent and don't need to share progress. For
   simple tasks, steps that depend on each other, single-file edits, or
@@ -220,7 +222,7 @@ decisions.
 - Light testing (every other feature): the tests for the changed part,
   everything that uses that part, and the quick group.
 - Full testing: every test, every screen size, the GitHub crash check on
-  the pretend phone, and the fresh reviewer. When a phase is finished,
+  the pretend phone, and a reviewer if the owner agrees. When a phase is finished,
   ask the owner again whether it needs full testing.
 - After every fix, rerun the test that failed.
 - Keep a quick group of tests that runs in under about 30 seconds, for
