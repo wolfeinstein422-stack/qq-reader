@@ -564,7 +564,10 @@ body {
 /* Post text */
 .content {
   overflow-wrap: anywhere;
-  line-height: 1.65;
+  /* Reading settings (settings.ts); these are the defaults. */
+  font-family: var(--read-font, var(--font));
+  font-size: var(--read-size, 16px);
+  line-height: var(--read-spacing, 1.65);
 }
 .content p {
   margin: 0 0 0.8em;
@@ -1267,4 +1270,101 @@ select.sf-input[multiple] {
   display: block;
   margin-top: 4px;
   color: var(--accent);
+}
+
+/* ---------- Reading settings panel and page ---------- */
+.aa-btn {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.sheet-backdrop.clear {
+  background: transparent;
+}
+.text-sheet {
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+}
+.text-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.set-label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.step-btn {
+  min-width: 48px;
+  min-height: 44px;
+  font-size: 1.3rem;
+  padding: 0;
+}
+.step-btn:disabled {
+  opacity: 0.35;
+}
+.step-value {
+  min-width: 2.2em;
+  text-align: center;
+  font-weight: 700;
+}
+.seg {
+  display: flex;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.seg-btn {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 0 12px;
+  border: 0;
+  border-left: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.seg-btn:first-child {
+  border-left: 0;
+}
+.seg-btn.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}
+.seg-btn:focus-visible,
+.step-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.set-heading {
+  margin: 18px 0 8px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+}
+.set-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+}
+.set-sample {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }

@@ -203,3 +203,70 @@ test('leaving right after scrolling to the end still saves (✓ on that chapter)
   await expect(page.locator('.chapter-row')).toHaveCount(21);
   await expect(page.locator('.chapter-row').nth(19).getByLabel('Read')).toBeVisible();
 });
+
+test('changing text size, font and spacing keeps the same line at the top (step 2.3)', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.5);
+  const before = await topWords(page);
+  expect(before.length, 'found the words at the top').toBeGreaterThan(3);
+  // Opened mid-chapter (a tap would first scroll the page up to the header's button).
+  await page.getByRole('button', { name: 'Text settings' }).dispatchEvent('click');
+  const bigger = page.getByRole('button', { name: 'Bigger text' });
+  const smaller = page.getByRole('button', { name: 'Smaller text' });
+  const steps: [string, () => Promise<void>][] = [
+    ['bigger x3', async () => { for (let i = 0; i < 3; i++) await bigger.tap(); }],
+    ['largest', async () => { while (await bigger.isEnabled()) await bigger.tap(); }],
+    ['serif', () => page.getByRole('radio', { name: 'Serif' }).tap()],
+    ['loose', () => page.getByRole('radio', { name: 'Loose' }).tap()],
+    ['smallest', async () => { while (await smaller.isEnabled()) await smaller.tap(); }],
+    ['mono + tight', async () => { await page.getByRole('radio', { name: 'Mono' }).tap(); await page.getByRole('radio', { name: 'Tight' }).tap(); }],
+  ];
+  for (const [name, act] of steps) {
+    await act();
+    await page.waitForTimeout(400);
+    expect(await nearTop(page, before), `${name}: "${before}" near the top (top shows "${await topWords(page)}")`).toBe(true);
+  }
+  await page.getByRole('button', { name: 'Done' }).tap();
+  // Settings stay after the app is closed and opened again.
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  const st = await page.evaluate(() => {
+    const c = getComputedStyle(document.querySelector('.content')!);
+    return { size: c.fontSize, family: c.fontFamily };
+  });
+  expect(st.size).toBe('12px');
+  expect(st.family).toMatch(/mono/i);
+  expect(errors).toEqual([]);
+});
+
+test('text panel and Settings page fit every size; buttons big enough to tap (step 2.3)', async ({ page }, info) => {
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await page.getByRole('button', { name: 'Text settings' }).tap();
+  const check = () =>
+    page.evaluate(() => {
+      const out: string[] = [];
+      if (document.scrollingElement!.scrollWidth > innerWidth) out.push('page scrolls sideways');
+      for (const el of document.querySelectorAll<HTMLElement>('.step-btn, .seg-btn, .aa-btn, .icon-btn')) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || el.closest('.sidebar-layer:not(.open)')) continue; // the closed side bar waits off screen
+        if (r.height < 44 || r.width < 44) out.push(`too small to tap: ${el.textContent} ${Math.round(r.width)}×${Math.round(r.height)}`);
+        if (r.right > innerWidth + 1 || r.left < -1) out.push(`off screen: ${el.textContent}`);
+      }
+      const sheet = document.querySelector('.text-sheet')?.getBoundingClientRect();
+      if (sheet && sheet.top < 0) out.push('panel taller than the screen');
+      return out;
+    });
+  expect(await check()).toEqual([]);
+  await page.screenshot({ path: info.outputPath('text-panel.png') });
+  await page.getByRole('button', { name: 'Done' }).tap();
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  expect(await check()).toEqual([]);
+  await page.screenshot({ path: info.outputPath('settings-page.png') });
+});

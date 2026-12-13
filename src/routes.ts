@@ -13,7 +13,9 @@ export type Route =
   /** A story's bookmarks. */
   | { kind: 'bookmarks'; id: string }
   /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
-  | { kind: 'search'; t?: string; w?: string; s?: string; r?: string };
+  | { kind: 'search'; t?: string; w?: string; s?: string; r?: string }
+  /** The Settings page. */
+  | { kind: 'settings' };
 
 const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 
@@ -48,6 +50,7 @@ export function parseRoute(hash: string): Route {
   }
   m = /^posts\/(\d+)\/?$/.exec(path);
   if (m) return { kind: 'post', post: m[1]! };
+  if (path === 'settings' || path === 'settings/') return { kind: 'settings' };
   if (path === 'search' || path === 'search/') {
     const r: Route = { kind: 'search' };
     for (const k of ['t', 'w', 's', 'r'] as const) {
@@ -108,6 +111,8 @@ export function searchHash(p: { t?: string; w?: string; s?: string; r?: string }
   const qs = q.toString();
   return `#/search${qs ? `?${qs}` : ''}`;
 }
+
+export const SETTINGS_HASH = '#/settings';
 
 /** Which bottom-menu button lights up for this page. */
 export function tabForRoute(r: Route): TabId {

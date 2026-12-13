@@ -12,7 +12,8 @@
 - Remember exactly where reading stopped: the chapter, page and the line.
 - Bookmarks.
 - Text settings: size, font, line spacing.
-- Hide images and/or spoilers (option).
+- Hide images (tap-to-show line instead) and spoilers: folded (default),
+  always open, or hidden.
 - Word search inside the current page.
 - Search QQ (side bar): every option QQ's own search has; sort menu (best
   match first) and a Filters panel; results show title, forum, author, date
@@ -39,7 +40,10 @@
 - Side bar (☰ button, top left; no swipe from the left edge, which is
   Android's Back gesture): favourite forums (star a forum to add it), recent
   stories, Search QQ, Settings, Log in / Log out. Each item appears once its
-  feature exists (now: Search QQ, favourites, Log in / Log out).
+  feature exists (now: Search QQ, Settings, favourites, Log in / Log out).
+- Text settings: Aa button in the reader and thread pages opens a panel at
+  the bottom (size − / +, font, spacing; changes show at once); the same
+  options on the Settings page.
 - Forums page: sections grouped like QQ (Writing, Off-topic, …) with thread
   count and latest activity. Thread list: title, author, words (QQ's list
   shows words, not chapter counts), replies, last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not

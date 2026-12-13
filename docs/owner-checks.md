@@ -60,4 +60,13 @@ Rows #44–#49.
 - #49 A very long chapter scrolls smoothly, and turning the phone keeps the
   same line at the top.
 
+## Step 2.3 piece 1 — text settings (14 Dec 2026), not tried yet
+Needs the next version installed. Rows #50–#53.
+- #50 In a chapter, tap Aa (top right): the panel opens; − / + change the
+  text size straight away; Sans / Serif / Mono and Tight / Normal / Loose
+  change the look.
+- #51 Mid-chapter, change the size or font: the same line stays at the top.
+- #52 Close and reopen the app: the text settings are kept.
+- #53 Side bar → Settings: same options, with a sample line.
+
 Remind the owner of the untried checks before Phase 2 ends.

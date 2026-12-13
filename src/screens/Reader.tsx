@@ -14,6 +14,7 @@ import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
+import { TextButton, TextSheet } from '../components/TextSettings';
 import { Loading, Problem } from '../components/Status';
 import { Content } from '../components/Content';
 
@@ -239,6 +240,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
     }
     setHeld(null);
   };
+  const [textOpen, setTextOpen] = useState(false);
   const list = chaptersHash(id, route.group);
   const toList = (e: Event) => {
     e.preventDefault();
@@ -259,6 +261,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
         over={data?.page.title}
         actions={
           <>
+          <TextButton onClick={() => setTextOpen(true)} />
           <a class="icon-btn" href={bookmarksHash(id)} aria-label="Bookmarks" onClick={(e) => { e.preventDefault(); go(bookmarksHash(id)); }}>
             <svg {...SVG}>
               <path d="M6 3h12v18l-6-4-6 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" />
@@ -307,6 +310,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
           </nav>
         </>
       )}
+      {textOpen && <TextSheet onClose={() => setTextOpen(false)} />}
       {held && (
         <ParagraphSheet
           text={held.text}

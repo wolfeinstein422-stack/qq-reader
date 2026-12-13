@@ -1,4 +1,5 @@
 // A thread page: its posts, read-only, page by page.
+import { useState } from 'preact/hooks';
 import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
@@ -9,6 +10,7 @@ import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
+import { TextButton, TextSheet } from '../components/TextSettings';
 import { Loading, Problem } from '../components/Status';
 import { PageButtons } from '../components/PageButtons';
 import { Initials } from '../components/Initials';
@@ -70,6 +72,7 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
   const spot = useReading(id).spot;
   const storyHref = spot ? placeHash(spot) : chaptersHash(id);
   const hrefFor = (p: number) => threadHash(id, p);
+  const [textOpen, setTextOpen] = useState(false);
   const forum = data?.forum;
   return (
     <section class="page thread-page">
@@ -83,11 +86,14 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
           ) : undefined
         }
         actions={
-          data?.isStory && id ? (
-            <a class="btn small chapters-btn" href={storyHref} onClick={(e) => { e.preventDefault(); go(storyHref); }}>
-              {spot ? 'Continue' : 'Chapters'}
-            </a>
-          ) : undefined
+          <>
+            <TextButton onClick={() => setTextOpen(true)} />
+            {data?.isStory && id && (
+              <a class="btn small chapters-btn" href={storyHref} onClick={(e) => { e.preventDefault(); go(storyHref); }}>
+                {spot ? 'Continue' : 'Chapters'}
+              </a>
+            )}
+          </>
         }
       />
       {loading && !data && <Loading />}
@@ -107,6 +113,7 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
           <PageButtons page={data.page} pages={data.pages} hrefFor={hrefFor} onGo={go} wide />
         </>
       )}
+      {textOpen && <TextSheet onClose={() => setTextOpen(false)} />}
     </section>
   );
 }

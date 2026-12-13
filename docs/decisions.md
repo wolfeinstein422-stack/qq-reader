@@ -202,6 +202,16 @@ Format: **date · decision.** Why.
   earlier rules that used a strongest-model reviewer automatically for full
   testing and every release.
 
+- **2026-12-14 · Owner skipped the 0.1–0.4 phone checks for now** and went on to
+  step 2.3; the checks stay listed (owner-checks.md, progress.md).
+- **2026-12-14 · Step 2.3 plan approved, built in three pieces:** (1) Aa panel +
+  Settings page for text size (12–30, default 16), font (Sans / Serif / Mono,
+  the phone's own fonts, nothing downloaded) and spacing (Tight / Normal /
+  Loose), for chapters and posts; (2) Hide pictures = a "tap to show" line in
+  place of each picture; spoilers get three choices: folded (as now), always
+  open, or hidden; (3) bottom menu hides while reading, "Always show bottom
+  menu" setting. Light testing per piece.
+
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
 - Capacitor Android setup and SystemBars options: capacitorjs.com docs and the
@@ -218,3 +228,4 @@ Format: **date · decision.** Why.
 - `docs/steps/1.8-forum-filters.md`: forum sort and filters, remembered per forum.
 - `docs/steps/2.1-reader.md`: chapter list, reader, how chapters load.
 - `docs/steps/2.2-reading-spot-bookmarks.md`: reading spot and bookmarks.
+- `docs/steps/2.3-reading-settings.md`: text settings, Settings page, hide pictures/spoilers, bottom menu.

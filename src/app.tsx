@@ -13,6 +13,7 @@ import { BookmarksScreen } from './screens/Bookmarks';
 import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
+import { SettingsScreen } from './screens/Settings';
 import { hashForTab, type TabId } from './tabs';
 import { parseRoute, tabForRoute, type Route } from './routes';
 import { go, saveScroll } from './navigate';
@@ -39,6 +40,8 @@ function Screen({ route }: { route: Route }) {
       return <ReaderScreen route={route} />;
     case 'bookmarks':
       return <BookmarksScreen route={route} />;
+    case 'settings':
+      return <SettingsScreen />;
     default: {
       const S = TAB_SCREENS[route.tab];
       return <S />;

@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 
 import { hasSavedScroll, main, restoreScroll } from '../navigate';
 import { getBookmarks, getReading, markDone, saveSpot, type Place } from './store';
+import { TEXT_CHANGED, TEXT_WILL_CHANGE } from '../settings';
 import { offsetAtY, relocate, skipSpace, snippetAt, textMap, yOfOffset } from './textPos';
 
 /** The chapter being read, without the spot inside it. */
@@ -66,6 +67,9 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
   };
   /** The spot last saved, to go back to after the phone is turned. */
   const last = useRef<{ offset: number } | null>(null);
+  /** `last` was put back by the app after a rewrap and the owner hasn't touched the page since: keep it exactly,
+   *  so several quick changes (+ + +, then a font) don't creep a few words each time. */
+  const keep = useRef(false);
   const where = useRef(place);
   where.current = place;
 
@@ -80,7 +84,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     const atEnd = m.scrollTop + m.clientHeight >= m.scrollHeight - 4 || el.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom;
     const offset = el.getBoundingClientRect().top >= top ? 0 : skipSpace(map, offsetAtY(map, top + TOP_GAP + 1));
     const s = snippetAt(map, offset);
-    last.current = { offset };
+    if (!keep.current) last.current = { offset };
     saveSpot({ ...p, offset, ...s, pct: atEnd ? 100 : map.text.length ? (offset / map.text.length) * 100 : 0 });
     if (atEnd) markDone(p.thread, p.post);
   };
@@ -140,30 +144,49 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
       // Note the line at the top now and then (cheap), in case the phone is turned before the save.
       const el = text.current;
       // Not while the app itself is scrolling, nor mid-turn (the text is rewrapping: the resize handler deals with it).
-      if (!armed.current || !el || Date.now() < ownScrollUntil.current || m.clientWidth !== width || Date.now() - measured < 250) return;
+      if (!armed.current || keep.current || !el || Date.now() < ownScrollUntil.current || m.clientWidth !== width || Date.now() - measured < 250) return;
       measured = Date.now();
       const top = m.getBoundingClientRect().top;
       last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
     };
-    const onTouch = () => (touched.current = true);
+    const onTouch = () => {
+      touched.current = true;
+      keep.current = false;
+    };
     const now = () => {
       clearTimeout(timer);
       save();
     };
     const onHidden = () => document.visibilityState === 'hidden' && now();
-    // Phone turned: the text rewraps, so put the same line back at the top.
-    const onResize = () => {
-      if (m.clientWidth === width) return; // e.g. the keyboard opening: nothing rewraps
-      width = m.clientWidth;
+    // The text rewrapped (phone turned, or text size / font / spacing changed): put the same line back at the top.
+    const reanchor = () => {
       const l = last.current;
-      if (!armed.current || !l || l.offset === 0) return;
+      // Also while the app is still putting the line back after a previous change (quick taps on + or −),
+      // but not before the chapter has first been opened at its spot, nor while it is away (reloading).
+      if (!l || l.offset === 0 || !armedAt.current || !where.current || !text.current?.isConnected) return;
       clearTimeout(timer);
       armed.current = false;
+      keep.current = true;
       scrollToOffset(() => text.current, () => l.offset, () => {
         armed.current = true;
         ownScrollUntil.current = Date.now() + 200;
       });
     };
+    const onResize = () => {
+      if (m.clientWidth === width) return; // e.g. the keyboard opening: nothing rewraps
+      width = m.clientWidth;
+      reanchor();
+    };
+    // Before a text setting changes, note the exact line at the top (unless the app is mid-scroll itself).
+    const beforeText = () => {
+      const el = text.current;
+      if (keep.current) return;
+      if (!armed.current || !el?.isConnected || Date.now() < ownScrollUntil.current) return;
+      const top = m.getBoundingClientRect().top;
+      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
+    };
+    window.addEventListener(TEXT_WILL_CHANGE, beforeText);
+    window.addEventListener(TEXT_CHANGED, reanchor);
     window.addEventListener('resize', onResize);
     m.addEventListener('scroll', onScroll, { passive: true });
     m.addEventListener('touchstart', onTouch, { passive: true });
@@ -191,6 +214,8 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
       window.removeEventListener('hashchange', now);
       document.removeEventListener('visibilitychange', onHidden);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener(TEXT_WILL_CHANGE, beforeText);
+      window.removeEventListener(TEXT_CHANGED, reanchor);
     };
   }, []);
 }

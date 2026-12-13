@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 13 December 2026_
+_Last updated: 14 December 2026_
 
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed.
@@ -47,6 +47,10 @@ _Last updated: 13 December 2026_
   attempt was redone after Google Play Services restarted on the pretend
   phone (known quirk); the redo passed fully.
 
+- Step 2.3 piece 1 text settings (14 Dec): Aa panel in reader and thread
+  pages, Settings page in the side bar; size, font, spacing; same line kept
+  at the top when changing. Passes tests. Details: docs/steps/2.3-reading-settings.md.
+
 ## Half-done or broken
 - Nothing else known in the app.
 
@@ -56,17 +60,21 @@ _Last updated: 13 December 2026_
 - Version 0.2: 22 of 31 checks work, 8 not tried. List: docs/owner-checks.md.
 - Version 0.3: refresh sign, search and forum filters (new checks in
   docs/owner-checks.md). Search/filters were built on hand-written pages.
+- Owner chose (14 Dec) to skip phone checks for now; all stay listed.
+- Step 2.3 piece 1: #50–#53.
 - Version 0.4: #39–#49 in docs/owner-checks.md (chapter list and reader
   were built on hand-written QQ pages; press and hold feel; Continue
   landing on the right line; very long chapters).
 
 ## Next
-1. Owner installs 0.4 and tries docs/owner-checks.md (0.3 and 0.4 checks);
-   fix what real QQ pages get wrong (search, filters, chapter lists).
-2. Then step 2.3: text size, font, spacing; hide images/spoilers; bottom
-   menu hides while reading.
+1. Step 2.3 piece 2: Hide pictures (tap-to-show line) and spoiler choice
+   (folded / always open / hidden), on the Settings page.
+2. Piece 3: bottom menu hides while reading ("Always show bottom menu").
+3. Then version 0.5 (full release checks).
 
 ## Open questions and ideas
+- Aa is only in the page header, which scrolls away mid-chapter. Owner to
+  choose: header slides back when scrolling up, or leave as is.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.
