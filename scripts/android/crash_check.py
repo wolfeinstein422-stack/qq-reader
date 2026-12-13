@@ -258,7 +258,8 @@ def tap_text() -> None:
         w, h = min(w, h), max(w, h)
     # Just left of where the chapter's lines start: inside the app even when it is
     # shifted clear of a camera hole (sideways), and clear of links in the text.
-    lefts = [box[0] for label, _, box in ui_nodes() if len(label) > 30]
+    # Only lines really on screen: lines above or below it are listed with an empty box at the edge.
+    lefts = [box[0] for label, _, box in ui_nodes() if len(label) > 30 and box[2] - box[0] > 100 and box[3] - box[1] > 10]
     x = max(4, min(lefts) - 20) if lefts else max(4, int(w * 0.02))
     sh(f'input tap {x} {h // 2}')
 

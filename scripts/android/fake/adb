@@ -43,6 +43,8 @@ def xml():
     if st.get('practice') and not E('FAKE_LONG_BROKEN'):  # chapter lines start just right of the page margin
         lx = left + 120
         nodes += f'<node text="A long line of chapter text that goes on and on." content-desc="" bounds="[{lx},1000][{w-40},1060]"/>'
+        # Lines above or below the screen are listed too, with an empty box at the edge (as real WebViews do).
+        nodes += '<node text="An off-screen line of the chapter that is listed anyway." content-desc="" bounds="[0,0][0,0]"/>'
     if st.get('practice') and not E('FAKE_LONG_BROKEN') and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
         nodes += '<node text="Chapter 1 — The Welcoming Party" content-desc="" bounds="[40,200][1000,260]"/>'
     return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{rot}\"><node text=\"\" bounds=\"[{left},0][{w},{h}]\">{nodes}</node></hierarchy>"
