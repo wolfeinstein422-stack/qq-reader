@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 6 December 2026_
+_Last updated: 13 December 2026_
 
 ## Done
 - Phase 0: questions answered, notes written, GitHub backup confirmed.
@@ -34,15 +34,18 @@ _Last updated: 6 December 2026_
   responding"); the retry passed.
 
 - Step 2.1 chapter list + reader (6 Dec): Chapters button on stories,
-  chapter groups, one chapter at a time with Previous / Next. Passes tests
-  (light testing; QQ's list/reader pages are hand-written guesses). On
-  main; GitHub tests + build passed. Not in an app version yet. Details: docs/steps/2.1-reader.md.
-
+  chapter groups, one chapter at a time with Previous / Next. Built on
+  hand-written QQ pages. Details: docs/steps/2.1-reader.md.
 - Step 2.2 reading spot + bookmarks (6 Dec): Continue card/button, ✓ and ●
   on chapters, press and hold → bookmark with note / copy, per-story list.
-  Full testing: all tests on 3 sizes, 2 reviewer rounds fixed. On main
-  once GitHub passes; crash check runs with version 0.4. Details:
-  docs/steps/2.2-reading-spot-bookmarks.md.
+  Details: docs/steps/2.2-reading-spot-bookmarks.md.
+- Version 0.4 published 13 Dec (steps 2.1 + 2.2): full release checks —
+  all tests on 3 sizes, Opus reviewer (no must-fix; 3 small crash-check
+  improvements made), build, permissions, crash check. The crash check now
+  also opens a ~75,000-word chapter from a practice build (never published),
+  flicks through it and turns the phone: passed (91 MB memory). First
+  attempt was redone after Google Play Services restarted on the pretend
+  phone (known quirk); the redo passed fully.
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -53,17 +56,15 @@ _Last updated: 6 December 2026_
 - Version 0.2: 22 of 31 checks work, 8 not tried. List: docs/owner-checks.md.
 - Version 0.3: refresh sign, search and forum filters (new checks in
   docs/owner-checks.md). Search/filters were built on hand-written pages.
-- Step 2.1 (#39–#43), once in a version. Built on hand-written QQ pages.
-- Step 2.2 on the phone, once in a version (press and hold feel, Android's
-  own menu not appearing, Continue landing on the right line).
+- Version 0.4: #39–#49 in docs/owner-checks.md (chapter list and reader
+  were built on hand-written QQ pages; press and hold feel; Continue
+  landing on the right line; very long chapters).
 
 ## Next
-1. Owner tries 0.3 on the phone (docs/owner-checks.md); fix what real QQ
-   pages get wrong (search, filters, and now chapter lists).
-2. Next: version 0.4 (steps 2.1 + 2.2) in a fresh session (strongest
-   model) with full release checks; add "scroll a very long chapter" to
-   the crash check.
-3. Then step 2.3: text size, font, spacing; hide images/spoilers.
+1. Owner installs 0.4 and tries docs/owner-checks.md (0.3 and 0.4 checks);
+   fix what real QQ pages get wrong (search, filters, chapter lists).
+2. Then step 2.3: text size, font, spacing; hide images/spoilers; bottom
+   menu hides while reading.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
