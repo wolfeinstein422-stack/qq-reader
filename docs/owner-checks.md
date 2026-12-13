@@ -69,4 +69,16 @@ Needs the next version installed. Rows #50–#53.
 - #52 Close and reopen the app: the text settings are kept.
 - #53 Side bar → Settings: same options, with a sample line.
 
+## Step 2.3 pieces 2–3 and version 0.5 (14 Dec 2026), not tried yet
+Rows #54–#58.
+- #54 Settings → Hide pictures: pictures become "tap to show" lines; tapping
+  one shows it.
+- #55 Settings → Spoilers: Open shows them unfolded; Hidden removes them;
+  Folded is as before.
+- #56 In a chapter or thread the bottom menu is gone; one tap on the text
+  brings back the top bar and the menu; another tap hides them.
+- #57 That tap doesn't fire when tapping a link, a spoiler or a picture, or
+  when pressing and holding for a bookmark.
+- #58 Settings → Always show bottom menu: the menu stays while reading.
+
 Remind the owner of the untried checks before Phase 2 ends.

@@ -340,3 +340,24 @@ test('Settings page with every option changed fits; hidden pictures show a tap l
   expect(await page.locator('.c-spoiler').count()).toBeGreaterThan(0);
   expect(await page.locator('.c-spoiler:not([open])').count()).toBe(0);
 });
+
+test('changing text size on the Settings page, then Back: the same line, not the old pixel spot (0.5 review)', async ({ page }) => {
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.5);
+  const before = await topWords(page);
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  for (let i = 0; i < 6; i++) await page.getByRole('button', { name: 'Bigger text' }).tap();
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await page.waitForTimeout(900);
+  expect(await nearTop(page, before), `"${before}" near the top (top shows "${await topWords(page)}")`).toBe(true);
+  // And the saved spot is that line too (Continue goes back to it).
+  await page.evaluate((s) => (location.hash = `#/threads/${s}/chapters`), STORY);
+  await page.locator('.continue-card').tap();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await page.waitForTimeout(600);
+  expect(await nearTop(page, before), `Continue: "${before}" near the top (top shows "${await topWords(page)}")`).toBe(true);
+});

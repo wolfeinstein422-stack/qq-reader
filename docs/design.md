@@ -36,7 +36,9 @@
 - Dark theme only (for now). Clean, uncluttered, reading-first.
 - Teal highlight colour (to be changeable later).
 - Bottom menu: Forums, Library, History, Account. Hidden while reading a
-  chapter or thread; a setting keeps it always shown.
+  chapter or thread; a setting keeps it always shown. One tap on the text
+  brings back the header (held at the top) and the menu; tap again or
+  scroll on to hide them.
 - Side bar (☰ button, top left; no swipe from the left edge, which is
   Android's Back gesture): favourite forums (star a forum to add it), recent
   stories, Search QQ, Settings, Log in / Log out. Each item appears once its

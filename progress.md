@@ -47,9 +47,11 @@ _Last updated: 14 December 2026_
   attempt was redone after Google Play Services restarted on the pretend
   phone (known quirk); the redo passed fully.
 
-- Step 2.3 piece 1 text settings (14 Dec): Aa panel in reader and thread
-  pages, Settings page in the side bar; size, font, spacing; same line kept
-  at the top when changing. Passes tests. Details: docs/steps/2.3-reading-settings.md.
+- Step 2.3 (14 Dec): Aa panel + Settings page (size, font, spacing; same
+  line kept); hide pictures (tap to show); spoilers folded/open/hidden;
+  bottom menu hidden while reading, one tap on the text brings back header
+  and menu. Fixed a 2.2 bug (spot a line early at a wrap). Passes tests.
+  Details: docs/steps/2.3-reading-settings.md.
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -61,20 +63,16 @@ _Last updated: 14 December 2026_
 - Version 0.3: refresh sign, search and forum filters (new checks in
   docs/owner-checks.md). Search/filters were built on hand-written pages.
 - Owner chose (14 Dec) to skip phone checks for now; all stay listed.
-- Step 2.3 piece 1: #50–#53.
+- Step 2.3 / version 0.5: #50–#58.
 - Version 0.4: #39–#49 in docs/owner-checks.md (chapter list and reader
   were built on hand-written QQ pages; press and hold feel; Continue
   landing on the right line; very long chapters).
 
 ## Next
-1. Step 2.3 piece 2: Hide pictures (tap-to-show line) and spoiler choice
-   (folded / always open / hidden), on the Settings page.
-2. Piece 3: bottom menu hides while reading ("Always show bottom menu").
-3. Then version 0.5 (full release checks).
+1. Step 2.4: word search inside the page.
+2. Step 2.5: save chapters / stories for offline reading (ends Phase 2).
 
 ## Open questions and ideas
-- Aa is only in the page header, which scrolls away mid-chapter. Owner to
-  choose: header slides back when scrolling up, or leave as is.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.

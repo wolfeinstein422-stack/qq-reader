@@ -36,7 +36,7 @@ export function useBars(): boolean {
 
 /** Things a tap is meant for (links, buttons, spoilers, pictures, menus): those taps don't show or hide the bars. */
 const NOT_FOR_BARS =
-  'a, button, summary, input, textarea, select, label, [role="button"], [role="switch"], [role="radio"], .ispoiler, img, video, .topbar, .chapter-nav, .pager, .sheet-layer, .sidebar-layer, .bottom-nav';
+  'a, button, summary, input, textarea, select, label, [role="button"], [role="switch"], [role="radio"], .ispoiler:not(.shown), img, video, .topbar, .chapter-nav, .pager, .sheet-layer, .sidebar-layer, .bottom-nav';
 
 /** True if this tap on the page should show or hide the bars. */
 export function isTextTap(target: EventTarget | null): boolean {

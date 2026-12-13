@@ -61,6 +61,11 @@ export function clean(v: unknown): Settings {
 }
 
 let current: Settings | null = null;
+/** Goes up each time the text could wrap differently (size, font, spacing, spoilers, pictures). */
+let version = 0;
+export function textVersion(): number {
+  return version;
+}
 
 export function getSettings(): Settings {
   if (!current) {
@@ -88,7 +93,10 @@ export function setSettings(change: Partial<Settings>): Settings {
   if ((Object.keys(next) as (keyof Settings)[]).every(same)) return old;
   // Only these change how the text wraps; the reader keeps its line for them.
   const rewraps = !(['size', 'font', 'spacing', 'spoilers', 'pictures'] as const).every(same);
-  if (rewraps) window.dispatchEvent(new Event(TEXT_WILL_CHANGE));
+  if (rewraps) {
+    version++;
+    window.dispatchEvent(new Event(TEXT_WILL_CHANGE));
+  }
   current = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
@@ -97,7 +105,8 @@ export function setSettings(change: Partial<Settings>): Settings {
   }
   applySettings(next);
   for (const l of listeners) l(next);
-  // After the pieces that follow the settings have redrawn (spoilers, pictures).
+  // Note: Preact redraws the spoiler and picture pieces a moment later; the
+  // reader's "put the line back" keeps aiming for a few frames, which covers it.
   if (rewraps) window.dispatchEvent(new Event(TEXT_CHANGED));
   return next;
 }
@@ -105,6 +114,17 @@ export function setSettings(change: Partial<Settings>): Settings {
 /** For tests: forget the copy kept in memory. */
 export function resetSettingsForTest(): void {
   current = null;
+}
+
+/** One setting only: the caller redraws only when that one changes. */
+export function useSetting<K extends keyof Settings>(key: K): Settings[K] {
+  const [v, setV] = useState(() => getSettings()[key]);
+  useEffect(() => {
+    const l = (s: Settings) => setV(() => s[key]);
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, [key]);
+  return v;
 }
 
 export function useSettings(): Settings {

@@ -27,7 +27,8 @@ def xml():
     nodes = f'<node text="{st["tab"]}" content-desc="" bounds="[40,100][400,160]"/>'
     nodes += '<node text="" content-desc="Open side menu" bounds="[0,190][120,290]"/>'
     if st.get('side'):
-        nodes += '<node text="Settings" content-desc="" bounds="[40,500][600,560]"/>'
+        nodes += '<node text="" content-desc="Close side menu" bounds="[700,60][820,180]"/>'
+        nodes += '<node text="Settings" content-desc="" bounds="[40,300][600,360]"/>'
     bw = w // 4
     # Practice build (reading a chapter): the bottom menu is hidden until a tap on the text.
     reading_hidden = st.get('practice') and not st.get('bars') and not E('FAKE_MENU_ALWAYS')
@@ -91,7 +92,8 @@ if a[0] == 'shell':
         if st.get('practice') and x < 60:  # tap in the reading page's margin
             if not E('FAKE_TAP_IGNORED'): st['bars'] = not st.get('bars')
         elif 190 <= y <= 290 and x <= 120: st['side'] = not E('FAKE_NO_SIDE')
-        elif st.get('side') and 500 <= y <= 560: st['side'] = False; st['hist'].append(st['tab']); st['tab'] = 'Settings'
+        elif st.get('side') and 300 <= y <= 360:
+            if not E('FAKE_SETTINGS_STUCK'): st['side'] = False; st['hist'].append(st['tab']); st['tab'] = 'Settings'
         elif y > 900 and not E('FAKE_STUCK'):
             st['hist'].append(st['tab']); st['tab'] = TABS[min(x // (w // 4), 3)]
     elif 'KEYCODE_BACK' in c and st['hist']: st['tab'] = st['hist'].pop()

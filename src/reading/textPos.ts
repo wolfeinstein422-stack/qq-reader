@@ -14,6 +14,10 @@ const BLOCK = new Set([
   'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'PRE', 'ASIDE', 'SECTION',
 ]);
 
+/** The element the map was made from (where hidden parts stop). */
+const roots = new WeakMap<TextMap, Element>();
+const commonRoot = (m: TextMap): Node => roots.get(m) ?? m.nodes[0]?.ownerDocument?.body ?? document.body;
+
 export function textMap(root: Element): TextMap {
   let text = '';
   const nodes: Text[] = [];
@@ -43,7 +47,9 @@ export function textMap(root: Element): TextMap {
     }
   };
   walk(root);
-  return { text, nodes, starts };
+  const map = { text, nodes, starts };
+  roots.set(map, root);
+  return map;
 }
 
 /** The text node holding a position, and how far into it. */
@@ -125,6 +131,40 @@ const bottomOf = (rs: DOMRectList | DOMRect[]) => {
 };
 
 /**
+ * For text with no box (inside a folded or hidden spoiler): the outermost
+ * element around it that isn't shown, below `root`. Null if the text just has
+ * no box of its own (spaces), with everything around it shown.
+ */
+function hiddenRoot(node: Node, root: Node): Element | null {
+  let out: Element | null = null;
+  for (let e = node.parentElement; e && e !== root && root.contains(e); e = e.parentElement) {
+    if (e.getClientRects().length) break;
+    out = e;
+  }
+  return out;
+}
+
+/**
+ * Where a node without a box sits on screen: the bottom of the last shown
+ * thing before it (e.g. a folded spoiler's title). Keeps positions in order
+ * however long the hidden part is.
+ */
+function bottomBefore(node: Node, root: Node): number {
+  for (let n: Node | null = hiddenRoot(node, root) ?? node; n && n !== root; n = n.parentNode) {
+    for (let p = n.previousSibling; p; p = p.previousSibling) {
+      if (p.nodeType === 3) {
+        const b = bottomOf(rects(p as Text));
+        if (b > -Infinity) return b;
+      } else if (p.nodeType === 1) {
+        const b = bottomOf((p as Element).getClientRects());
+        if (b > -Infinity) return b;
+      }
+    }
+  }
+  return -Infinity;
+}
+
+/**
  * The first position whose line is (at least partly) below `y` on screen:
  * the spot at the top of the screen. Searches by halves, so it is quick even
  * in very long chapters.
@@ -132,13 +172,12 @@ const bottomOf = (rs: DOMRectList | DOMRect[]) => {
 export function offsetAtY(m: TextMap, y: number): number {
   const n = m.nodes.length;
   if (!n) return 0;
-  // Bottom of a node's last line; hidden nodes take the next shown node's.
+  const root = commonRoot(m);
+  // Bottom of a node's last line; a node with no box takes the bottom of what's shown before it,
+  // so a long folded or hidden spoiler never breaks the search by halves.
   const nodeBottom = (i: number): number => {
-    for (let j = i; j < n && j < i + 50; j++) {
-      const b = bottomOf(rects(m.nodes[j]!));
-      if (b > -Infinity) return b;
-    }
-    return Infinity;
+    const b = bottomOf(rects(m.nodes[i]!));
+    return b > -Infinity ? b : bottomBefore(m.nodes[i]!, root);
   };
   let lo = 0;
   let hi = n - 1;
@@ -148,12 +187,14 @@ export function offsetAtY(m: TextMap, y: number): number {
     else lo = mid + 1;
   }
   if (!(nodeBottom(lo) > y)) return m.starts[lo]!;
-  // A hidden node (e.g. spaces between line breaks) stands for the next shown one: search inside that.
-  for (let j = lo; j < n && j < lo + 50; j++) {
+  // A node with no box (spaces between line breaks) stands for the next shown one: search inside that.
+  for (let j = lo; j < n; j++) {
     if (bottomOf(rects(m.nodes[j]!)) > -Infinity) {
       lo = j;
       break;
     }
+    const h = hiddenRoot(m.nodes[j]!, root);
+    if (h) while (j + 1 < n && h.contains(m.nodes[j + 1]!)) j++; // skip a hidden part in one go
   }
   const node = m.nodes[lo]!;
   if (bottomOf(rects(node)) === -Infinity) return m.starts[lo]!;
@@ -184,11 +225,18 @@ export function offsetAtY(m: TextMap, y: number): number {
 export function yOfOffset(m: TextMap, offset: number): number | null {
   const at = nodeAt(m, offset);
   if (!at) return null;
-  // Spaces between line breaks take no room on screen: look at the next character that does.
+  // Spaces between line breaks and folded or hidden spoilers take no room on
+  // screen: look at the next character that does (a hidden part is skipped in one go).
+  const root = commonRoot(m);
   let i = m.nodes.indexOf(at.node);
   let local = at.local;
-  for (let tries = 0; i < m.nodes.length && tries < 200; i++, local = 0, tries++) {
+  for (let tries = 0; i < m.nodes.length && tries < 400; i++, local = 0, tries++) {
     const node = m.nodes[i]!;
+    const h = bottomOf(rects(node)) > -Infinity ? null : hiddenRoot(node, root);
+    if (h) {
+      while (i + 1 < m.nodes.length && h.contains(m.nodes[i + 1]!)) i++;
+      continue;
+    }
     for (let c = local; c < node.length && c < local + 200; c++) {
       if (/\s/.test(node.data[c]!)) continue;
       for (const r of rects(node, c, c + 1)) if (r.height) return r.top;

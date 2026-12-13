@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nodeAt, offsetAtY, offsetOf, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from './textPos';
+import { nodeAt, offsetAtY, offsetOf, yOfOffset, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from './textPos';
 
 function el(html: string): HTMLElement {
   const d = document.createElement('div');
@@ -85,4 +85,51 @@ describe('the line at the top of the screen (step 2.3 bug)', () => {
       Range.prototype.getClientRects = orig;
     }
   });
+});
+
+describe('long hidden or folded spoilers above the screen (0.5 review)', () => {
+  // Fake layout: every shown element with data-y is one 20 px line at that y; anything inside [data-off] has no box.
+  function fakeLayout(root: HTMLElement) {
+    const box = (el: Element | null): DOMRect[] => {
+      if (!el || !root.contains(el) || el.closest('[data-off]')) return [];
+      const y = Number((el.closest('[data-y]') as HTMLElement | null)?.dataset.y ?? NaN);
+      return Number.isNaN(y) ? [] : [{ top: y, bottom: y + 20, left: 0, right: 100, width: 100, height: 20 } as DOMRect];
+    };
+    const r = Range.prototype.getClientRects;
+    const e = Element.prototype.getClientRects;
+    Range.prototype.getClientRects = function (this: Range) {
+      const n = this.startContainer;
+      return (n.nodeType === 3 && /\S/.test((n as Text).data.slice(this.startOffset, this.endOffset)) ? box(n.parentElement) : []) as unknown as DOMRectList;
+    };
+    Element.prototype.getClientRects = function (this: Element) {
+      return box(this) as unknown as DOMRectList;
+    };
+    return () => {
+      Range.prototype.getClientRects = r;
+      Element.prototype.getClientRects = e;
+    };
+  }
+  const hidden = Array.from({ length: 120 }, (_, i) => `<p>hid${i}</p>`).join('');
+
+  for (const [name, spoiler] of [
+    ['folded', `<details data-y="40"><summary data-y="40">Spoiler</summary><div data-off>${hidden}</div></details>`],
+    ['hidden', `<details data-off><summary>Spoiler</summary><div>${hidden}</div></details>`],
+  ] as const) {
+    it(`${name}: the line at the top is found, and the spot's line can be measured`, () => {
+      const root = el(`<p data-y="0">first</p>${spoiler}<p data-y="80">vis50</p><p data-y="120">later</p>`);
+      document.body.appendChild(root);
+      const undo = fakeLayout(root);
+      try {
+        const m = textMap(root);
+        expect(m.text.slice(offsetAtY(m, 90))).toMatch(/^vis50/);
+        expect(m.text.slice(offsetAtY(m, 130))).toMatch(/^later/);
+        expect(offsetAtY(m, 5)).toBe(0);
+        // A spot inside the hidden part: measured at the next shown line, however long the spoiler.
+        expect(yOfOffset(m, m.text.indexOf('hid3'))).toBe(80);
+      } finally {
+        undo();
+        root.remove();
+      }
+    });
+  }
 });

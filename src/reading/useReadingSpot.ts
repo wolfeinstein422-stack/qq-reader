@@ -3,11 +3,19 @@ import { useEffect, useRef } from 'preact/hooks';
 
 import { hasSavedScroll, main, restoreScroll } from '../navigate';
 import { getBookmarks, getReading, markDone, saveSpot, type Place } from './store';
-import { TEXT_CHANGED, TEXT_WILL_CHANGE } from '../settings';
+import { TEXT_CHANGED, TEXT_WILL_CHANGE, textVersion } from '../settings';
 import { offsetAtY, relocate, skipSpace, snippetAt, textMap, yOfOffset } from './textPos';
 
 /** The chapter being read, without the spot inside it. */
 export type ChapterPlace = Omit<Place, 'offset' | 'para' | 'snippet'>;
+
+/**
+ * The line at the top when each chapter page was left, and the text settings
+ * then. Coming back (Back) normally restores the exact scroll position, but if
+ * the text size, font, spacing, spoilers or pictures changed meanwhile, that
+ * position holds other words: then the line is put back instead.
+ */
+const leftAt = new Map<string, { offset: number; version: number }>();
 
 /** Gap left above the saved line when opening at it. */
 export const TOP_GAP = 12;
@@ -112,6 +120,12 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
         last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
       }, settling);
     };
+    const left = leftAt.get(location.hash);
+    if (hasSavedScroll(location.hash) && left && left.version !== textVersion()) {
+      // Back to this page, but the text wraps differently now: the same line, not the same pixels.
+      scrollToOffset(() => text.current, () => left.offset, () => arm());
+      return;
+    }
     if (hasSavedScroll(location.hash)) {
       restoreScroll(); // Back to this page: exactly where it was (keeps adjusting for up to ~0.5 s).
       arm(700);
@@ -204,7 +218,10 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     mo?.observe(m, { childList: true, subtree: true, characterData: true });
     window.addEventListener('hashchange', now);
     document.addEventListener('visibilitychange', onHidden);
+    const here = location.hash;
     return () => {
+      const l = last.current;
+      if (l && armed.current) leftAt.set(here, { offset: l.offset, version: textVersion() });
       clearTimeout(timer);
       m.removeEventListener('scroll', onScroll);
       m.removeEventListener('touchstart', onTouch);

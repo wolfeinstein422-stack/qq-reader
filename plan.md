@@ -13,7 +13,7 @@ internet.
 |---|------|--------|
 | 2.1 | Threadmark index and reader mode (chapters only, next/previous) | completed (v0.4) |
 | 2.2 | Remember the exact reading spot (chapter + line); bookmarks | completed (v0.4) |
-| 2.3 | Text size, font, line spacing; hide images / spoilers; bottom menu hides while reading (setting: always show) — 3 pieces; piece 1 (text settings) done | in progress |
+| 2.3 | Text size, font, line spacing; hide images / spoilers; bottom menu hides while reading (setting: always show); tap text shows header + menu | completed (v0.5) |
 | 2.4 | Word search inside the page | pending |
 | 2.5 | Save chapters or whole stories for offline reading | pending |
 

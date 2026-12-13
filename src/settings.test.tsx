@@ -223,3 +223,33 @@ describe('Bottom menu while reading (step 2.3 piece 3)', () => {
     expect(nav()).not.toBeNull();
   });
 });
+
+describe('0.5 review fixes', () => {
+  it('tap to show a picture that is also a link: shows it, doesn\'t follow the link', async () => {
+    setSettings({ pictures: 'tap' });
+    const { Content } = await import('./components/Content');
+    location.hash = '#/forums';
+    const linked: CNode = { t: 'a', href: '', route: '#/threads/x.1', c: [{ t: 'img', src: 'https://example.com/b.png', alt: '' }] } as CNode;
+    const { container } = render(<Content content={[linked]} />);
+    const btn = screen.getByRole('button', { name: /Picture — tap to show/ });
+    const ev = new MouseEvent('click', { bubbles: true, cancelable: true });
+    btn.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+    await waitFor(() => expect(container.querySelector('img.c-img')).toBeTruthy());
+    expect(location.hash).toBe('#/forums');
+  });
+
+  it('a tap on the words of an opened inline spoiler toggles the bars like any text', async () => {
+    const { isTextTap } = await import('./readingBars');
+    const main = document.createElement('main');
+    main.className = 'screen';
+    main.innerHTML = '<span class="ispoiler shown"><span class="ispoiler-c">open words</span></span><span class="ispoiler"><span data-no-text>■■■■</span></span>';
+    document.body.appendChild(main);
+    try {
+      expect(isTextTap(main.querySelector('.ispoiler-c'))).toBe(true);
+      expect(isTextTap(main.querySelector('[data-no-text]'))).toBe(false);
+    } finally {
+      main.remove();
+    }
+  });
+});

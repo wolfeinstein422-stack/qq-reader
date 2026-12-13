@@ -212,6 +212,21 @@ Format: **date · decision.** Why.
   open, or hidden; (3) bottom menu hides while reading, "Always show bottom
   menu" setting. Light testing per piece.
 
+- **2026-12-14 · Header and menu while reading: one tap on the text brings
+  them back** (owner's choice over "slide back when scrolling up"). The
+  header is held at the top of the screen; another tap, scrolling ~120 px,
+  or leaving the page hides them. Taps on links, buttons, spoilers and
+  pictures don't count.
+- **2026-12-14 · Hidden spoiler text and folded inline spoilers stay on the
+  page (not shown)**, and the "tap to show" picture lines don't count as
+  text, so saved spots and bookmarks point at the same words whatever the
+  settings. (The old test that checked folded inline spoiler words weren't
+  on the page was changed to check they aren't shown.)
+- **2026-12-14 · Version 0.5 = step 2.3; reviewer once for steps 2.2 + 2.3
+  just before release** (owner's choice). Reviewer found 1 must-fix and 2
+  should-fix (all fixed; see docs/steps/2.3-reading-settings.md). Crash check now taps the page to
+  bring back the menu in the long chapter and also opens Settings.
+
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
 - Capacitor Android setup and SystemBars options: capacitorjs.com docs and the

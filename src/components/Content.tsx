@@ -4,7 +4,7 @@ import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { CNode, Content as ContentData } from '../qq/content';
 import { go } from '../navigate';
-import { useSettings } from '../settings';
+import { useSetting } from '../settings';
 
 // Spoilers and pictures follow the Settings page (folded / always open / hidden;
 // pictures shown or tap to show). Only these small pieces redraw when a setting
@@ -12,7 +12,7 @@ import { useSettings } from '../settings';
 // (just not shown) and the placeholders don't count as text, so saved reading
 // spots and bookmarks point at the same words whatever the settings.
 function InlineSpoiler({ c }: { c: CNode[] }) {
-  const mode = useSettings().spoilers;
+  const mode = useSetting('spoilers');
   const [tapped, setShown] = useState(false);
   const shown = tapped || mode === 'open';
   return (
@@ -32,7 +32,7 @@ function InlineSpoiler({ c }: { c: CNode[] }) {
 }
 
 function Spoiler({ title, c }: { title: string; c: CNode[] }) {
-  const mode = useSettings().spoilers;
+  const mode = useSetting('spoilers');
   return (
     <details class="c-spoiler" open={mode === 'open' ? true : undefined} hidden={mode === 'hidden'}>
       <summary>Spoiler{title ? `: ${title}` : ''}</summary>
@@ -42,11 +42,21 @@ function Spoiler({ title, c }: { title: string; c: CNode[] }) {
 }
 
 function Picture({ src, alt }: { src: string; alt: string }) {
-  const hide = useSettings().pictures === 'tap';
+  const hide = useSetting('pictures') === 'tap';
   const [tapped, setTapped] = useState(false);
   if (hide && !tapped) {
     return (
-      <button type="button" class="pic-hidden" data-no-text onClick={() => setTapped(true)}>
+      <button
+        type="button"
+        class="pic-hidden"
+        data-no-text
+        onClick={(e) => {
+          // QQ pictures are often links too: this tap only shows the picture.
+          e.preventDefault();
+          e.stopPropagation();
+          setTapped(true);
+        }}
+      >
         🖼 Picture — tap to show
       </button>
     );

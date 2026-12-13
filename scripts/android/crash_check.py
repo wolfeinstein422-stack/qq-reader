@@ -202,8 +202,10 @@ def tap_tab(tab: str) -> None:
 
 
 def title_shown(title: str):
-    """A page title near the top of the screen (pages reached from the side bar)."""
-    return lambda nodes: menu_visible(nodes) and any(n[0] == title and n[2][1] < 400 for n in nodes)
+    """A page title near the top of the screen (pages reached from the side bar), with
+    the side bar closed (so its own item of the same name can't be mistaken for it)."""
+    return lambda nodes: (menu_visible(nodes) and any(n[0] == title and n[2][1] < 400 for n in nodes)
+                          and not any(n[0] == 'Close side menu' for n in nodes))
 
 
 def tap_label(label: str) -> bool:

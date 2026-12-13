@@ -1,5 +1,6 @@
 // A thread page: its posts, read-only, page by page.
 import { useState } from 'preact/hooks';
+import { memo } from 'preact/compat';
 import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
@@ -18,7 +19,8 @@ import { Content } from '../components/Content';
 
 type ThreadRoute = Extract<Route, { kind: 'thread' | 'post' }>;
 
-function PostView({ p }: { p: Post }) {
+// Drawn once per post: a settings change or a tap that shows the menu doesn't rebuild every post.
+const PostView = memo(function PostView({ p }: { p: Post }) {
   return (
     <article class={p.threadmark ? 'post marked' : 'post'} id={`post-${p.id}`}>
       {p.threadmark && <div class="post-mark">{p.threadmark}</div>}
@@ -43,7 +45,7 @@ function PostView({ p }: { p: Post }) {
       )}
     </article>
   );
-}
+});
 
 export function ThreadScreen({ route }: { route: ThreadRoute }) {
   const loginChanges = useLoginChanges();

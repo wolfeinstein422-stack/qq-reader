@@ -124,6 +124,9 @@ class CrashCheck(unittest.TestCase):
     def test_long_chapter_tap_not_bringing_menu_back_fails(self):
         self.assertFails('timed out waiting for menu after flinging', 'practice.apk', FAKE_TAP_IGNORED='1')
 
+    def test_settings_not_opening_with_side_bar_left_open_fails(self):
+        self.assertFails('timed out waiting for Settings page', FAKE_SETTINGS_STUCK='1')
+
     def test_side_bar_not_opening_fails(self):
         self.assertFails('"Settings" not found', FAKE_NO_SIDE='1')
 
