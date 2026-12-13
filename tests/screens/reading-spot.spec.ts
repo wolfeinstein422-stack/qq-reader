@@ -270,3 +270,73 @@ test('text panel and Settings page fit every size; buttons big enough to tap (st
   expect(await check()).toEqual([]);
   await page.screenshot({ path: info.outputPath('settings-page.png') });
 });
+
+test('mid-chapter: a tap brings back the header (held at the top) and the bottom menu; Aa works from there (step 2.3)', async ({ page }, info) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await expect(page.locator('.bottom-nav')).toHaveCount(0);
+  await scrollTo(page, 0.5);
+  const before = await topWords(page);
+  const header = page.locator('.topbar');
+  const mainTop = await page.evaluate(() => document.getElementById('main')!.getBoundingClientRect().top);
+  expect((await header.boundingBox())!.y, 'header scrolled away').toBeLessThan(mainTop - 20);
+  // Tap the middle of the screen, on the text.
+  const size = page.viewportSize()!;
+  await page.touchscreen.tap(size.width / 2, size.height / 2);
+  await expect(page.locator('.bottom-nav')).toBeVisible();
+  await expect.poll(async () => Math.round((await header.boundingBox())!.y)).toBe(Math.round(mainTop));
+  expect(await nearTop(page, before), 'same text still at the top (under the header)').toBeTruthy();
+  await page.screenshot({ path: info.outputPath('bars-shown.png') });
+  // Aa from the header that came back: opens without jumping to the start of the chapter.
+  await page.getByRole('button', { name: 'Text settings' }).click({ noWaitAfter: true });
+  await expect(page.getByRole('dialog', { name: 'Text settings' })).toBeVisible();
+  const scrolled = await page.evaluate(() => document.getElementById('main')!.scrollTop);
+  expect(scrolled, 'still mid-chapter').toBeGreaterThan(2000);
+  await page.getByRole('button', { name: 'Done' }).tap();
+  // Tap again: both go away; the text stays where it was.
+  await page.touchscreen.tap(size.width / 2, size.height / 2);
+  await expect(page.locator('.bottom-nav')).toHaveCount(0);
+  expect(await nearTop(page, before), `"${before}" still near the top`).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('Settings page with every option changed fits; hidden pictures show a tap line; spoilers open (step 2.3)', async ({ page }, info) => {
+  await serveQQ(page);
+  await page.goto('/#/settings');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
+  await page.getByRole('switch', { name: /Hide pictures/ }).tap();
+  await page.getByRole('radio', { name: 'Hidden' }).tap();
+  await expect(page.getByText('Not shown at all.')).toBeVisible();
+  await page.getByRole('radio', { name: 'Open' }).tap();
+  await page.getByRole('switch', { name: /Always show bottom menu/ }).tap();
+  const problems = await page.evaluate(() => {
+    const out: string[] = [];
+    if (document.scrollingElement!.scrollWidth > innerWidth) out.push('page scrolls sideways');
+    const main = document.getElementById('main')!;
+    if (main.scrollWidth > main.clientWidth + 1) out.push('content scrolls sideways');
+    for (const el of document.querySelectorAll<HTMLElement>('.seg-btn, .set-switch, .step-btn')) {
+      const r = el.getBoundingClientRect();
+      if (r.height < 44) out.push(`too small to tap: ${el.textContent}`);
+    }
+    return out;
+  });
+  expect(problems).toEqual([]);
+  await page.screenshot({ path: info.outputPath('settings-all.png'), fullPage: true });
+  await page.evaluate((s) => (location.hash = `#/threads/${s}`), STORY);
+  await expect(page.locator('.post').first()).toBeVisible();
+  await expect(page.locator('.bottom-nav'), 'always show bottom menu').toBeVisible();
+  const pics = await page.locator('.post .c-img').count();
+  const lines = await page.locator('.post .pic-hidden:visible').count();
+  expect(pics, 'no pictures downloaded').toBe(0);
+  expect(lines, 'the sample thread has pictures outside spoilers').toBeGreaterThan(0);
+  {
+    await page.locator('.post .pic-hidden:visible').first().tap();
+    await expect(page.locator('.post .c-img')).toHaveCount(1);
+  }
+  // Spoilers set to always open.
+  expect(await page.locator('.c-spoiler').count()).toBeGreaterThan(0);
+  expect(await page.locator('.c-spoiler:not([open])').count()).toBe(0);
+});

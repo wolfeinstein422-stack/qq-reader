@@ -4,21 +4,54 @@ import { useState } from 'preact/hooks';
 import type { JSX } from 'preact';
 import type { CNode, Content as ContentData } from '../qq/content';
 import { go } from '../navigate';
+import { useSettings } from '../settings';
 
+// Spoilers and pictures follow the Settings page (folded / always open / hidden;
+// pictures shown or tap to show). Only these small pieces redraw when a setting
+// changes, never the whole chapter. Hidden spoiler text stays on the page
+// (just not shown) and the placeholders don't count as text, so saved reading
+// spots and bookmarks point at the same words whatever the settings.
 function InlineSpoiler({ c }: { c: CNode[] }) {
-  const [shown, setShown] = useState(false);
+  const mode = useSettings().spoilers;
+  const [tapped, setShown] = useState(false);
+  const shown = tapped || mode === 'open';
   return (
     <span
       class={shown ? 'ispoiler shown' : 'ispoiler'}
-      role="button"
-      tabIndex={0}
+      hidden={mode === 'hidden'}
+      role={shown ? undefined : 'button'}
+      tabIndex={shown ? undefined : 0}
       aria-label={shown ? undefined : 'Hidden text, tap to show'}
       onClick={() => setShown(true)}
       onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && setShown(true)}
     >
-      {shown ? nodes(c) : '■■■■'}
+      {!shown && <span data-no-text aria-hidden="true">■■■■</span>}
+      <span class="ispoiler-c" hidden={!shown}>{nodes(c)}</span>
     </span>
   );
+}
+
+function Spoiler({ title, c }: { title: string; c: CNode[] }) {
+  const mode = useSettings().spoilers;
+  return (
+    <details class="c-spoiler" open={mode === 'open' ? true : undefined} hidden={mode === 'hidden'}>
+      <summary>Spoiler{title ? `: ${title}` : ''}</summary>
+      <div class="c-spoiler-body">{nodes(c)}</div>
+    </details>
+  );
+}
+
+function Picture({ src, alt }: { src: string; alt: string }) {
+  const hide = useSettings().pictures === 'tap';
+  const [tapped, setTapped] = useState(false);
+  if (hide && !tapped) {
+    return (
+      <button type="button" class="pic-hidden" data-no-text onClick={() => setTapped(true)}>
+        🖼 Picture — tap to show
+      </button>
+    );
+  }
+  return <img class="c-img" src={src} alt={alt || 'Picture'} loading="lazy" decoding="async" referrerpolicy="no-referrer" />;
 }
 
 function hostOf(href: string) {
@@ -84,7 +117,7 @@ function node(n: CNode, key: number): JSX.Element | string {
       return n.smilie ? (
         <img key={key} class="c-smilie" src={n.src} alt={n.alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
       ) : (
-        <img key={key} class="c-img" src={n.src} alt={n.alt || 'Picture'} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        <Picture key={key} src={n.src} alt={n.alt} />
       );
     case 'quote':
       return (
@@ -94,12 +127,7 @@ function node(n: CNode, key: number): JSX.Element | string {
         </blockquote>
       );
     case 'spoiler':
-      return (
-        <details key={key} class="c-spoiler">
-          <summary>Spoiler{n.title ? `: ${n.title}` : ''}</summary>
-          <div class="c-spoiler-body">{nodes(n.c)}</div>
-        </details>
-      );
+      return <Spoiler key={key} title={n.title} c={n.c} />;
     case 'ispoiler':
       return <InlineSpoiler key={key} c={n.c} />;
     case 'media':

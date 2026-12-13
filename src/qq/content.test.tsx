@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render } from '@testing-library/preact';
+import { render, waitFor } from '@testing-library/preact';
 import { cleanContent, plainText, type CNode } from './content';
 import { Content } from '../components/Content';
 
@@ -36,7 +36,7 @@ describe('cleaning QQ posts (nothing from QQ can run in the app)', () => {
     expect(c.querySelector('hr')).toBeTruthy();
   });
 
-  it('quotes become a box with "Name said:"; spoilers are folded until tapped', () => {
+  it('quotes become a box with "Name said:"; spoilers are folded until tapped', async () => {
     const c = drawn(
       `<blockquote data-quote="Yzarc" class="bbCodeBlock bbCodeBlock--expandable bbCodeBlock--quote"><div class="bbCodeBlock-title"><a href="/goto/post?id=1">Yzarc said:</a></div>` +
         `<div class="bbCodeBlock-content"><div class="bbCodeBlock-expandContent">Quoted words</div><div class="bbCodeBlock-expandLink"><a>Click to expand...</a></div></div></blockquote>` +
@@ -51,8 +51,12 @@ describe('cleaning QQ posts (nothing from QQ can run in the app)', () => {
     expect(spoiler.open).toBe(false);
     expect(spoiler.querySelector('summary')!.textContent).toBe('Spoiler: Secret');
     expect(c.querySelector('button')).toBeNull();
-    expect(c.textContent).not.toContain('surprise');
+    // Folded inline spoiler: its words stay on the page (so reading spots don't move) but aren't shown.
+    const inner = c.querySelector('.ispoiler-c') as HTMLElement;
+    expect(inner.textContent).toBe('surprise');
+    expect(inner.hidden).toBe(true);
     (c.querySelector('.ispoiler') as HTMLElement).click();
+    await waitFor(() => expect((c.querySelector('.ispoiler-c') as HTMLElement).hidden).toBe(false));
   });
 
   it('pictures: QQ\'s copy (not the 1-pixel placeholder), https only; emoji as text', () => {

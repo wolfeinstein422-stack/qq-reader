@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { App } from './app';
+import type { CNode } from './qq/content';
 import {
   DEFAULTS, MAX_SIZE, MIN_SIZE, TEXT_CHANGED, TEXT_WILL_CHANGE,
   applySettings, clean, getSettings, resetSettingsForTest, setSettings,
@@ -29,7 +30,7 @@ describe('Text settings (step 2.3)', () => {
   it('saves on the phone and comes back after the app restarts', () => {
     setSettings({ size: 22, font: 'serif', spacing: 'loose' });
     resetSettingsForTest(); // as if the app was closed and opened again
-    expect(getSettings()).toEqual({ size: 22, font: 'serif', spacing: 'loose' });
+    expect(getSettings()).toEqual({ ...DEFAULTS, size: 22, font: 'serif', spacing: 'loose' });
     applySettings();
     expect(css('--read-size')).toBe('22px');
     expect(css('--read-font')).toContain('serif');
@@ -101,5 +102,124 @@ describe('Text settings (step 2.3)', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Mono' }));
     expect(getSettings().font).toBe('mono');
     expect(document.querySelector('.set-sample')?.textContent).toContain('quick brown fox');
+  });
+});
+
+describe('Hide pictures and spoilers (step 2.3 piece 2)', () => {
+  const PIC: CNode = { t: 'img', src: 'https://example.com/a.png', alt: 'a.png' };
+  const SPOIL: CNode = { t: 'spoiler', title: 'Secret', c: ['Hidden words'] };
+  const INLINE: CNode = { t: 'ispoiler', c: ['surprise'] };
+  const show = async () => {
+    const { Content } = await import('./components/Content');
+    return render(<Content content={['Before ', PIC, SPOIL, 'Inline ', INLINE, ' after.']} />).container;
+  };
+  const visibleText = (c: Element) => {
+    // What a person sees: leave out anything hidden.
+    const copy = c.cloneNode(true) as Element;
+    copy.querySelectorAll('[hidden]').forEach((e) => e.remove());
+    copy.querySelectorAll('details:not([open]) > :not(summary)').forEach((e) => e.remove());
+    return copy.textContent;
+  };
+
+  it('defaults: pictures shown, spoilers folded (as before)', async () => {
+    const c = await show();
+    expect(c.querySelector('img.c-img')).toBeTruthy();
+    expect((c.querySelector('details') as HTMLDetailsElement).open).toBe(false);
+    expect(visibleText(c)).not.toContain('surprise');
+  });
+
+  it('hide pictures: a "tap to show" line, no picture downloaded until tapped; tapping shows just that one', async () => {
+    setSettings({ pictures: 'tap' });
+    const c = await show();
+    expect(c.querySelector('img')).toBeNull();
+    const btn = screen.getByRole('button', { name: /Picture — tap to show/ });
+    expect(btn.hasAttribute('data-no-text')).toBe(true);
+    fireEvent.click(btn);
+    expect(c.querySelector('img.c-img')?.getAttribute('src')).toBe('https://example.com/a.png');
+  });
+
+  it('spoilers always open; spoilers hidden; switching back to folded', async () => {
+    setSettings({ spoilers: 'open' });
+    const c = await show();
+    expect((c.querySelector('details') as HTMLDetailsElement).open).toBe(true);
+    expect(visibleText(c)).toContain('Hidden words');
+    expect(visibleText(c)).toContain('surprise');
+    setSettings({ spoilers: 'hidden' });
+    await waitFor(() => expect(visibleText(c)).not.toContain('Spoiler'));
+    expect(visibleText(c)).not.toContain('surprise');
+    expect(visibleText(c)).toBe('Before Inline  after.');
+    setSettings({ spoilers: 'folded' });
+    await waitFor(() => expect(visibleText(c)).toContain('Spoiler: Secret'));
+  });
+
+  it('the words counted for reading spots are the same whatever the settings', async () => {
+    const { textMap } = await import('./reading/textPos');
+    const texts: string[] = [];
+    for (const change of [{}, { spoilers: 'open' }, { spoilers: 'hidden' }, { pictures: 'tap' }, { spoilers: 'folded', pictures: 'show' }] as const) {
+      setSettings(change);
+      cleanup();
+      const c = await show();
+      texts.push(textMap(c).text);
+    }
+    expect(new Set(texts).size).toBe(1);
+  });
+
+  it('Settings page: switches and spoiler choice; damaged values fall back', async () => {
+    location.hash = '#/settings';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('switch', { name: /Hide pictures/ }));
+    expect(getSettings().pictures).toBe('tap');
+    fireEvent.click(screen.getByRole('radio', { name: 'Hidden' }));
+    expect(getSettings().spoilers).toBe('hidden');
+    fireEvent.click(screen.getByRole('switch', { name: /Always show bottom menu/ }));
+    expect(getSettings().alwaysMenu).toBe(true);
+    expect(clean({ spoilers: 'gone', pictures: 'maybe', alwaysMenu: 'yes' })).toMatchObject({ spoilers: 'folded', pictures: 'show', alwaysMenu: false });
+  });
+});
+
+describe('Bottom menu while reading (step 2.3 piece 3)', () => {
+  const nav = () => document.querySelector('.bottom-nav');
+  it('hidden in a chapter and on thread pages; shown on other pages; tap on the text brings it back, tap again hides', async () => {
+    location.hash = `#/threads/${STORY}/read/${CH20}?r=2`;
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chapter 20 — The Mission'));
+    expect(nav()).toBeNull();
+    const para = document.querySelector('.chapter-text p, .chapter-text .content')!;
+    fireEvent.click(para);
+    await waitFor(() => expect(nav()).not.toBeNull());
+    expect(document.querySelector('.app')!.classList.contains('bars-shown')).toBe(true);
+    fireEvent.click(para);
+    await waitFor(() => expect(nav()).toBeNull());
+    // Taps meant for something else don't count.
+    fireEvent.click(screen.getByRole('button', { name: 'Text settings' }));
+    expect(nav()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(nav()).toBeNull();
+    // Leaving for a non-reading page: menu is back; coming back: hidden again.
+    location.hash = '#/forums';
+    await waitFor(() => expect(nav()).not.toBeNull());
+    location.hash = `#/threads/${STORY}`;
+    await screen.findByRole('link', { name: 'Chapters' });
+    expect(nav()).toBeNull();
+  });
+
+  it('scrolling on after the tap hides them again', async () => {
+    location.hash = `#/threads/${STORY}/read/${CH20}?r=2`;
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chapter 20 — The Mission'));
+    fireEvent.click(document.querySelector('.chapter-text .content')!);
+    await waitFor(() => expect(nav()).not.toBeNull());
+    const m = document.getElementById('main')!;
+    m.scrollTop = 500;
+    fireEvent.scroll(m);
+    await waitFor(() => expect(nav()).toBeNull());
+  });
+
+  it('"Always show bottom menu" keeps it on screen while reading', async () => {
+    setSettings({ alwaysMenu: true });
+    location.hash = `#/threads/${STORY}/read/${CH20}?r=2`;
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chapter 20 — The Mission'));
+    expect(nav()).not.toBeNull();
   });
 });

@@ -17,6 +17,8 @@ import { SettingsScreen } from './screens/Settings';
 import { hashForTab, type TabId } from './tabs';
 import { parseRoute, tabForRoute, type Route } from './routes';
 import { go, saveScroll } from './navigate';
+import { useSettings } from './settings';
+import { isReading, useBars, useTapForBars } from './readingBars';
 
 const TAB_SCREENS: Record<TabId, () => preact.JSX.Element> = {
   forums: ForumsScreen,
@@ -65,6 +67,11 @@ export function App() {
 
   const route = parseRoute(hash);
   const tab = tabForRoute(route);
+  const reading = isReading(route);
+  const alwaysMenu = useSettings().alwaysMenu;
+  const bars = useBars();
+  useTapForBars(() => document.getElementById('main'), reading, hash);
+  const showNav = !reading || alwaysMenu || bars;
 
   const select = (next: TabId) => {
     // Tapping the open section's button again: back to its top (or its first page).
@@ -76,12 +83,12 @@ export function App() {
   };
 
   return (
-    <div class="app">
+    <div class={`app${reading ? ' reading' : ''}${reading && bars ? ' bars-shown' : ''}`}>
       <div id="ptr" class="ptr" aria-hidden="true">↓</div>
       <main id="main" class="screen" key={hash}>
         <Screen route={route} />
       </main>
-      <BottomNav current={tab} onSelect={select} />
+      {showNav && <BottomNav current={tab} onSelect={select} />}
       <SideBar />
       <ConfirmSheet />
       <Toast />

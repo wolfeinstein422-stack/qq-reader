@@ -5,17 +5,30 @@ import { useEffect, useState } from 'preact/hooks';
 
 export type FontId = 'sans' | 'serif' | 'mono';
 export type SpacingId = 'tight' | 'normal' | 'loose';
+export type SpoilerMode = 'folded' | 'open' | 'hidden';
+export type PictureMode = 'show' | 'tap';
 
 export interface Settings {
   /** Text size in pixels. */
   size: number;
   font: FontId;
   spacing: SpacingId;
+  /** Spoilers: folded until tapped (as QQ), always open, or not shown at all. */
+  spoilers: SpoilerMode;
+  /** Pictures in posts: shown, or a "tap to show" line in their place. */
+  pictures: PictureMode;
+  /** Keep the bottom menu on screen while reading a chapter or thread. */
+  alwaysMenu: boolean;
 }
 
 export const MIN_SIZE = 12;
 export const MAX_SIZE = 30;
-export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal' };
+export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false };
+export const SPOILER_MODES: { id: SpoilerMode; label: string }[] = [
+  { id: 'folded', label: 'Folded' },
+  { id: 'open', label: 'Open' },
+  { id: 'hidden', label: 'Hidden' },
+];
 
 export const FONTS: { id: FontId; label: string; css: string }[] = [
   { id: 'sans', label: 'Sans', css: "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" },
@@ -41,7 +54,10 @@ export function clean(v: unknown): Settings {
   const size = typeof o.size === 'number' && Number.isFinite(o.size) ? Math.round(Math.min(MAX_SIZE, Math.max(MIN_SIZE, o.size))) : DEFAULTS.size;
   const font = FONTS.some((f) => f.id === o.font) ? (o.font as FontId) : DEFAULTS.font;
   const spacing = SPACINGS.some((s) => s.id === o.spacing) ? (o.spacing as SpacingId) : DEFAULTS.spacing;
-  return { size, font, spacing };
+  const spoilers = SPOILER_MODES.some((x) => x.id === o.spoilers) ? (o.spoilers as SpoilerMode) : DEFAULTS.spoilers;
+  const pictures = o.pictures === 'tap' ? 'tap' : 'show';
+  const alwaysMenu = o.alwaysMenu === true;
+  return { size, font, spacing, spoilers, pictures, alwaysMenu };
 }
 
 let current: Settings | null = null;
@@ -68,8 +84,11 @@ export function applySettings(s: Settings = getSettings()): void {
 export function setSettings(change: Partial<Settings>): Settings {
   const old = getSettings();
   const next = clean({ ...old, ...change });
-  if (next.size === old.size && next.font === old.font && next.spacing === old.spacing) return old;
-  window.dispatchEvent(new Event(TEXT_WILL_CHANGE));
+  const same = (k: keyof Settings) => next[k] === old[k];
+  if ((Object.keys(next) as (keyof Settings)[]).every(same)) return old;
+  // Only these change how the text wraps; the reader keeps its line for them.
+  const rewraps = !(['size', 'font', 'spacing', 'spoilers', 'pictures'] as const).every(same);
+  if (rewraps) window.dispatchEvent(new Event(TEXT_WILL_CHANGE));
   current = next;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
@@ -77,8 +96,9 @@ export function setSettings(change: Partial<Settings>): Settings {
     /* storage full or blocked: the change still works until the app closes */
   }
   applySettings(next);
-  window.dispatchEvent(new Event(TEXT_CHANGED));
   for (const l of listeners) l(next);
+  // After the pieces that follow the settings have redrawn (spoilers, pictures).
+  if (rewraps) window.dispatchEvent(new Event(TEXT_CHANGED));
   return next;
 }
 
