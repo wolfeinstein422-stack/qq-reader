@@ -203,14 +203,19 @@ describe('Bottom menu while reading (step 2.3 piece 3)', () => {
     expect(nav()).toBeNull();
   });
 
-  it('scrolling on after the tap hides them again', async () => {
+  it('scrolling on with a finger after the tap hides them again; the app\'s own scrolling doesn\'t', async () => {
     location.hash = `#/threads/${STORY}/read/${CH20}?r=2`;
     render(<App />);
     await waitFor(() => expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chapter 20 — The Mission'));
     fireEvent.click(document.querySelector('.chapter-text .content')!);
     await waitFor(() => expect(nav()).not.toBeNull());
     const m = document.getElementById('main')!;
-    m.scrollTop = 500;
+    m.scrollTop = 500; // e.g. the line put back after the phone turned
+    fireEvent.scroll(m);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(nav()).not.toBeNull();
+    fireEvent.touchStart(m);
+    m.scrollTop = 1000;
     fireEvent.scroll(m);
     await waitFor(() => expect(nav()).toBeNull());
   });

@@ -45,6 +45,7 @@ async function scrollTo(page: Page, fraction: number) {
   await page.locator('.chapter-meta').tap(); // the owner's finger on the page (a scroll by a script alone isn't the owner reading)
   await page.evaluate((f) => {
     const main = document.getElementById('main')!;
+    main.dispatchEvent(new TouchEvent('touchstart', { touches: [] })); // the finger that scrolls (the tap above brought the menu back; this hides it)
     main.scrollTop = (main.scrollHeight - main.clientHeight) * f;
   }, fraction);
   await page.waitForTimeout(900); // saved a moment after scrolling stops
@@ -360,4 +361,23 @@ test('changing text size on the Settings page, then Back: the same line, not the
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
   await page.waitForTimeout(600);
   expect(await nearTop(page, before), `Continue: "${before}" near the top (top shows "${await topWords(page)}")`).toBe(true);
+});
+
+test('header and menu brought back by a tap stay when the phone is turned; a finger scroll hides them (0.5 crash check)', async ({ page }) => {
+  await serveQQ(page);
+  await page.goto(`/#/threads/${STORY}/read/${CH20}?r=2`);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Chapter 20 — The Mission');
+  await scrollTo(page, 0.5);
+  const size = page.viewportSize()!;
+  await page.touchscreen.tap(8, size.height / 2); // the page margin, as the crash check does
+  await expect(page.locator('.bottom-nav')).toBeVisible();
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await page.waitForTimeout(800);
+  await expect(page.locator('.bottom-nav'), 'still shown after turning').toBeVisible();
+  await page.setViewportSize(size);
+  await page.waitForTimeout(800);
+  await expect(page.locator('.bottom-nav'), 'still shown after turning back').toBeVisible();
+  // The owner's finger scrolling on hides them.
+  await page.evaluate(() => { const m = document.getElementById('main')!; m.dispatchEvent(new TouchEvent('touchstart', { touches: [] })); m.scrollTop += 400; });
+  await expect(page.locator('.bottom-nav')).toHaveCount(0);
 });

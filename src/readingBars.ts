@@ -54,18 +54,29 @@ export function useTapForBars(main: () => HTMLElement | null, reading: boolean, 
     const m = main();
     if (!reading || !m) return;
     let from = 0;
+    /** The owner has touched the page (or used the mouse wheel) since the bars came back. Scrolls the app
+     *  makes itself (keeping the line when the phone turns, a picture loading) don't hide them. */
+    let finger = false;
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || !isTextTap(e.target)) return;
-      from = m.scrollTop;
+      finger = false; // the tap itself isn't scrolling on
       setBars(!shown);
     };
+    const onTouch = () => {
+      finger = true;
+      from = m.scrollTop;
+    };
     const onScroll = () => {
-      if (shown && Math.abs(m.scrollTop - from) > HIDE_AFTER_PX) setBars(false);
+      if (shown && finger && Math.abs(m.scrollTop - from) > HIDE_AFTER_PX) setBars(false);
     };
     m.addEventListener('click', onClick);
+    m.addEventListener('touchstart', onTouch, { passive: true });
+    m.addEventListener('wheel', onTouch, { passive: true });
     m.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       m.removeEventListener('click', onClick);
+      m.removeEventListener('touchstart', onTouch);
+      m.removeEventListener('wheel', onTouch);
       m.removeEventListener('scroll', onScroll);
       setBars(false);
     };
