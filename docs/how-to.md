@@ -36,3 +36,9 @@ While fixing, check one screen size. With full testing, check every
 size. Wait until the page is ready, not for a fixed time. I can't see the
 owner's phone, so for anything only the phone shows, ask the owner to
 check, one thing at a time.
+
+## A screen test fails on GitHub but passes here
+GitHub's computers draw text in DejaVu Sans; this workspace uses Inter, so
+lines wrap at different words. Rerun here with GitHub's font:
+`FONTCONFIG_FILE=$PWD/scripts/github-fonts.conf npx playwright test <file>`
+(found 14 Dec 2026: a wrap-at-a-space bug only showed with DejaVu).

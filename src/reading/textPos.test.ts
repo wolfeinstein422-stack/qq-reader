@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nodeAt, offsetOf, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from './textPos';
+import { nodeAt, offsetAtY, offsetOf, paragraphAt, rangeOf, relocate, skipSpace, snippetAt, textMap } from './textPos';
 
 function el(html: string): HTMLElement {
   const d = document.createElement('div');
@@ -58,5 +58,31 @@ describe('positions in a chapter (step 2.2)', () => {
     // Paragraph gone: stays at the old number (kept inside the text).
     const gone = textMap(el('Short.'));
     expect(relocate(gone, saved.offset, saved.para, saved.snippet)).toBe(6);
+  });
+});
+
+describe('the line at the top of the screen (step 2.3 bug)', () => {
+  it('a line that wraps at a space: the spot is the next line\'s first word, not the word before the space', () => {
+    // Fake layout: "one two" on line 1 (y 0–20), "three four" on line 2 (y 26–46); the space where it wraps has no box.
+    const root = el('one two three four');
+    const node = root.firstChild as Text;
+    const orig = Range.prototype.getClientRects;
+    Range.prototype.getClientRects = function (this: Range) {
+      if (this.startContainer !== node) return [] as unknown as DOMRectList;
+      const out: DOMRect[] = [];
+      for (let i = this.startOffset; i < this.endOffset; i++) {
+        if (i === 7) continue; // the wrap space
+        const top = i < 7 ? 0 : 26;
+        out.push({ top, bottom: top + 20, left: 0, right: 8, width: 8, height: 20 } as DOMRect);
+      }
+      return out as unknown as DOMRectList;
+    };
+    try {
+      const m = textMap(root);
+      expect(m.text.slice(offsetAtY(m, 30))).toBe('three four');
+      expect(offsetAtY(m, 10)).toBe(0);
+    } finally {
+      Range.prototype.getClientRects = orig;
+    }
   });
 });

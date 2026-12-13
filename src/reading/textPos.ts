@@ -173,6 +173,8 @@ export function offsetAtY(m: TextMap, y: number): number {
     if (charBottom(mid) > y) b = mid;
     else a = mid + 1;
   }
+  // Landed on the space where the line wraps (it has no box of its own): the line starts after it.
+  while (a < node.length && /\s/.test(node.data[a]!)) a++;
   // Start of that line's word, so the number doesn't depend on where a line happens to wrap.
   while (a > 0 && !/\s/.test(node.data[a - 1]!)) a--;
   return m.starts[lo]! + a;
