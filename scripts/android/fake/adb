@@ -25,8 +25,13 @@ def xml():
                 '<node text="Wait" bounds="[100,1250][980,1350]"/></node></hierarchy>')
     w, h = (2400, 1080) if (st['rot'] and not E('FAKE_NO_ROTATE')) else (1080, 2400)
     nodes = f'<node text="{st["tab"]}" content-desc="" bounds="[40,100][400,160]"/>'
+    nodes += '<node text="" content-desc="Open side menu" bounds="[0,190][120,290]"/>'
+    if st.get('side'):
+        nodes += '<node text="Settings" content-desc="" bounds="[40,500][600,560]"/>'
     bw = w // 4
-    for i, t in enumerate(TABS):
+    # Practice build (reading a chapter): the bottom menu is hidden until a tap on the text.
+    reading_hidden = st.get('practice') and not st.get('bars') and not E('FAKE_MENU_ALWAYS')
+    for i, t in ([] if reading_hidden else enumerate(TABS)):
         box = f'[{i*bw},{h-140}][{i*bw+bw},{h}]'
         if E('FAKE_DUP'):  # button node plus its text child, as real WebViews report
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
@@ -57,6 +62,7 @@ if a[0] == 'shell':
     elif c.startswith('wm size'): print('Physical size: 1080x2400')
     elif c.startswith('input swipe'):
         if not E('FAKE_NO_SCROLL'): st['scroll'] = st.get('scroll', 0) + 1
+        st['bars'] = False  # scrolling on hides them again
     elif c.startswith('dumpsys window'):
         print('  mCurrentFocus=Window{1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity}' if (st.get('bg') or st.get('closed'))
               else '  mCurrentFocus=Window{2 u0 app.qqreader.reader/app.qqreader.reader.MainActivity}')
@@ -82,7 +88,11 @@ if a[0] == 'shell':
             if 1250 <= y <= 1350 and E('FAKE_SYSTEM_ANR'): st['anr_cleared'] = True
             save(); sys.exit()
         w = 2400 if (st['rot'] and not E('FAKE_NO_ROTATE')) else 1080
-        if y > 900 and not E('FAKE_STUCK'):
+        if st.get('practice') and x < 60:  # tap in the reading page's margin
+            if not E('FAKE_TAP_IGNORED'): st['bars'] = not st.get('bars')
+        elif 190 <= y <= 290 and x <= 120: st['side'] = not E('FAKE_NO_SIDE')
+        elif st.get('side') and 500 <= y <= 560: st['side'] = False; st['hist'].append(st['tab']); st['tab'] = 'Settings'
+        elif y > 900 and not E('FAKE_STUCK'):
             st['hist'].append(st['tab']); st['tab'] = TABS[min(x // (w // 4), 3)]
     elif 'KEYCODE_BACK' in c and st['hist']: st['tab'] = st['hist'].pop()
     elif 'KEYCODE_BACK' in c:  # first page: app tucked away, or closed if FAKE_BACK_CLOSES

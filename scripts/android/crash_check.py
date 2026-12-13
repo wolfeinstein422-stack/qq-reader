@@ -201,11 +201,32 @@ def tap_tab(tab: str) -> None:
     sh(f'input tap {x} {y}')
 
 
+def title_shown(title: str):
+    """A page title near the top of the screen (pages reached from the side bar)."""
+    return lambda nodes: menu_visible(nodes) and any(n[0] == title and n[2][1] < 400 for n in nodes)
+
+
+def tap_label(label: str) -> bool:
+    """Taps the element with this text or description (the topmost one)."""
+    matches = sorted((n for n in ui_nodes() if n[0] == label), key=lambda n: n[1][1])
+    if not matches:
+        problem(f'"{label}" not found on screen')
+        return False
+    x, y = matches[0][1]
+    sh(f'input tap {x} {y}')
+    return True
+
+
 def visit_all_pages(when: str) -> None:
     for tab in TABS:
         tap_tab(tab)
         if wait_for(page_is(tab), f'{tab} page ({when})', timeout=20) is None:
             return
+    # The Settings page, from the side bar.
+    if tap_label('Open side menu'):
+        pause(1)
+        if tap_label('Settings'):
+            wait_for(title_shown('Settings'), f'Settings page ({when})', timeout=20)
     screenshot(f'pages-{when}')
 
 
@@ -223,6 +244,17 @@ def screen_size():
 
 def screen_image() -> bytes:
     return subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
+
+
+def tap_text() -> None:
+    """One tap on the reading page, in the left margin (clear of links): brings back the
+    header and the bottom menu, which hide while reading."""
+    w, h = screen_size()
+    if screen_rotation() in (1, 3):
+        w, h = max(w, h), min(w, h)
+    else:
+        w, h = min(w, h), max(w, h)
+    sh(f'input tap {max(4, int(w * 0.02))} {h // 2}')
 
 
 def fling(times: int, down: bool = True) -> None:
@@ -260,6 +292,7 @@ def long_chapter(practice_apk: str) -> None:
         problem('long chapter: could not take a screenshot to compare')
     fling(40)
     pause(3)
+    tap_text()  # the menu is hidden while reading; a tap brings it back
     if wait_for(menu_visible, 'menu after flinging through the long chapter', 30) is None:
         return
     if before and screen_image() == before:
@@ -268,11 +301,13 @@ def long_chapter(practice_apk: str) -> None:
     fling(10, down=False)
     sh('settings put system user_rotation 1')
     pause(3)
+    tap_text()
     if wait_for(menu_visible, 'menu with the long chapter sideways', 30):
         fling(10)
         screenshot('long-chapter-landscape')
     sh('settings put system user_rotation 0')
     pause(3)
+    tap_text()
     wait_for(menu_visible, 'menu with the long chapter upright again', 30)
     sh('am broadcast -a com.android.systemui.demo -e command exit')
     g = sh(f'dumpsys gfxinfo {PKG}')

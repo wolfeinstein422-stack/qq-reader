@@ -42,7 +42,7 @@ const NOT_FOR_BARS =
 export function isTextTap(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return false;
   if (target.closest(NOT_FOR_BARS)) return false;
-  if (!target.closest('.page')) return false;
+  if (!target.closest('.screen')) return false; // anywhere on the page area, margins included
   const sel = typeof getSelection === 'function' ? getSelection() : null;
   return !(sel && !sel.isCollapsed); // finishing a text selection isn't a tap
 }
