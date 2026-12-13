@@ -184,6 +184,19 @@ Format: **date · decision.** Why.
 - **2026-12-06 · Owner gave full GitHub access**, including saving finished
   work to main without asking each time. Repository settings still can't
   be changed from the workspace (blocked by the workspace's own system).
+- **2026-12-13 · Version 0.4 = steps 2.1 + 2.2, full release checks.** The
+  crash check's "scroll a very long chapter" uses a practice build
+  (VITE_PRACTICE=1, `src/practice.ts`): the same app answering from a saved
+  public QQ story page bundled inside it, first chapter repeated to ~75,000
+  words, opened straight away. Why: the pretend phone has no QQ login, real
+  QQ may block GitHub's machines, and this sends no requests to QQ. The
+  practice APK is built only when the crash check runs, kept in its own
+  1-day artifact "practice-apk-NOT-FOR-PHONE" (never install it: it would
+  replace the real app) and never published; the APK check fails if any
+  practice code is in the real app. The status bar clock is frozen while
+  comparing screenshots.
+  Slow-frame figures are printed for the record only (the pretend phone has
+  no graphics chip). Reviewer: Opus (Fable needed usage credits).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

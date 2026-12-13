@@ -46,4 +46,18 @@ Needs the next version installed. Rows #39–#43.
 - #43 Mid-chapter, press the phone's Back after opening the chapter list:
   back at the same paragraph.
 
+## Step 2.2 and version 0.4 — new checks (13 Dec 2026), not tried yet
+Rows #44–#49.
+- #44 Install 0.4 over 0.3: still logged in, favourites kept.
+- #45 Read part way into a chapter, leave the app, come back to the story:
+  "Continue" opens at the same line.
+- #46 Chapter list: Continue card, ● on the chapter you're in, ✓ on ones
+  read to the end.
+- #47 Press and hold a paragraph: the bookmark sheet opens (not Android's own
+  copy/select menu). Add a note → Bookmark: a teal stripe appears.
+- #48 🔖: the bookmark shows with its note; tapping it opens that paragraph;
+  ✕ asks before deleting.
+- #49 A very long chapter scrolls smoothly, and turning the phone keeps the
+  same line at the top.
+
 Remind the owner of the untried checks before Phase 2 ends.

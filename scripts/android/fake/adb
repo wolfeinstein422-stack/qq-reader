@@ -32,11 +32,14 @@ def xml():
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
         else:
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"/>'
+    if st.get('practice') and not E('FAKE_LONG_BROKEN') and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
+        nodes += '<node text="Chapter 1 — The Welcoming Party" content-desc="" bounds="[40,200][1000,260]"/>'
     rot = 0 if E('FAKE_NO_ROTATE') else st['rot']
     left = 80 if (rot and E('FAKE_CUTOUT')) else 0  # landscape app area shifted clear of a camera hole
     return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{rot}\"><node text=\"\" bounds=\"[{left},0][{w},{h}]\">{nodes}</node></hierarchy>"
-if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG'); sys.exit()
-if a[0] == 'install': sys.exit()
+if a[:2] == ['exec-out', 'screencap'] and E('FAKE_NO_SCREENSHOT'): sys.exit()
+if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG' + str(st.get('scroll', 0)).encode()); sys.exit()
+if a[0] == 'install': st['practice'] = a[-1].endswith('practice.apk'); save(); sys.exit()
 if a[0] == 'logcat':
     if '-c' in a:
         st['attempt'] = st.get('attempt', 0) + 1; save()
@@ -48,7 +51,12 @@ if a[0] == 'logcat':
     sys.exit()
 if a[0] == 'shell':
     c = a[1]
-    if c.startswith('pidof app'): print('' if (E('FAKE_DEAD') or env_dying() or st.get('closed')) else '1234')
+    if c.startswith('pidof app'):
+        long_crash = E('FAKE_LONG_CRASH') and st.get('scroll', 0) > 5
+        print('' if (E('FAKE_DEAD') or env_dying() or st.get('closed') or long_crash) else '1234')
+    elif c.startswith('wm size'): print('Physical size: 1080x2400')
+    elif c.startswith('input swipe'):
+        if not E('FAKE_NO_SCROLL'): st['scroll'] = st.get('scroll', 0) + 1
     elif c.startswith('dumpsys window'):
         print('  mCurrentFocus=Window{1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity}' if (st.get('bg') or st.get('closed'))
               else '  mCurrentFocus=Window{2 u0 app.qqreader.reader/app.qqreader.reader.MainActivity}')

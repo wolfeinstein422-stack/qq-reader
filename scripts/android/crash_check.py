@@ -5,8 +5,11 @@ Installs the APK, then: opens every page from the bottom menu, uses the Back
 button, rotates the screen, goes offline, sends the app to the background and
 back, and checks that the app never crashes or freezes. Also checks that the
 app asks for no unexpected permissions and runs nothing in the background.
+With a practice build (second APK, never published; built with VITE_PRACTICE=1)
+it also opens a very long chapter (~75,000 words, from a saved QQ page inside
+that build) and flings through it upright and sideways.
 
-Usage: crash_check.py path/to/app.apk  (adb must already see the emulator)
+Usage: crash_check.py path/to/app.apk [path/to/practice.apk]  (adb must already see the emulator)
 Prints only problems; one summary line when everything passes.
 Screenshots and logs go to crash-check-output/ for review.
 """
@@ -206,6 +209,85 @@ def visit_all_pages(when: str) -> None:
     screenshot(f'pages-{when}')
 
 
+LONG_TITLE = 'The Welcoming Party'  # heading of the practice build's long chapter (scrolls away further down)
+
+
+def long_title_shown(nodes) -> bool:
+    return any(LONG_TITLE in n[0] for n in nodes)
+
+
+def screen_size():
+    m = re.search(r'(\d+)x(\d+)', sh('wm size'))
+    return (int(m.group(1)), int(m.group(2))) if m else (1080, 2400)
+
+
+def screen_image() -> bytes:
+    return subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True, timeout=30).stdout
+
+
+def fling(times: int, down: bool = True) -> None:
+    """Quick finger flicks through the page (down = towards the end)."""
+    w, h = screen_size()
+    if screen_rotation() in (1, 3):
+        w, h = max(w, h), min(w, h)
+    else:
+        w, h = min(w, h), max(w, h)
+    y1, y2 = (int(h * 0.75), int(h * 0.3)) if down else (int(h * 0.3), int(h * 0.75))
+    for _ in range(times):
+        sh(f'input swipe {w // 2} {y1} {w // 2} {y2} 80')
+
+
+def long_chapter(practice_apk: str) -> None:
+    """9. A very long chapter from the practice build: open it, fling through
+    it, rotate while reading. Fails if the app freezes, crashes or won't scroll."""
+    sh(f'am force-stop {PKG}')
+    sh('settings put system user_rotation 0')
+    adb('install', '-r', practice_apk, timeout=180)
+    t0 = time.time()
+    launch()
+    if wait_for(long_title_shown, 'very long chapter to open', timeout=90) is None:
+        return
+    print(f'  very long chapter opened in {time.time() - t0:.1f}s', flush=True)
+    screenshot('long-chapter-top')
+    sh(f'dumpsys gfxinfo {PKG} reset')
+    # Freeze the status bar (clock, icons) so only the page can change the screen.
+    sh('settings put global sysui_demo_allowed 1')
+    sh('am broadcast -a com.android.systemui.demo -e command enter')
+    sh('am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200')
+    pause(1)
+    before = screen_image()
+    if not before:
+        problem('long chapter: could not take a screenshot to compare')
+    fling(40)
+    pause(3)
+    if wait_for(menu_visible, 'menu after flinging through the long chapter', 30) is None:
+        return
+    if before and screen_image() == before:
+        problem('long chapter did not scroll (screen unchanged after 40 flicks)')
+    screenshot('long-chapter-deep')
+    fling(10, down=False)
+    sh('settings put system user_rotation 1')
+    pause(3)
+    if wait_for(menu_visible, 'menu with the long chapter sideways', 30):
+        fling(10)
+        screenshot('long-chapter-landscape')
+    sh('settings put system user_rotation 0')
+    pause(3)
+    wait_for(menu_visible, 'menu with the long chapter upright again', 30)
+    sh('am broadcast -a com.android.systemui.demo -e command exit')
+    g = sh(f'dumpsys gfxinfo {PKG}')
+    total = re.search(r'Total frames rendered:\s*(\d+)', g)
+    janky = re.search(r'Janky frames:\s*(\d+)\s*\(([\d.]+)%\)', g)
+    if total and janky:  # for the record only: the pretend phone draws without a graphics chip
+        print(f'  long chapter: {total.group(1)} frames drawn, {janky.group(2)}% slow (pretend phone, no graphics chip)', flush=True)
+    mem = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', sh(f'dumpsys meminfo {PKG}'))
+    if mem:
+        kb = int(mem.group(1) or mem.group(2))
+        print(f'  memory use with the long chapter open: {kb // 1024} MB', flush=True)
+        if kb > 400 * 1024:
+            problem(f'memory use high: {kb // 1024} MB with the long chapter open')
+
+
 def launch() -> None:
     sh(f'am start -W -n {PKG}/.MainActivity', timeout=90)
 
@@ -345,6 +427,10 @@ def main() -> int:
         if kb > 400 * 1024:
             problem(f'memory use high: {kb // 1024} MB')
 
+    # 9. Very long chapter (practice build)
+    if len(sys.argv) > 2:
+        long_chapter(sys.argv[2])
+
     return finish()
 
 
@@ -389,7 +475,8 @@ def report() -> int:
                 print('    ' + l)
         print(f'✘ Crash check found {len(problems)} problem(s)')
         return 1
-    print('✔ Crash check passed: all pages, Back, rotation, offline, background, fast taps — no crashes or freezes')
+    print('✔ Crash check passed: all pages, Back, rotation, offline, background, fast taps'
+          + (', very long chapter' if len(sys.argv) > 2 else '') + ' — no crashes or freezes')
     return 0
 
 
@@ -408,7 +495,8 @@ def attempt() -> int:
 
 # Problems that are never excused by a Play Services restart.
 REAL_FAULTS = ('crash/freeze', 'page error', "QQ Reader isn't responding", 'unexpected permissions',
-               'background service', 'could not read a service', 'Back on the first page', 'memory use high')
+               'background service', 'could not read a service', 'Back on the first page', 'memory use high',
+               'long chapter')
 
 
 def reset() -> None:

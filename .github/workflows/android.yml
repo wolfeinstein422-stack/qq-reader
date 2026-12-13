@@ -69,7 +69,7 @@ jobs:
 
   build:
     name: Build APK
-    needs: tests
+    needs: [tests, decide]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -113,6 +113,11 @@ jobs:
           if [ -n "$unexpected" ]; then
             echo "::error title=Unexpected permissions::$(echo $unexpected)"; exit 1
           fi
+          js=$(unzip -p "$APK" 'assets/public/assets/*.js')
+          [ -n "$js" ] || { echo "::error title=APK check could not read the app's code::no assets/public/assets/*.js in the APK"; exit 1; }
+          if printf '%s' "$js" | grep -e 'Not in the practice build' -e 'startPractice' > /dev/null; then
+            echo "::error title=Practice code in the real app::The crash check's practice pages ended up in the APK"; exit 1
+          fi
           "$BT/apksigner" verify "$APK"
           cert=$("$BT/apksigner" verify --print-certs "$APK" | sed -n 's/.*SHA-256 digest: //p' | head -1)
           size=$(du -k "$APK" | cut -f1)
@@ -130,6 +135,23 @@ jobs:
           name: apk
           path: out/*.apk
           retention-days: 30
+      # Practice build for the crash check only (opens a very long saved chapter,
+      # no internet). Never published: it goes to its own short-lived artifact.
+      - name: Build practice app for the crash check
+        if: needs.decide.outputs.crash_check == 'true'
+        run: |
+          scripts/ci/run-step.sh "Practice web build" bash -c "VITE_PRACTICE=1 npm run build && npx cap sync android"
+          cd android && ../scripts/ci/run-step.sh "Practice Android build" ./gradlew --no-daemon assembleRelease
+          mkdir -p ../practice && cp app/build/outputs/apk/release/app-release.apk ../practice/practice.apk
+        env:
+          QQ_KEYSTORE_PASSWORD: ${{ secrets.APP_SIGNING_PASSWORD }}
+          VERSION_CODE: ${{ github.run_number }}
+      - uses: actions/upload-artifact@v7
+        if: needs.decide.outputs.crash_check == 'true'
+        with:
+          name: practice-apk-NOT-FOR-PHONE
+          path: practice/practice.apk
+          retention-days: 1
 
   crash-check:
     name: Crash check on pretend phone
@@ -145,6 +167,10 @@ jobs:
         with:
           name: apk
           path: out
+      - uses: actions/download-artifact@v8
+        with:
+          name: practice-apk-NOT-FOR-PHONE
+          path: practice
       - name: Allow the pretend phone to run fast
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -161,7 +187,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk'
+          script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk practice/practice.apk'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

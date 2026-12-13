@@ -5,22 +5,22 @@ import os, subprocess, sys, tempfile, unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
-def run_check(**fake):
+def run_check(*apks, **fake):
     with tempfile.TemporaryDirectory() as d:
         env = {**os.environ, 'PATH': f'{HERE}/fake:' + os.environ['PATH'], 'FAKE_STATE': f'{d}/state.json',
                'CRASH_CHECK_NO_WAIT': '1', **fake}
-        r = subprocess.run([sys.executable, f'{HERE}/crash_check.py', 'app.apk'], cwd=d, env=env,
+        r = subprocess.run([sys.executable, f'{HERE}/crash_check.py', 'app.apk', *apks], cwd=d, env=env,
                            capture_output=True, text=True, timeout=300)
         return r.returncode, r.stdout + r.stderr
 
 
 class CrashCheck(unittest.TestCase):
-    def assertPasses(self, **fake):
-        code, out = run_check(**fake)
+    def assertPasses(self, *apks, **fake):
+        code, out = run_check(*apks, **fake)
         self.assertEqual(code, 0, out)
 
-    def assertFails(self, expect, **fake):
-        code, out = run_check(**fake)
+    def assertFails(self, expect, *apks, **fake):
+        code, out = run_check(*apks, **fake)
         self.assertNotEqual(code, 0, f'should have failed: {out}')
         self.assertIn(expect, out)
 
@@ -99,6 +99,30 @@ class CrashCheck(unittest.TestCase):
 
     def test_app_not_running_fails(self):
         self.assertFails('app stopped', FAKE_DEAD='1')
+
+    # 9. Very long chapter (practice build)
+    def test_long_chapter_passes(self):
+        code, out = run_check('practice.apk')
+        self.assertEqual(code, 0, out)
+        self.assertIn('very long chapter opened', out)
+        self.assertIn('very long chapter —', out)
+
+    def test_long_chapter_skipped_without_practice_build(self):
+        code, out = run_check()
+        self.assertEqual(code, 0, out)
+        self.assertNotIn('long chapter', out)
+
+    def test_long_chapter_not_scrolling_fails(self):
+        self.assertFails('long chapter did not scroll', 'practice.apk', FAKE_NO_SCROLL='1')
+
+    def test_long_chapter_without_screenshots_fails(self):
+        self.assertFails('could not take a screenshot', 'practice.apk', FAKE_NO_SCREENSHOT='1')
+
+    def test_long_chapter_not_opening_fails(self):
+        self.assertFails('timed out waiting for very long chapter to open', 'practice.apk', FAKE_LONG_BROKEN='1')
+
+    def test_long_chapter_crash_while_scrolling_fails(self):
+        self.assertFails('app stopped while waiting for menu after flinging', 'practice.apk', FAKE_LONG_CRASH='1')
 
 
 if __name__ == '__main__':
