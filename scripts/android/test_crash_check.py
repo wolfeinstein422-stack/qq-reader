@@ -121,6 +121,9 @@ class CrashCheck(unittest.TestCase):
     def test_long_chapter_not_opening_fails(self):
         self.assertFails('timed out waiting for very long chapter to open', 'practice.apk', FAKE_LONG_BROKEN='1')
 
+    def test_long_chapter_sideways_with_camera_hole_passes(self):
+        self.assertPasses('practice.apk', FAKE_CUTOUT='1')
+
     def test_long_chapter_tap_not_bringing_menu_back_fails(self):
         self.assertFails('timed out waiting for menu after flinging', 'practice.apk', FAKE_TAP_IGNORED='1')
 

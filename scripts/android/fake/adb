@@ -24,6 +24,8 @@ def xml():
                 f'<node text="{d}" bounds="[100,900][980,1000]"/><node text="Close app" bounds="[100,1100][980,1200]"/>'
                 '<node text="Wait" bounds="[100,1250][980,1350]"/></node></hierarchy>')
     w, h = (2400, 1080) if (st['rot'] and not E('FAKE_NO_ROTATE')) else (1080, 2400)
+    rot = 0 if E('FAKE_NO_ROTATE') else st['rot']
+    left = 80 if (rot and E('FAKE_CUTOUT')) else 0  # landscape app area shifted clear of a camera hole
     nodes = f'<node text="{st["tab"]}" content-desc="" bounds="[40,100][400,160]"/>'
     nodes += '<node text="" content-desc="Open side menu" bounds="[0,190][120,290]"/>'
     if st.get('side'):
@@ -38,10 +40,11 @@ def xml():
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
         else:
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"/>'
+    if st.get('practice') and not E('FAKE_LONG_BROKEN'):  # chapter lines start just right of the page margin
+        lx = left + 120
+        nodes += f'<node text="A long line of chapter text that goes on and on." content-desc="" bounds="[{lx},1000][{w-40},1060]"/>'
     if st.get('practice') and not E('FAKE_LONG_BROKEN') and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
         nodes += '<node text="Chapter 1 — The Welcoming Party" content-desc="" bounds="[40,200][1000,260]"/>'
-    rot = 0 if E('FAKE_NO_ROTATE') else st['rot']
-    left = 80 if (rot and E('FAKE_CUTOUT')) else 0  # landscape app area shifted clear of a camera hole
     return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{rot}\"><node text=\"\" bounds=\"[{left},0][{w},{h}]\">{nodes}</node></hierarchy>"
 if a[:2] == ['exec-out', 'screencap'] and E('FAKE_NO_SCREENSHOT'): sys.exit()
 if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG' + str(st.get('scroll', 0)).encode()); sys.exit()
@@ -89,7 +92,10 @@ if a[0] == 'shell':
             if 1250 <= y <= 1350 and E('FAKE_SYSTEM_ANR'): st['anr_cleared'] = True
             save(); sys.exit()
         w = 2400 if (st['rot'] and not E('FAKE_NO_ROTATE')) else 1080
-        if st.get('practice') and x < 60:  # tap in the reading page's margin
+        cut = 80 if (st['rot'] and E('FAKE_CUTOUT')) else 0  # sideways, the app starts right of the camera hole
+        if st.get('practice') and x < cut:
+            pass  # tapped the camera-hole strip, outside the app
+        elif st.get('practice') and x < cut + 120:  # tap in the reading page's margin (lines start at cut + 120)
             if not E('FAKE_TAP_IGNORED'): st['bars'] = not st.get('bars')
         elif 190 <= y <= 290 and x <= 120: st['side'] = not E('FAKE_NO_SIDE')
         elif st.get('side') and 300 <= y <= 360:

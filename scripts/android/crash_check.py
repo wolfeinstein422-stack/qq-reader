@@ -256,7 +256,11 @@ def tap_text() -> None:
         w, h = max(w, h), min(w, h)
     else:
         w, h = min(w, h), max(w, h)
-    sh(f'input tap {max(4, int(w * 0.02))} {h // 2}')
+    # Just left of where the chapter's lines start: inside the app even when it is
+    # shifted clear of a camera hole (sideways), and clear of links in the text.
+    lefts = [box[0] for label, _, box in ui_nodes() if len(label) > 30]
+    x = max(4, min(lefts) - 20) if lefts else max(4, int(w * 0.02))
+    sh(f'input tap {x} {h // 2}')
 
 
 def fling(times: int, down: bool = True) -> None:
