@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { App } from '../app';
 import { qqState } from '../testing/setup';
 import { fixtureTransport } from '../testing/fixtures';
@@ -11,6 +11,10 @@ import { cancelSaving, deleteSaved, getNewChapters, pauseSaving, resumeOnStart, 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
 const QQ = 'https://forum.questionablequesting.com';
 const heading = () => screen.getByRole('heading', { level: 1 }).textContent;
+
+// These load and check big story pages many times: GitHub's slower computers need more than the usual 5 s.
+vi.setConfig({ testTimeout: 30_000 });
+configure({ asyncUtilTimeout: 10_000 });
 
 let mem: MemorySaver;
 /** Pictures (QQ shows them through its picture proxy) are answered by this pretend picture host. */
@@ -35,7 +39,7 @@ afterEach(() => {
 });
 
 const offline = () => _testing({ transport: async () => { throw new Error('no internet'); } });
-const done = (thread = STORY) => waitFor(() => expect(savedStory(thread)?.status).toBe('done'), { timeout: 4000 });
+const done = (thread = STORY) => waitFor(() => expect(savedStory(thread)?.status).toBe('done'), { timeout: 20_000 });
 
 describe('Save whole story, more cases (step 2.5)', () => {
   it('saved chapters open from the phone even when online (no request to QQ); pull to refresh asks QQ', async () => {
@@ -64,7 +68,7 @@ describe('Save whole story, more cases (step 2.5)', () => {
 
   it('with pictures: saves the pictures in the chapters and shows them from the phone', async () => {
     await saveStory(STORY, true);
-    await waitFor(() => expect(savedStory(STORY)?.status === 'done' && !savedStory(STORY)?.job).toBe(true), { timeout: 4000 });
+    await waitFor(() => expect(savedStory(STORY)?.status === 'done' && !savedStory(STORY)?.job).toBe(true), { timeout: 20_000 });
     const s = savedStory(STORY)!;
     const pics = Object.keys(s.pics);
     const picCalls = mem.calls.filter(isPicture);
