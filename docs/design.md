@@ -23,7 +23,9 @@
 - Save chapters or whole stories (stories only) to read offline; pictures
   optional; saving continues in the background with a progress notification;
   saved list in Library (size, delete); Get new chapters button.
-- Library of the owner's stories.
+- Library of the owner's stories: one list of stories added with "+ Add to
+  Library" and stories saved for offline, last read first; each card shows
+  where the owner stopped (step 3.1).
 - Reading history.
 - Watched threads; mark threads read; badge when new replies exist since the
   owner last viewed the thread.

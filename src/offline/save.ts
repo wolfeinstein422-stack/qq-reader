@@ -16,6 +16,7 @@ import type { CNode } from '../qq/content';
 import { storyKey } from '../reading/store';
 import { showNote } from '../auth';
 import { getSaver, type Finished, type Item, type Progress, type Saver } from './native';
+import { addToLibrary, forgetStory, libraryEntries, libraryEntry } from '../library/store';
 import { allSaved, dropAll, dropStory, pageFile, picFile, putStory, savedPage, savedPost, savedStory, touchStory, type PendingJob, type SavedChapter, type SavedStory } from './store';
 
 const abs = (path: string) => qqUrl(path)!;
@@ -125,6 +126,7 @@ function startProblem(e: unknown): string {
 /** "Save whole story": every chapter in every group. */
 export async function saveStory(id: string, pictures: boolean): Promise<void> {
   const s = savedStory(id) ?? newStory(id, pictures, 'saving');
+  addToLibrary({ id }); // saving a story puts it in the Library (step 3.1)
   if (s.status === 'saving' && s.job) return;
   s.pictures = pictures;
   s.whole = true;
@@ -154,6 +156,7 @@ export async function saveStory(id: string, pictures: boolean): Promise<void> {
  */
 export async function saveChapter(thread: string, post: string, page: { url: string; html: string }, pictures: boolean): Promise<void> {
   const s = savedStory(thread) ?? newStory(thread, pictures, 'done');
+  if (!libraryEntry(thread)) addToLibrary({ id: thread });
   s.pictures = s.pictures || pictures;
   const sv = saver();
   try {
@@ -350,16 +353,20 @@ export async function deleteSaved(key: string): Promise<void> {
   const s = allSaved().find((x) => x.key === key);
   if (s?.job && s.status === 'saving') await saver().cancel(s.job.id).catch(() => undefined);
   dropStory(key);
+  if (libraryEntry(key)?.out) forgetStory(key); // taken out of the Library earlier, now nothing is left of it
   await saver().remove(key).catch(() => undefined);
 }
 
 export async function deleteAllSaved(): Promise<void> {
   const sv = saver();
+  // Stories saved before the Library list existed stay in the Library.
+  for (const s of allSaved()) if (!libraryEntry(s.id)) addToLibrary({ id: s.id, title: s.title, author: s.author });
   for (const s of allSaved()) {
     if (s.job && s.status === 'saving') await sv.cancel(s.job.id).catch(() => undefined);
     await sv.remove(s.key).catch(() => undefined);
   }
   dropAll();
+  for (const e of libraryEntries()) if (e.out) forgetStory(e.key);
 }
 
 /**

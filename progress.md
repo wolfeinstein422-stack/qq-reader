@@ -25,6 +25,11 @@ _Last updated: 14 December 2026 (v0.6)_
   upload's tests timed out on GitHub's slower computers (offline tests got
   more time).
 
+- Step 3.1 Library list (14 Dec): "+ Add to Library" on chapter lists; one
+  list with saved stories; Continue spot on each card; remove asks (keep or
+  delete saved copy). Light testing: 221 unit tests, 81 screen checks (both
+  fonts). Not in a version yet. docs/steps/3.1-library.md.
+
 ## Half-done or broken
 - Nothing else known in the app.
 
@@ -38,13 +43,15 @@ _Last updated: 14 December 2026 (v0.6)_
 - Version 0.5: #50–#58 (reading settings, hide pictures/spoilers, menu tap).
 - Version 0.6: #59–#68 (find in page, saving, background notification,
   offline reading, Library). Background saving on HyperOS especially.
+- Step 3.1: #69–#71 (Library list). Owner chose (14 Dec) to keep checks for later.
 - Version 0.4: #39–#49 in docs/owner-checks.md (chapter list and reader
   were built on hand-written QQ pages; press and hold feel; Continue
   landing on the right line; very long chapters).
 
 ## Next
-1. Phase 3, step 3.1: Library list (add / remove stories). Plan with the
-   owner first (it shares the Library tab with saved stories).
+1. Owner to answer: suggested order 3.4 (reading history, all on the phone)
+   next, then a phone check before 3.2 (watched threads need logged-in QQ
+   pages, which can't be opened from the workspace). Otherwise 3.2.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
@@ -54,8 +61,6 @@ _Last updated: 14 December 2026 (v0.6)_
   Android's Back swipe). Owner may still want it.
 - Pictures QQ only shows to members may not load in posts (to check on phone).
 - Quick tests take ~50 s (aim: 30 s). Faster needs reorganising older tests.
-- Owner hasn't yet said OK to the Library screen layout (built as shown in
-  chat on 14 Dec, owner asked to build continuously).
 
 ## Reminders
 - GitHub's computers draw text in DejaVu Sans (this workspace: Inter), so

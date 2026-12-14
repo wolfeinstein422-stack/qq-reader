@@ -14,6 +14,9 @@ import { Loading, Problem } from '../components/Status';
 import { PageButtons } from '../components/PageButtons';
 import { SaveStoryPanel } from '../components/SaveButtons';
 import { useSavedStory } from '../offline/store';
+import { LibraryButton } from '../components/LibraryButton';
+import { updateLibraryInfo } from '../library/store';
+import { useEffect } from 'preact/hooks';
 
 type ChaptersRoute = Extract<Route, { kind: 'chapters' }>;
 
@@ -56,6 +59,10 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
   const reading = useReading(route.id);
   const marks = useBookmarks(route.id);
   const spot = reading.spot;
+  // Keep a listed story's title and author current (QQ titles get edited).
+  useEffect(() => {
+    if (data) updateLibraryInfo(data.id || route.id, data.title, data.author);
+  }, [data]);
   const saved = useSavedStory(route.id);
   // Continue: the saved spot, or the next chapter once that one was read to the end.
   let cont: { href: string; title: string; pct: number; next?: boolean } | null = spot ? { href: placeHash(spot), title: spot.chapter, pct: spot.pct } : null;
@@ -103,6 +110,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
               </dl>
             )}
             <a class="btn small story-thread" href={threadHash(id)} onClick={open(threadHash(id))}>Open thread</a>
+            <LibraryButton thread={id} title={data.title} author={data.author} />
             <SaveStoryPanel thread={id} />
           </div>
 

@@ -1,0 +1,125 @@
+// Library list (step 3.1): quick checks. Cases with saved stories: offline.slow.test.tsx.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
+import { App } from '../app';
+import { resetSavedForTest, type SavedStory } from '../offline/store';
+import { saveSpot } from '../reading/store';
+import { libraryItems } from '../screens/Library';
+import { addToLibrary, forgetStory, inLibrary, libraryEntries, MAX_LIBRARY, removeFromLibrary, updateLibraryInfo } from './store';
+
+const STORY = 'reaching-for-home-exalted-si-halo.41752';
+const TITLE = 'Reaching for home (Exalted SI/Halo)';
+
+beforeEach(() => {
+  resetSavedForTest();
+  location.hash = '';
+});
+afterEach(cleanup);
+
+const spot = (thread: string, chapter: string, pct = 40) =>
+  saveSpot({ thread, post: '13937063', group: 1, r: 1, story: TITLE, chapter, offset: 120, para: 100, snippet: 'Some words', pct });
+
+describe('Library list storage (step 3.1)', () => {
+  it('adds, takes out and forgets; the same story under another title is one entry', () => {
+    addToLibrary({ id: STORY, title: TITLE, author: 'Yzarc' });
+    expect(inLibrary(STORY)).toBe(true);
+    addToLibrary({ id: 'renamed-story.41752' }); // QQ title edited: same number
+    expect(libraryEntries()).toHaveLength(1);
+    expect(libraryEntries()[0]).toMatchObject({ title: TITLE, author: 'Yzarc' }); // kept, not blanked
+    removeFromLibrary(STORY);
+    expect(inLibrary(STORY)).toBe(false);
+    expect(libraryEntries()).toHaveLength(0);
+  });
+
+  it('taken out with its saved copy kept: remembered as out, and added back by Add', () => {
+    addToLibrary({ id: STORY, title: TITLE });
+    removeFromLibrary(STORY, true);
+    expect(inLibrary(STORY)).toBe(false);
+    expect(libraryEntries()[0]?.out).toBe(true);
+    addToLibrary({ id: STORY });
+    expect(inLibrary(STORY)).toBe(true);
+    expect(libraryEntries()[0]?.out).toBeUndefined();
+    forgetStory(STORY);
+    expect(libraryEntries()).toEqual([]);
+  });
+
+  it('extremes: broken or odd storage is ignored, and the list stops at the limit', () => {
+    localStorage.setItem('qq.library', '{not json');
+    expect(libraryEntries()).toEqual([]);
+    localStorage.setItem('qq.library', JSON.stringify([null, 5, { id: '' }, { id: 'a.1', title: 7 }, { id: 'b.1' }]));
+    expect(libraryEntries().map((e) => e.id)).toEqual(['a.1']); // b.1 is the same story number as a.1
+    localStorage.clear();
+    for (let i = 0; i < MAX_LIBRARY + 5; i++) addToLibrary({ id: `s.${i}`, title: 'x'.repeat(1000) });
+    const all = libraryEntries();
+    expect(all).toHaveLength(MAX_LIBRARY);
+    expect(all[0]!.title.length).toBe(300);
+  });
+
+  it('title and author update only for stories already listed', () => {
+    updateLibraryInfo(STORY, TITLE, 'Yzarc');
+    expect(libraryEntries()).toEqual([]);
+    addToLibrary({ id: STORY });
+    updateLibraryInfo(STORY, 'New title', '');
+    expect(libraryEntries()[0]).toMatchObject({ title: 'New title', author: '' });
+  });
+
+  it('one list: added stories plus older saved stories, taken-out ones hidden, last read first', () => {
+    const saved = (id: string, at: number) => ({ key: id.split('.')[1]!, id, title: `Saved ${id}`, author: '', at }) as SavedStory;
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => (now += 1000));
+    addToLibrary({ id: 'a.1', title: 'A' });
+    addToLibrary({ id: 'b.2', title: 'B' });
+    addToLibrary({ id: 'c.3', title: 'C' });
+    removeFromLibrary('c.3', true);
+    spot('a.1', 'Chapter 5'); // read just now: goes first
+    const items = libraryItems(libraryEntries(), [saved('c.3', 1), saved('d.4', 2), saved('b.2', 3)]);
+    expect(items.map((i) => i.title)).toEqual(['A', 'B', 'Saved d.4']);
+    expect(items.find((i) => i.id === 'b.2')?.saved).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+});
+
+describe('Library screen and button (step 3.1)', () => {
+  it('chapter list: + Add to Library, then ✓ In Library; tapping again takes it out', async () => {
+    location.hash = `#/threads/${STORY}/chapters`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: '+ Add to Library' }));
+    const on = await screen.findByRole('button', { name: '✓ In Library' });
+    expect(on.getAttribute('aria-pressed')).toBe('true');
+    expect(libraryEntries()[0]).toMatchObject({ title: TITLE, author: 'Yzarc' });
+    fireEvent.click(on);
+    await screen.findByRole('button', { name: '+ Add to Library' });
+    expect(inLibrary(STORY)).toBe(false);
+  });
+
+  it('Library shows Not started or Continue with the chapter; the card opens the reading spot', async () => {
+    addToLibrary({ id: STORY, title: TITLE, author: 'Yzarc' });
+    addToLibrary({ id: 'other-story.99', title: 'Other story' });
+    spot(STORY, 'Chapter 12: The Return');
+    location.hash = '#/library';
+    render(<App />);
+    const row = (await screen.findByText(TITLE)).closest('li')!;
+    expect(row.textContent).toContain('Continue · Chapter 12: The Return');
+    expect(row.textContent).toContain('by Yzarc');
+    expect(row.textContent).not.toContain('Saved');
+    expect(row.querySelector('a.row-main')!.getAttribute('href')).toContain('/read/13937063');
+    expect(screen.getByText('Other story').closest('li')!.textContent).toContain('Not started');
+    expect(screen.getByText('2 stories')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Delete all saved' })).toBeNull(); // nothing saved
+  });
+
+  it('🗑 asks first, then removes; empty Library explains how to add', async () => {
+    addToLibrary({ id: STORY, title: TITLE });
+    location.hash = '#/library';
+    render(<App />);
+    const row = (await screen.findByText(TITLE)).closest('li')!;
+    fireEvent.click(within(row).getByRole('button', { name: `Remove ${TITLE} from Library` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(inLibrary(STORY)).toBe(true);
+    fireEvent.click(within(row).getByRole('button', { name: `Remove ${TITLE} from Library` }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove' }));
+    await screen.findByText('Start your Library');
+    expect(screen.getByText(/Add to Library/)).toBeTruthy();
+    expect(libraryEntries()).toEqual([]);
+  });
+});

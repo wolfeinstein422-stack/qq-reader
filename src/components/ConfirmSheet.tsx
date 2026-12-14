@@ -7,6 +7,8 @@ interface Ask {
   text: string;
   yes: string;
   onYes: () => void;
+  /** A second way to go ahead, e.g. "Keep saved copy" (shown between Cancel and yes). */
+  alt?: { label: string; onClick: () => void };
 }
 
 const listeners = new Set<(a: Ask | null) => void>();
@@ -30,6 +32,18 @@ export function ConfirmSheet() {
         <p class="sheet-text">{ask.text}</p>
         <div class="sheet-buttons">
           <button type="button" class="btn" onClick={() => setAsk(null)}>Cancel</button>
+          {ask.alt && (
+            <button
+              type="button"
+              class="btn"
+              onClick={() => {
+                setAsk(null);
+                ask.alt!.onClick();
+              }}
+            >
+              {ask.alt.label}
+            </button>
+          )}
           <button
             type="button"
             class="btn primary"

@@ -6,6 +6,7 @@ import { fixtureTransport } from '../testing/fixtures';
 import { _testing, fetchRaw, getPage, useSavedPages, type RawResponse } from '../qq/fetcher';
 import { memorySaver, setSaver, type MemorySaver } from './native';
 import { allSaved, resetSavedForTest, savedStory } from './store';
+import { inLibrary, libraryEntries } from '../library/store';
 import { cancelSaving, deleteSaved, getNewChapters, pauseSaving, resumeOnStart, resumeSaving, saveStory, savedPagesHooks } from './save';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
@@ -192,26 +193,54 @@ describe('Save one chapter, Get new chapters, Library (step 2.5)', () => {
     expect(Object.keys(savedStory(STORY)!.posts)).toHaveLength(21);
   });
 
-  it('Library lists saved stories with size; delete and delete all ask first', async () => {
+  it('Library lists saved stories with size; removing asks, and "Delete it too" deletes the saved copy', async () => {
+    await saveStory(STORY, false);
+    await done();
+    expect(inLibrary(STORY)).toBe(true); // saving put it in the Library
+    location.hash = '#/library';
+    render(<App />);
+    const row = (await screen.findByText('Reaching for home (Exalted SI/Halo)')).closest('li')!;
+    expect(row.textContent).toContain('22 of 22 ch');
+    expect(row.textContent).toMatch(/⬇ Saved · 22 of 22 ch · [\d.]+ (KB|MB)/);
+    fireEvent.click(within(row).getByRole('button', { name: /Remove .* from Library/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete it too' }));
+    await screen.findByText('Start your Library');
+    await waitFor(() => expect(mem.files.size).toBe(0));
+    expect(allSaved()).toHaveLength(0);
+    expect(libraryEntries()).toEqual([]);
+  });
+
+  it('Library: "Keep saved copy" takes the story out but keeps it readable offline', async () => {
     await saveStory(STORY, false);
     await done();
     location.hash = '#/library';
     render(<App />);
     const row = (await screen.findByText('Reaching for home (Exalted SI/Halo)')).closest('li')!;
-    expect(row.textContent).toContain('22 of 22 ch');
-    expect(row.textContent).toMatch(/\d+ (KB|MB)/);
-    fireEvent.click(within(row).getByRole('button', { name: /Delete saved copy/ }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
-    await screen.findByText('Nothing saved yet');
-    expect(mem.files.size).toBe(0);
-    expect(allSaved()).toHaveLength(0);
+    fireEvent.click(within(row).getByRole('button', { name: /Remove .* from Library/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Keep saved copy' }));
+    await screen.findByText('Start your Library');
+    expect(allSaved()).toHaveLength(1);
+    expect(mem.files.size).toBeGreaterThan(0);
+    // "Delete all saved" is still there for the hidden copy, and then nothing is left of the story.
+    fireEvent.click(screen.getByRole('button', { name: 'Delete all saved' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete all' }));
+    await waitFor(() => expect(allSaved()).toHaveLength(0));
+    expect(libraryEntries()).toEqual([]);
   });
 
-  it('Library: empty explains how to save', async () => {
+  it('Delete all saved keeps every story in the Library, even ones saved before the Library list existed', async () => {
+    await saveStory(STORY, false);
+    await done();
+    localStorage.removeItem('qq.library'); // as if saved with version 0.6
     location.hash = '#/library';
     render(<App />);
-    await screen.findByText('Nothing saved yet');
-    expect(screen.getByText(/Save whole story/)).toBeTruthy();
+    await screen.findByText('Reaching for home (Exalted SI/Halo)');
+    fireEvent.click(screen.getByRole('button', { name: 'Delete all saved' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete all' }));
+    await waitFor(() => expect(allSaved()).toHaveLength(0));
+    const row = (await screen.findByText('Reaching for home (Exalted SI/Halo)')).closest('li')!;
+    expect(row.textContent).not.toContain('Saved');
+    expect(inLibrary(STORY)).toBe(true);
   });
 
   it('while saving, Library shows progress with Pause and Cancel', async () => {
@@ -232,7 +261,10 @@ describe('Save one chapter, Get new chapters, Library (step 2.5)', () => {
     await screen.findByRole('button', { name: 'Resume' });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Stop and delete' }));
-    await screen.findByText('Nothing saved yet');
+    // The saved copy is gone; the story stays in the Library.
+    await screen.findByText('Not started');
+    expect(screen.queryByRole('progressbar')).toBeNull();
+    expect(allSaved()).toHaveLength(0);
   });
 });
 

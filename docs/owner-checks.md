@@ -91,8 +91,8 @@ Rows #59–#68.
 - #62 Press Home while saving: the notification keeps counting and ends with
   "Saved …". (If it stops: Settings → Apps → QQ Reader → Battery saver →
   No restrictions, then try again.)
-- #63 Library: the story shows with its size; tap it to open its chapters
-  (⬇ marks on saved ones).
+- #63 Library: the story shows with "⬇ Saved" and its size; "Chapters"
+  opens its chapters (⬇ marks on saved ones). (Changed in step 3.1.)
 - #64 Airplane mode on: saved chapters, Previous / Next and the chapter
   list open; an unsaved thread says it isn't saved.
 - #65 "Include pictures" on: pictures in saved chapters show offline.
@@ -100,6 +100,14 @@ Rows #59–#68.
 - #67 Get new chapters on a story that has new ones: they are saved.
 - #68 Delete a saved story, then Delete all saved: they go; reading spots
   and bookmarks stay.
+
+Step 3.1 (Library list, not yet in a version):
+- #69 A story's chapter list: "+ Add to Library" turns into "✓ In Library";
+  the story shows in the Library tab. Tap ✓ again: it leaves.
+- #70 Library card: after reading a bit, it says "Continue · <chapter>";
+  tapping the card opens that spot.
+- #71 🗑 on a saved story: "Keep saved copy" (story leaves, still readable
+  offline) and "Delete it too" (gone, size drops).
 
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6).
 Remind again before Phase 3 ends.

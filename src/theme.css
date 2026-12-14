@@ -878,6 +878,7 @@ body {
 }
 .sheet-buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
 }
@@ -1643,4 +1644,38 @@ select.sf-input[multiple] {
     order: 2;
     margin-left: auto;
   }
+}
+
+/* Library list (step 3.1) */
+.library-spot {
+  font-size: 0.9rem;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.library-spot.muted {
+  color: var(--text-muted);
+}
+.saved-badge {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8rem;
+}
+.library-row .saved-tools.save-actions {
+  justify-content: flex-start;
+}
+.library-row .save-actions .icon-btn {
+  margin-left: auto;
+}
+.library-toggle.on {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.library-row a.btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }

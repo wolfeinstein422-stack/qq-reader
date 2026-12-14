@@ -28,12 +28,23 @@ test('save whole story, then the Library: everything fits and is big enough to t
     return main.scrollWidth > main.clientWidth + 1;
   });
   expect(sideways, 'Library scrolls sideways').toBe(false);
-  for (const b of [row.getByRole('button', { name: 'Get new chapters' }), row.getByRole('button', { name: /Delete saved copy/ }), page.getByRole('button', { name: 'Delete all saved' })]) {
+  for (const b of [row.getByRole('button', { name: 'Get new chapters' }), row.getByRole('button', { name: /Remove .* from Library/ }), page.getByRole('button', { name: 'Delete all saved' })]) {
     const box = (await b.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(40);
     expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
   }
+  expect(await row.getByRole('link', { name: 'Chapters' }).evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('none');
   if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-library.png' });
+  // Removing a saved story offers three choices; all fit on the screen and are big enough to tap.
+  await row.getByRole('button', { name: /Remove .* from Library/ }).tap();
+  for (const name of ['Cancel', 'Keep saved copy', 'Delete it too']) {
+    const box = (await page.getByRole('button', { name }).boundingBox())!;
+    expect(box.height).toBeGreaterThanOrEqual(40);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-library-remove.png' });
+  await page.getByRole('button', { name: 'Cancel' }).tap();
   expect(errors).toEqual([]);
 });
 

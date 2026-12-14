@@ -12,7 +12,7 @@ Status: **pending** · **in progress** · **completed**
 Goal: keep track of stories and know when something new is posted.
 | # | Step | Status |
 |---|------|--------|
-| 3.1 | Library list: add / remove stories (next to the saved-for-offline list) | pending |
+| 3.1 | Library list: add / remove stories (one list with saved stories) | completed |
 | 3.2 | Watched threads from the owner's QQ account | pending |
 | 3.3 | Mark thread read; badge when new replies exist since last viewed | pending |
 | 3.4 | Reading history list | pending |

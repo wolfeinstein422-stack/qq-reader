@@ -261,6 +261,12 @@ Format: **date · decision.** Why.
   must-fix, 6 should-fix, all fixed (docs/steps/2.5-offline.md). On the
   phone the saved-story list is a file, not app storage.
 
+- **2026-12-14 · Library is one list (step 3.1).** Owner approved the v0.6
+  Library screen and chose one list (followed + saved stories together)
+  over two sections. Saving a story adds it to the Library; removing a
+  saved story asks whether to keep the saved copy. Cards show the chapter
+  name, not "ch 12 of 22" (the total needs QQ pages).
+
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
 - Capacitor Android setup and SystemBars options: capacitorjs.com docs and the
@@ -280,3 +286,4 @@ Format: **date · decision.** Why.
 - `docs/steps/2.3-reading-settings.md`: text settings, Settings page, hide pictures/spoilers, bottom menu.
 - `docs/steps/2.4-find-in-page.md`: find a word in the page.
 - `docs/steps/2.5-offline.md`: saving stories for offline reading, background saver, permissions.
+- `docs/steps/3.1-library.md`: Library list, Add to Library button.
