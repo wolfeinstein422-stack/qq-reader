@@ -109,7 +109,9 @@ jobs:
           VERSION=$(node -p "require('./package.json').version")
           perms=$("$BT/aapt2" dump permissions "$APK" | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | sort)
           echo "$perms" | grep -qx android.permission.INTERNET || { echo "::error title=Permission check could not read the APK::INTERNET permission not found in: $perms"; exit 1; }
-          unexpected=$(echo "$perms" | grep -vx -e android.permission.INTERNET -e app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION || true)
+          # Offline saving (step 2.5) adds FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC and POST_NOTIFICATIONS.
+          unexpected=$(echo "$perms" | grep -vx -e android.permission.INTERNET -e app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION \
+            -e android.permission.FOREGROUND_SERVICE -e android.permission.FOREGROUND_SERVICE_DATA_SYNC -e android.permission.POST_NOTIFICATIONS || true)
           if [ -n "$unexpected" ]; then
             echo "::error title=Unexpected permissions::$(echo $unexpected)"; exit 1
           fi

@@ -36,19 +36,26 @@ def xml():
         nodes += '<node text="Settings" content-desc="" bounds="[40,300][600,360]"/>'
     bw = w // 4
     # Practice build (reading a chapter): the bottom menu is hidden until a tap on the text.
-    reading_hidden = st.get('practice') and not st.get('bars') and not E('FAKE_MENU_ALWAYS')
+    page = st.get('page', 'reader')  # practice build: reader, chapters (its chapter list) or tab
+    reading_hidden = st.get('practice') and page == 'reader' and not st.get('bars') and not E('FAKE_MENU_ALWAYS')
+    if st.get('practice') and page == 'reader' and st.get('bars'):
+        nodes += '<node text="" content-desc="Chapter list" bounds="[940,190][1040,290]"/>'
+    if st.get('practice') and page == 'chapters':
+        nodes += '<node text="⬇ Save whole story" content-desc="" bounds="[40,600][600,680]"/>'
+    if st.get('practice') and st['tab'] == 'Library' and st.get('saved') and page == 'tab':
+        nodes += '<node text="Reaching for home (Exalted SI/Halo)" content-desc="" bounds="[40,400][1000,460]"/>'
     for i, t in ([] if reading_hidden else enumerate(TABS)):
         box = f'[{i*bw},{h-140}][{i*bw+bw},{h}]'
         if E('FAKE_DUP'):  # button node plus its text child, as real WebViews report
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
         else:
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"/>'
-    if st.get('practice') and not E('FAKE_LONG_BROKEN'):  # chapter lines start just right of the page margin
+    if st.get('practice') and page == 'reader' and not E('FAKE_LONG_BROKEN'):  # chapter lines start just right of the page margin
         lx = left + 120
         nodes += f'<node text="A long line of chapter text that goes on and on." content-desc="" bounds="[{lx},1000][{w-40},1060]"/>'
         # Lines above or below the screen are listed too, with an empty box at the edge (as real WebViews do).
         nodes += '<node text="An off-screen line of the chapter that is listed anyway." content-desc="" bounds="[0,0][0,0]"/>'
-    if st.get('practice') and not E('FAKE_LONG_BROKEN') and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
+    if st.get('practice') and page == 'reader' and not E('FAKE_LONG_BROKEN') and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
         nodes += '<node text="Chapter 1 — The Welcoming Party" content-desc="" bounds="[40,200][1000,260]"/>'
     return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{rot}\"><node text=\"\" bounds=\"[{left},0][{w},{h}]\">{nodes}</node></hierarchy>"
 if a[:2] == ['exec-out', 'screencap'] and E('FAKE_NO_SCREENSHOT'): sys.exit()
@@ -80,7 +87,19 @@ if a[0] == 'shell':
     elif c.startswith('getprop'): print('14')
     elif c.startswith('dumpsys package'):
         print('  requested permissions:\n    android.permission.INTERNET\n    app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION' + E('FAKE_PERM', '') + '\n  install permissions:\n')
-    elif c.startswith('dumpsys activity services'): print(E('FAKE_SERVICES', '  (nothing)'))
+    elif c.startswith('dumpsys activity services'):
+        if st.get('saving') and E('FAKE_SAVER_LEFT'): print('  * ServiceRecord{77 u0 app.qqreader.reader/.offline.SaveService}')
+        else: print(E('FAKE_SERVICES', '  (nothing)'))
+    elif c.startswith('dumpsys notification'):
+        # Saving: "Saving …" for two looks, then "Saved …" (never, with FAKE_SAVE_STUCK).
+        n = st.get('saving', 0)
+        if n:
+            done = n > 2 and not E('FAKE_SAVE_STUCK')
+            title = 'Saved Reaching for home (Exalted SI/Halo)' if done else 'Saving Reaching for home (Exalted SI/Halo)'
+            print(f'  NotificationRecord(0x1: pkg=app.qqreader.reader user=UserHandle{{0}} id=4101\n      android.title=String ({title})')
+            st['saving'] = n + 1
+            if done: st['saved'] = True
+        print('  NotificationRecord(0x2: pkg=com.android.systemui id=1\n      android.title=String (Saving screenshot)')
     elif c.startswith('dumpsys meminfo'): print('  TOTAL PSS:   123456   TOTAL RSS: 1')
     elif c.startswith('rm -f /sdcard/ui.xml'): st['ui'] = False
     elif c.startswith('uiautomator dump'):
@@ -100,7 +119,11 @@ if a[0] == 'shell':
             save(); sys.exit()
         w = 2400 if (st['rot'] and not E('FAKE_NO_ROTATE')) else 1080
         cut = 80 if (st['rot'] and E('FAKE_CUTOUT')) else 0  # sideways, the app starts right of the camera hole
-        if st.get('practice') and x < cut:
+        if st.get('practice') and st.get('page', 'reader') == 'reader' and st.get('bars') and x >= 940 and 190 <= y <= 290:
+            st['page'] = 'chapters'
+        elif st.get('practice') and st.get('page') == 'chapters' and 600 <= y <= 680 and x <= 600:
+            if not E('FAKE_NO_SAVE'): st['saving'] = 1
+        elif st.get('practice') and x < cut:
             pass  # tapped the camera-hole strip, outside the app
         elif st.get('practice') and x < cut + 120:  # tap in the reading page's margin (lines start at cut + 120)
             if not E('FAKE_TAP_IGNORED'): st['bars'] = not st.get('bars')
@@ -109,6 +132,7 @@ if a[0] == 'shell':
             if not E('FAKE_SETTINGS_STUCK'): st['side'] = False; st['hist'].append(st['tab']); st['tab'] = 'Settings'
         elif y > 900 and not E('FAKE_STUCK'):
             st['hist'].append(st['tab']); st['tab'] = TABS[min(x // (w // 4), 3)]
+            if st.get('practice'): st['page'] = 'tab'
     elif 'KEYCODE_BACK' in c and st['hist']: st['tab'] = st['hist'].pop()
     elif 'KEYCODE_BACK' in c:  # first page: app tucked away, or closed if FAKE_BACK_CLOSES
         if E('FAKE_BACK_CLOSES'): st['closed'] = True; st['tab'] = 'Forums'
@@ -116,5 +140,5 @@ if a[0] == 'shell':
     elif 'KEYCODE_HOME' in c: st['bg'] = True
     elif 'user_rotation 1' in c: st['rot'] = 1
     elif 'user_rotation 0' in c: st['rot'] = 0
-    elif c.startswith('am force-stop'): st['tab'] = 'Forums'; st['hist'] = []
+    elif c.startswith('am force-stop'): st['tab'] = 'Forums'; st['hist'] = []; st['page'] = 'reader'; st['bars'] = False
     save()

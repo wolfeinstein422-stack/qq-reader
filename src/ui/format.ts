@@ -39,3 +39,10 @@ export function savedLabel(ms: number, nowMs = Date.now()): string {
   const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
   return `${d.getDate()} ${month}${d.getFullYear() === new Date(nowMs).getFullYear() ? '' : ` ${d.getFullYear()}`}`;
 }
+
+/** "80 KB", "3.1 MB". */
+export function sizeLabel(bytes: number): string {
+  if (bytes < 1000 * 1000) return `${Math.max(1, Math.round(bytes / 1000))} KB`;
+  const mb = bytes / (1000 * 1000);
+  return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+}

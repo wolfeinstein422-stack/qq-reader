@@ -148,5 +148,25 @@ class CrashCheck(unittest.TestCase):
         self.assertFails('app stopped while waiting for menu after flinging', 'practice.apk', FAKE_LONG_CRASH='1')
 
 
+    # 10. Saving a story in the background (practice build)
+    def test_saving_passes(self):
+        code, out = run_check('practice.apk')
+        self.assertEqual(code, 0, out)
+        self.assertIn('saving finished in the background', out)
+
+    def test_saving_without_notification_fails(self):
+        self.assertFails('saving: timed out waiting for the saving notification', 'practice.apk', FAKE_NO_SAVE='1')
+
+    def test_saving_never_finishing_fails(self):
+        self.assertFails('saving: timed out waiting for saving to finish', 'practice.apk', FAKE_SAVE_STUCK='1')
+
+    def test_saver_left_running_fails(self):
+        self.assertFails('saving: the saver is still running', 'practice.apk', FAKE_SAVER_LEFT='1')
+
+    def test_other_apps_saving_notification_is_ignored(self):
+        # The pretend phone's own "Saving screenshot" note must not count as ours.
+        self.assertFails('saving: timed out waiting for the saving notification', 'practice.apk', FAKE_NO_SAVE='1')
+
+
 if __name__ == '__main__':
     unittest.main()

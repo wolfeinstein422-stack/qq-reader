@@ -26,11 +26,22 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Saves stories for offline reading in the background, with a progress notification. -->
+        <service
+            android:name=".offline.SaveService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Offline saving (owner's choice, 14 Dec 2026): keep saving in the background with a
+         progress notification. Used only while a story is being saved. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- The login add-on's library asks for these for web pages that want them.
          Logging in to QQ needs none of them, so they are removed. -->

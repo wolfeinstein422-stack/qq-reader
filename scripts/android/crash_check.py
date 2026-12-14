@@ -24,6 +24,10 @@ PKG = 'app.qqreader.reader'
 TABS = ['Forums', 'Library', 'History', 'Account']
 ALLOWED_PERMISSIONS = {
     'android.permission.INTERNET',
+    # Offline saving (step 2.5): keeps saving in the background with a progress notification.
+    'android.permission.FOREGROUND_SERVICE',
+    'android.permission.FOREGROUND_SERVICE_DATA_SYNC',
+    'android.permission.POST_NOTIFICATIONS',
     # Private permission added by Android's support library; only this app can use it.
     f'{PKG}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION',
 }
@@ -335,6 +339,83 @@ def long_chapter(practice_apk: str) -> None:
             problem(f'memory use high: {kb // 1024} MB with the long chapter open')
 
 
+def our_services() -> list[str]:
+    """This app's own background services that are running. The page renderer
+    (org.chromium.*) runs under the app's name only while the app is open."""
+    records = re.findall(r'ServiceRecord\{[^}]*\}', sh(f'dumpsys activity services {PKG}'))
+    ours = []
+    for rec in records:
+        m = re.search(r' u\d+ ([\w.]+)/([^\s}]+)', rec)
+        if not m:
+            problem(f'could not read a service record: {rec[:120]}')
+        elif m.group(1) == PKG and not m.group(2).startswith('org.chromium.'):
+            ours.append(f'{m.group(1)}/{m.group(2)}')
+    return ours
+
+
+SAVE_STORY = '⬇ Save whole story'
+SAVED_TITLE = 'Reaching for home (Exalted SI/Halo)'  # the practice build's story
+
+
+def our_notification(start: str) -> bool:
+    """True if one of this app's notifications has a title starting with `start`."""
+    dump = sh('dumpsys notification --noredact', timeout=60)
+    return any(f'pkg={PKG}' in rec and re.search(r'android\.title=String \(' + re.escape(start), rec)
+               for rec in dump.split('NotificationRecord('))
+
+
+def wait_note(start: str, what: str, timeout: float) -> bool:
+    end = time.time() + timeout
+    tries = 0
+    while True:
+        if our_notification(start):
+            return True
+        tries += 1
+        if time.time() >= end or (os.environ.get('CRASH_CHECK_NO_WAIT') and tries >= 4):
+            break
+        pause(2)
+    problem(f'saving: timed out waiting for {what}')
+    screenshot('timeout-' + re.sub(r'\W+', '-', what))
+    return False
+
+
+def offline_saving() -> None:
+    """10. Save whole story, from the practice build's chapter list. There the
+    phone's saver makes up each page (about 3 seconds each) instead of asking
+    QQ. Fails if the app crashes, no notification shows, saving doesn't finish
+    with the app in the background, the saver keeps running afterwards, or
+    the story isn't in the Library."""
+    sh(f'pm grant {PKG} android.permission.POST_NOTIFICATIONS')
+    sh(f'am force-stop {PKG}')
+    launch()
+    # Reopens where reading stopped (deep in the chapter), so look for its lines rather than its heading.
+    if wait_for(lambda n: any(len(x[0]) > 30 for x in n), 'the chapter to open again (saving)', timeout=90) is None:
+        return
+    tap_text()  # brings back the header with its Chapter list button
+    if wait_for(lambda n: any(x[0] == 'Chapter list' for x in n), 'Chapter list button (saving)', 30) is None:
+        return
+    tap_label('Chapter list')
+    if wait_for(lambda n: any(x[0] == SAVE_STORY for x in n), 'Save whole story button', 60) is None:
+        return
+    tap_label(SAVE_STORY)
+    t0 = time.time()
+    if not wait_note('Saving', 'the saving notification', 60):
+        return
+    screenshot('saving')
+    sh('input keyevent KEYCODE_HOME')  # saving goes on with the app in the background
+    if not wait_note('Saved', 'saving to finish with the app in the background', 240):
+        return
+    print(f'  saving finished in the background in {time.time() - t0:.0f}s', flush=True)
+    pause(3)
+    left = our_services()
+    if left:
+        problem(f'saving: the saver is still running after saving finished: {left}')
+    launch()
+    tap_tab('Library')
+    if wait_for(lambda n: page_is('Library')(n) and any(SAVED_TITLE in x[0] for x in n), 'saved story in the Library', 30):
+        screenshot('library-saved')
+
+
 def launch() -> None:
     sh(f'am start -W -n {PKG}/.MainActivity', timeout=90)
 
@@ -457,14 +538,7 @@ def main() -> int:
         problem(f'background jobs scheduled: {jobs[:3]}')
     # Only services that belong to this app count; the page renderer
     # (org.chromium.*) runs under the app's name only while the app is open.
-    records = re.findall(r'ServiceRecord\{[^}]*\}', sh(f'dumpsys activity services {PKG}'))
-    ours = []
-    for rec in records:
-        m = re.search(r' u\d+ ([\w.]+)/([^\s}]+)', rec)
-        if not m:
-            problem(f'could not read a service record: {rec[:120]}')
-        elif m.group(1) == PKG and not m.group(2).startswith('org.chromium.'):
-            ours.append(f'{m.group(1)}/{m.group(2)}')
+    ours = our_services()
     if ours:
         problem(f'a background service is running after leaving the app: {ours}')
     mem = re.search(r'TOTAL PSS:\s+(\d+)|TOTAL\s+(\d+)', sh(f'dumpsys meminfo {PKG}'))
@@ -477,6 +551,8 @@ def main() -> int:
     # 9. Very long chapter (practice build)
     if len(sys.argv) > 2:
         long_chapter(sys.argv[2])
+        # 10. Saving a story for offline reading, in the background (practice build)
+        offline_saving()
 
     return finish()
 
@@ -523,7 +599,7 @@ def report() -> int:
         print(f'✘ Crash check found {len(problems)} problem(s)')
         return 1
     print('✔ Crash check passed: all pages, Back, rotation, offline, background, fast taps'
-          + (', very long chapter' if len(sys.argv) > 2 else '') + ' — no crashes or freezes')
+          + (', saving a story in the background, very long chapter' if len(sys.argv) > 2 else '') + ' — no crashes or freezes')
     return 0
 
 
@@ -543,7 +619,7 @@ def attempt() -> int:
 # Problems that are never excused by a Play Services restart.
 REAL_FAULTS = ('crash/freeze', 'page error', "QQ Reader isn't responding", 'unexpected permissions',
                'background service', 'could not read a service', 'Back on the first page', 'memory use high',
-               'long chapter')
+               'long chapter', 'saving')
 
 
 def reset() -> None:

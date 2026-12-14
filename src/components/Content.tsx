@@ -5,6 +5,14 @@ import type { JSX } from 'preact';
 import type { CNode, Content as ContentData } from '../qq/content';
 import { go } from '../navigate';
 import { useSetting } from '../settings';
+import { savedPicture } from '../offline/store';
+import { getSaver } from '../offline/native';
+
+/** A picture saved for offline reading is shown from the phone. */
+function pictureSrc(src: string): string {
+  const file = savedPicture(src);
+  return (file && getSaver().fileUrl(file)) || src;
+}
 
 // Spoilers and pictures follow the Settings page (folded / always open / hidden;
 // pictures shown or tap to show). Only these small pieces redraw when a setting
@@ -61,7 +69,7 @@ function Picture({ src, alt }: { src: string; alt: string }) {
       </button>
     );
   }
-  return <img class="c-img" src={src} alt={alt || 'Picture'} loading="lazy" decoding="async" referrerpolicy="no-referrer" />;
+  return <img class="c-img" src={pictureSrc(src)} alt={alt || 'Picture'} loading="lazy" decoding="async" referrerpolicy="no-referrer" />;
 }
 
 function hostOf(href: string) {
@@ -125,7 +133,7 @@ function node(n: CNode, key: number): JSX.Element | string {
       );
     case 'img':
       return n.smilie ? (
-        <img key={key} class="c-smilie" src={n.src} alt={n.alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        <img key={key} class="c-smilie" src={pictureSrc(n.src)} alt={n.alt} loading="lazy" decoding="async" referrerpolicy="no-referrer" />
       ) : (
         <Picture key={key} src={n.src} alt={n.alt} />
       );

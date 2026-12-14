@@ -11,6 +11,8 @@ import { ParagraphSheet, copyText } from '../components/ParagraphSheet';
 import { showNote } from '../auth';
 import { go } from '../navigate';
 import { useQQ } from '../useQQ';
+import { savedPost } from '../offline/store';
+import { SaveChapterButton } from '../components/SaveButtons';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
@@ -26,19 +28,36 @@ interface Loaded {
   page: ChapterPage;
   /** QQ reader page it came from, or undefined if it came from a thread page. */
   r?: number;
+  /** The page as loaded, for "Save chapter" (no new request needed). */
+  raw: { url: string; html: string; saved?: boolean };
 }
+
+/** Reader page number in a QQ reader address, if it is one. */
+const readerPageOf = (url: string) => (/\/reader\/(?:page-(\d+))?\/?$/.exec(new URL(url).pathname) ? Number(/page-(\d+)/.exec(url)?.[1] ?? 1) : undefined);
 
 /**
  * Finds the chapter: first on the QQ reader page the address names (several
  * chapters per request), else on the thread page that holds the post.
  */
 async function findChapter(route: ReadRoute, fresh: boolean): Promise<Loaded> {
+  // Saved for offline reading: straight from the phone (pull to refresh still asks QQ).
+  const saved = savedPost(route.post);
+  if (saved && !fresh) {
+    try {
+      const p = await getPage(saved);
+      const page = parseChapterPage(p.doc, p.url);
+      const chapter = page.posts.find((x) => x.id === route.post);
+      if (chapter) return { chapter, page, r: readerPageOf(saved), raw: { url: saved, html: p.html, saved: true } };
+    } catch {
+      // Saved copy unreadable: load it from QQ as usual.
+    }
+  }
   if (route.r) {
     try {
       const p = await getPage(readerPath(route.id, route.r), { fresh });
       const page = parseChapterPage(p.doc, p.url);
       const chapter = page.posts.find((x) => x.id === route.post);
-      if (chapter) return { chapter, page, r: route.r };
+      if (chapter) return { chapter, page, r: route.r, raw: { url: p.url, html: p.html, saved: p.saved } };
     } catch (e) {
       // A missing reader page is fine (the thread page is tried next); no connection is not.
       if (!(e instanceof QQError) || e.kind !== 'notfound') throw e;
@@ -49,7 +68,7 @@ async function findChapter(route: ReadRoute, fresh: boolean): Promise<Loaded> {
   const page = parseChapterPage(p.doc, p.url);
   const chapter = page.posts.find((x) => x.id === route.post);
   if (!chapter) throw new QQError("This chapter wasn't found on QQ. It may have been moved or deleted.", 'notfound');
-  return { chapter, page };
+  return { chapter, page, raw: { url: p.url, html: p.html, saved: p.saved } };
 }
 
 /** Address of the chapter before or after, on the same kind of page if possible. */
@@ -288,6 +307,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
               {c.author}
               {c.when && <> · {timeLabel(c.when)}</>}
             </p>
+            {data && <SaveChapterButton thread={id} post={route.post} raw={data.raw} />}
             <div
               class="chapter-text"
               ref={textRef}

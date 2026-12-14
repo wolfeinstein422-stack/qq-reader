@@ -12,6 +12,8 @@ import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
 import { Loading, Problem } from '../components/Status';
 import { PageButtons } from '../components/PageButtons';
+import { SaveStoryPanel } from '../components/SaveButtons';
+import { useSavedStory } from '../offline/store';
 
 type ChaptersRoute = Extract<Route, { kind: 'chapters' }>;
 
@@ -54,6 +56,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
   const reading = useReading(route.id);
   const marks = useBookmarks(route.id);
   const spot = reading.spot;
+  const saved = useSavedStory(route.id);
   // Continue: the saved spot, or the next chapter once that one was read to the end.
   let cont: { href: string; title: string; pct: number; next?: boolean } | null = spot ? { href: placeHash(spot), title: spot.chapter, pct: spot.pct } : null;
   if (spot && data && spot.pct >= 100) {
@@ -100,6 +103,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
               </dl>
             )}
             <a class="btn small story-thread" href={threadHash(id)} onClick={open(threadHash(id))}>Open thread</a>
+            <SaveStoryPanel thread={id} />
           </div>
 
           {data.groups.length > 1 && (
@@ -139,6 +143,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
                     </a>
                     {here && <span class="chapter-mark here" role="img" title="Reading now" aria-label="Reading now">●</span>}
                     {done && <span class="chapter-mark done" role="img" title="Read" aria-label="Read">✓</span>}
+                    {saved?.posts[c.post] && <span class="chapter-mark saved" role="img" title="Saved for offline" aria-label="Saved for offline">⬇</span>}
                   </li>
                 );
               })}

@@ -27,6 +27,30 @@ export interface QQPage {
   /** Final address after QQ's redirects. */
   url: string;
   doc: Document;
+  /** The page as QQ sent it (kept when a story is saved for offline reading). */
+  html: string;
+  /** True if it came from the pages saved for offline reading. */
+  saved?: boolean;
+}
+
+/**
+ * Pages saved for offline reading (step 2.5, see offline/). Chapters are read
+ * from the saved copy first (no request needed); any other saved page is used
+ * only when QQ can't be reached.
+ */
+export interface SavedPages {
+  /** A saved chapter page to use instead of asking QQ. */
+  first(url: string): Promise<{ url: string; html: string } | null>;
+  /** Any saved copy of this page, for when there's no connection. */
+  fallback(url: string): Promise<{ url: string; html: string } | null>;
+  /** A saved page was loaded again from QQ (pull to refresh): keep the newer copy. */
+  refreshed(url: string, html: string): void;
+  /** Waits until the background saver's last request was at least a second ago, then counts this one. */
+  gate?(): Promise<void>;
+}
+let savedPages: SavedPages | null = null;
+export function useSavedPages(s: SavedPages | null): void {
+  savedPages = s;
 }
 
 // On the phone, Android makes the request (with the QQ login, and no browser
@@ -69,11 +93,23 @@ function politely<T>(job: () => Promise<T>): Promise<T> {
   const run = queue.then(async () => {
     const wait = lastStart + minGapMs - now();
     if (wait > 0) await sleep(wait);
+    // Shared with the background saver, so both together stay at about one request a second.
+    if (savedPages?.gate) await savedPages.gate().catch(() => undefined);
     lastStart = now();
     return job();
   });
   queue = run.catch(() => undefined);
   return run;
+}
+
+/** One request through the same polite queue, with no checks (used by the offline saver in the browser preview and tests). */
+export function fetchRaw(url: string): Promise<RawResponse> {
+  return politely(() => transport(url));
+}
+
+/** The problem a QQ page shows instead of its content (log in, not found…), if any. */
+export function pageProblem(doc: Document): QQError | null {
+  return errorFromPage(doc, 200);
 }
 
 // Recently seen pages (the page text, not the drawn page), newest last.
@@ -92,9 +128,9 @@ function remember(key: string, r: RawResponse) {
   while (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value!);
 }
 
-function toPage(url: string, body: string): QQPage {
+function toPage(url: string, body: string, saved?: boolean): QQPage {
   const doc = new DOMParser().parseFromString(body, 'text/html');
-  return { url, doc };
+  return saved ? { url, doc, html: body, saved } : { url, doc, html: body };
 }
 
 function errorFromPage(doc: Document, status: number): QQError | null {
@@ -122,6 +158,10 @@ export async function getPage(pathOrUrl: string, opts: { fresh?: boolean } = {})
 
   const saved = cache.get(url);
   if (!opts.fresh && saved && now() - saved.at < CACHE_MS) return toPage(saved.url, saved.body);
+  if (!opts.fresh && savedPages) {
+    const s = await savedPages.first(url).catch(() => null);
+    if (s) return toPage(s.url, s.html, true);
+  }
 
   let pending = inFlight.get(url);
   if (!pending || opts.fresh) {
@@ -134,9 +174,9 @@ export async function getPage(pathOrUrl: string, opts: { fresh?: boolean } = {})
   try {
     r = await pending;
   } catch {
-    throw new QQError("Can't reach QQ. Check the internet connection and try again.", 'offline');
+    return offlineCopy(url);
   }
-  if (!r.status) throw new QQError("Can't reach QQ. Check the internet connection and try again.", 'offline');
+  if (!r.status) return offlineCopy(url);
 
   const page = toPage(qqUrl(r.url) ?? url, r.body);
   if (page.doc.documentElement.getAttribute('data-app') !== null || page.doc.querySelector('html#XF')) {
@@ -147,8 +187,19 @@ export async function getPage(pathOrUrl: string, opts: { fresh?: boolean } = {})
   if (r.status >= 200 && r.status < 300) {
     remember(url, r);
     if (page.url !== url) remember(page.url, { ...r, url: page.url });
+    savedPages?.refreshed(url, r.body);
   }
   return page;
+}
+
+/** No connection: a saved copy if there is one, else the "no connection" problem. */
+async function offlineCopy(url: string): Promise<QQPage> {
+  const s = savedPages ? await savedPages.fallback(url).catch(() => null) : null;
+  if (s) return toPage(s.url, s.html, true);
+  throw new QQError(
+    savedPages ? "You're offline, and this page isn't saved on the phone. Stories saved from their chapter list can be read without internet." : "Can't reach QQ. Check the internet connection and try again.",
+    'offline',
+  );
 }
 
 export { QQ_ORIGIN };
