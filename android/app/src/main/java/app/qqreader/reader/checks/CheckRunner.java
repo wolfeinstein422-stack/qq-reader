@@ -91,100 +91,154 @@ public final class CheckRunner {
         }
     }
 
-    /** Runs one check. Returns the state afterwards (also saved). Only one check at a time. */
+    /** Guards every read-change-write of state.json (the check here, "seen" from the app). */
+    static final Object STATE_LOCK = new Object();
+
+    /** Runs one check. Returns the state afterwards (also saved). Only one check at a time; never throws. */
     public static JSONObject run(Context ctx, Stop stop) {
         synchronized (RUN_LOCK) {
-            File dir = dir(ctx);
-            JSONObject config = readJson(new File(dir, "config.json"));
-            JSONObject state = readJson(new File(dir, "state.json"));
-            long now = System.currentTimeMillis() / 1000;
-            String problem = "";
-            Map<String, Integer> storyNews = new LinkedHashMap<>();
-            Map<String, String> storyRoute = new HashMap<>();
-            List<String> threadNews = new ArrayList<>();
-            List<String> threadIds = new ArrayList<>();
-            String ua = config.optString("ua", "Mozilla/5.0 (Linux; Android) QQReader");
             try {
-                JSONObject stories = state.optJSONObject("stories");
-                if (stories == null) stories = new JSONObject();
-                JSONArray list = config.optJSONArray("stories");
-                JSONObject kept = new JSONObject();
-                int asked = 0;
-                for (int i = 0; list != null && i < list.length(); i++) {
-                    JSONObject s = list.optJSONObject(i);
-                    if (s == null) continue;
-                    String key = s.optString("key", "");
-                    String id = s.optString("id", "");
-                    if (!key.matches("\\d{1,12}") || !id.matches("[A-Za-z0-9_%-]*\\.?\\d{1,12}")) continue;
-                    JSONObject st = stories.optJSONObject(key);
-                    if (st == null) st = new JSONObject();
-                    kept.put(key, st);
-                    if (!s.optBoolean("alerts", true) || asked >= MAX_STORIES) continue;
-                    if (stop.stopped()) break;
-                    asked++;
-                    String body;
-                    try {
-                        body = fetch(QQ + "/threads/" + id + "/threadmarks.rss?threadmark_category=1", ua);
-                    } catch (IOException e) {
-                        problem = "No connection";
-                        break;
+                return runChecked(ctx, stop);
+            } catch (RuntimeException e) {
+                // e.g. Android's web part updating (no cookies for a moment): try again next time.
+                JSONObject s = new JSONObject();
+                try {
+                    synchronized (STATE_LOCK) {
+                        File f = new File(dir(ctx), "state.json");
+                        s = readJson(f);
+                        s.put("problem", "Check failed; will try again");
+                        writeFile(f, s.toString());
                     }
-                    if (body == null || !CheckLogic.isFeed(body)) continue; // gone, members only, or QQ busy: try next time
-                    List<CheckLogic.Chapter> feed = CheckLogic.parseFeed(body);
-                    long newest = CheckLogic.newest(feed);
-                    long known = st.optLong("newest", 0);
-                    st.put("checked", now);
-                    if (known == 0) {
-                        st.put("newest", newest); // first look: nothing counts as new
-                        continue;
-                    }
-                    List<CheckLogic.Chapter> fresh = CheckLogic.newSince(feed, known);
-                    if (fresh.isEmpty()) continue;
-                    st.put("newest", newest);
-                    st.put("fresh", st.optInt("fresh", 0) + fresh.size());
-                    st.put("latest", fresh.get(0).title);
-                    String title = s.optString("title", "");
-                    storyNews.put(title.isEmpty() ? "A story" : title, st.getInt("fresh"));
-                    storyRoute.put(title.isEmpty() ? "A story" : title, "#/threads/" + id + "/chapters");
+                } catch (JSONException | IOException | RuntimeException ignored) {
+                    // nothing more to do
                 }
-                state.put("stories", kept); // stories no longer in the Library are forgotten
+                return s;
+            }
+        }
+    }
 
-                if (config.optBoolean("watched", true) && !stop.stopped() && problem.isEmpty()) {
+    private static JSONObject runChecked(Context ctx, Stop stop) {
+        File dir = dir(ctx);
+        JSONObject config = readJson(new File(dir, "config.json"));
+        JSONObject before;
+        synchronized (STATE_LOCK) {
+            before = readJson(new File(dir, "state.json"));
+        }
+        long now = System.currentTimeMillis() / 1000;
+        String problem = "";
+        String ua = config.optString("ua", "Mozilla/5.0 (Linux; Android) QQReader");
+
+        // 1. Stories: fetch first (no lock held), remember what was found per story.
+        Map<String, Long> foundNewest = new HashMap<>(); // key → newest chapter time seen now
+        Map<String, Integer> foundCount = new HashMap<>(); // key → new chapters found now
+        Map<String, String> foundLatest = new HashMap<>();
+        Map<String, String> titles = new HashMap<>();
+        Map<String, String> ids = new HashMap<>();
+        Map<String, Boolean> alertsOn = new HashMap<>();
+        List<String> keys = new ArrayList<>();
+        JSONObject oldStories = before.optJSONObject("stories");
+        if (oldStories == null) oldStories = new JSONObject();
+        JSONArray list = config.optJSONArray("stories");
+        int asked = 0;
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject s = list.optJSONObject(i);
+            if (s == null) continue;
+            String key = s.optString("key", "");
+            String id = s.optString("id", "");
+            if (!key.matches("\\d{1,12}") || !id.matches("[A-Za-z0-9_%-]*\\.?\\d{1,12}") || ids.containsKey(key)) continue;
+            keys.add(key);
+            ids.put(key, id);
+            titles.put(key, s.optString("title", ""));
+            alertsOn.put(key, s.optBoolean("alerts", true));
+            if (!s.optBoolean("alerts", true) || asked >= MAX_STORIES || !problem.isEmpty() || stop.stopped()) continue;
+            asked++;
+            String body;
+            try {
+                body = fetch(QQ + "/threads/" + id + "/threadmarks.rss?threadmark_category=1", ua);
+            } catch (IOException e) {
+                problem = "No connection";
+                continue; // the rest keep their old state (see below)
+            }
+            if (body == null || !CheckLogic.isFeed(body)) continue; // gone, members only, or QQ busy: next time
+            List<CheckLogic.Chapter> feed = CheckLogic.parseFeed(body);
+            long newest = CheckLogic.newest(feed);
+            JSONObject old = oldStories.optJSONObject(key);
+            long known = old == null ? 0 : old.optLong("newest", 0);
+            foundNewest.put(key, Math.max(known, newest));
+            if (known == 0) continue; // first look: nothing counts as new
+            List<CheckLogic.Chapter> fresh = CheckLogic.newSince(feed, known);
+            if (fresh.isEmpty()) continue;
+            foundCount.put(key, fresh.size());
+            foundLatest.put(key, fresh.get(0).title);
+        }
+
+        // 2. Watched threads (one page).
+        List<CheckLogic.Watched> watchedRows = null;
+        if (config.optBoolean("watched", true) && !stop.stopped() && problem.isEmpty()) {
+            try {
+                String page = fetch(QQ + "/watched/threads/?unread=0", ua);
+                if (page != null && CheckLogic.isLoginPage(page)) problem = "Logged out of QQ";
+                else if (page != null) watchedRows = CheckLogic.parseWatched(page);
+            } catch (IOException e) {
+                problem = "No connection";
+            }
+        }
+
+        // 3. Merge into the file as it is now (the app may have reset counts meanwhile).
+        Map<String, Integer> storyNews = new LinkedHashMap<>();
+        List<String> threadNews = new ArrayList<>();
+        List<String> threadIds = new ArrayList<>();
+        JSONObject state;
+        synchronized (STATE_LOCK) {
+            File f = new File(dir, "state.json");
+            state = readJson(f);
+            try {
+                JSONObject cur = state.optJSONObject("stories");
+                if (cur == null) cur = new JSONObject();
+                JSONObject kept = new JSONObject(); // stories no longer in the Library are forgotten
+                for (String key : keys) {
+                    JSONObject st = cur.optJSONObject(key);
+                    if (st == null) st = new JSONObject();
+                    if (foundNewest.containsKey(key)) {
+                        st.put("newest", Math.max(st.optLong("newest", 0), foundNewest.get(key)));
+                        st.put("checked", now);
+                    }
+                    Integer n = foundCount.get(key);
+                    if (n != null) {
+                        st.put("fresh", CheckLogic.addFresh(st.optInt("fresh", 0), n));
+                        st.put("latest", foundLatest.get(key));
+                        if (Boolean.TRUE.equals(alertsOn.get(key))) storyNews.put(key, st.getInt("fresh"));
+                    }
+                    kept.put(key, st);
+                }
+                state.put("stories", kept);
+
+                if (watchedRows != null) {
                     JSONObject w = state.optJSONObject("watched");
                     if (w == null) w = new JSONObject();
-                    try {
-                        String page = fetch(QQ + "/watched/threads/?unread=0", ua);
-                        if (page != null && CheckLogic.isLoginPage(page)) problem = "Logged out of QQ";
-                        else if (page != null) {
-                            long baseline = w.optLong("baseline", 0);
-                            if (baseline == 0) {
-                                w.put("baseline", now); // first look: only posts after now count
-                                baseline = now;
-                            }
-                            JSONObject alerted = w.optJSONObject("alerted");
-                            if (alerted == null) alerted = new JSONObject();
-                            Map<String, Long> seen = new HashMap<>();
-                            for (Iterator<String> it = alerted.keys(); it.hasNext();) {
-                                String k = it.next();
-                                seen.put(k, alerted.optLong(k));
-                            }
-                            for (CheckLogic.Watched row : CheckLogic.watchedNews(CheckLogic.parseWatched(page), seen, baseline)) {
-                                alerted.put(row.key, row.latest);
-                                threadNews.add(row.title);
-                                threadIds.add(row.id);
-                            }
-                            // Keep the list small: drop marks older than 60 days.
-                            for (Iterator<String> it = alerted.keys(); it.hasNext();) if (alerted.optLong(it.next()) < now - 60L * 86400) it.remove();
-                            w.put("alerted", alerted);
-                        }
-                    } catch (IOException e) {
-                        problem = "No connection";
+                    long baseline = w.optLong("baseline", 0);
+                    if (baseline == 0) baseline = now; // first look: only posts after now count
+                    JSONObject alertedJson = w.optJSONObject("alerted");
+                    Map<String, Long> alerted = new HashMap<>();
+                    for (Iterator<String> it = alertedJson == null ? null : alertedJson.keys(); it != null && it.hasNext();) {
+                        String k = it.next();
+                        alerted.put(k, alertedJson.optLong(k));
                     }
+                    for (CheckLogic.Watched row : CheckLogic.watchedNews(watchedRows, alerted, baseline)) {
+                        alerted.put(row.key, row.latest);
+                        threadNews.add(row.title);
+                        threadIds.add(row.id);
+                    }
+                    baseline = CheckLogic.pruneAlerted(alerted, baseline, now);
+                    JSONObject out = new JSONObject();
+                    for (Map.Entry<String, Long> e : alerted.entrySet()) out.put(e.getKey(), e.getValue());
+                    w.put("alerted", out);
+                    w.put("baseline", baseline);
                     state.put("watched", w);
                 }
                 state.put("lastRun", now);
                 state.put("problem", problem);
-                writeFile(new File(dir, "state.json"), state.toString());
+                writeFile(f, state.toString());
             } catch (JSONException | IOException e) {
                 try {
                     state.put("problem", "Couldn't save the check");
@@ -192,22 +246,22 @@ public final class CheckRunner {
                     // nothing more to do
                 }
             }
-            notifyNews(ctx, config.optBoolean("group", true), storyNews, storyRoute, threadNews, threadIds);
-            return state;
         }
+        notifyNews(ctx, config.optBoolean("group", true), storyNews, titles, ids, threadNews, threadIds);
+        return state;
     }
 
     /** A QQ page or feed as text, or null if QQ said no (not 2xx). IOException = no connection. */
     static String fetch(String address, String ua) throws IOException {
-        try {
-            SaveQueue.waitTurn();
-            Thread.sleep(EXTRA_GAP_MS);
-        } catch (InterruptedException e) {
-            throw new IOException("Interrupted");
-        }
         URL url = new URL(address);
         for (int hop = 0; hop < 5; hop++) {
-            if (!"https".equals(url.getProtocol()) || url.getHost() == null || !url.getHost().endsWith("questionablequesting.com")) return null;
+            if (!"https".equals(url.getProtocol()) || !CheckLogic.isQQHost(url.getHost())) return null;
+            try {
+                Thread.sleep(EXTRA_GAP_MS); // first the extra pause, then the shared gate counts the request
+                SaveQueue.waitTurn();
+            } catch (InterruptedException e) {
+                throw new IOException("Interrupted");
+            }
             HttpURLConnection c = (HttpURLConnection) url.openConnection();
             try {
                 c.setInstanceFollowRedirects(false);
@@ -267,7 +321,7 @@ public final class CheckRunner {
     private static PendingIntent open(Context ctx, String route, int code) {
         Intent i = ctx.getPackageManager().getLaunchIntentForPackage(ctx.getPackageName());
         if (i == null) i = new Intent();
-        i.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        i.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         i.putExtra(ChecksPlugin.ROUTE_EXTRA, route);
         return PendingIntent.getActivity(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
@@ -277,34 +331,41 @@ public final class CheckRunner {
         return b.setSmallIcon(android.R.drawable.stat_notify_chat).setAutoCancel(true).setOnlyAlertOnce(true);
     }
 
-    static void notifyNews(Context ctx, boolean group, Map<String, Integer> stories, Map<String, String> storyRoute, List<String> threads, List<String> threadIds) {
-        if (stories.isEmpty() && threads.isEmpty()) return;
+    static void notifyNews(Context ctx, boolean group, Map<String, Integer> storiesByKey, Map<String, String> titles, Map<String, String> ids,
+            List<String> threads, List<String> threadIds) {
+        if (storiesByKey.isEmpty() && threads.isEmpty()) return;
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        ensureChannel(ctx);
         try {
-            if (group || stories.size() + threads.size() == 1) {
-                CheckLogic.Note n = CheckLogic.grouped(stories, threads);
-                String route = stories.size() == 1 && threads.isEmpty() ? storyRoute.values().iterator().next()
-                    : stories.isEmpty() ? "#/library/watched" : "#/library";
+            ensureChannel(ctx);
+            Map<String, Integer> named = CheckLogic.namedStories(storiesByKey, titles);
+            if (group || storiesByKey.size() + threads.size() == 1) {
+                CheckLogic.Note n = CheckLogic.grouped(named, threads);
+                String route;
+                if (storiesByKey.size() == 1 && threads.isEmpty()) route = "#/threads/" + ids.get(storiesByKey.keySet().iterator().next()) + "/chapters";
+                else if (storiesByKey.isEmpty() && threads.size() == 1) route = "#/threads/" + threadIds.get(0) + "/latest";
+                else route = storiesByKey.isEmpty() ? "#/library/watched" : "#/library";
                 Notification.InboxStyle box = new Notification.InboxStyle();
                 for (String l : n.lines) box.addLine(l);
                 nm.notify(GROUP_NOTE_ID, builder(ctx).setContentTitle(n.title).setContentText(n.text).setStyle(box)
                     .setContentIntent(open(ctx, route, GROUP_NOTE_ID)).build());
                 return;
             }
-            for (Map.Entry<String, Integer> e : stories.entrySet()) {
-                int id = 7100 + (e.getKey().hashCode() & 0xfff);
-                nm.notify(id, builder(ctx).setContentTitle(e.getKey()).setContentText(CheckLogic.chapters(e.getValue()))
-                    .setContentIntent(open(ctx, storyRoute.get(e.getKey()), id)).build());
+            Iterator<String> names = named.keySet().iterator();
+            for (Map.Entry<String, Integer> e : storiesByKey.entrySet()) {
+                String key = e.getKey();
+                int id = 7100 + (int) (Long.parseLong(key) % 4000);
+                nm.notify(id, builder(ctx).setContentTitle(names.next()).setContentText(CheckLogic.chapters(e.getValue()))
+                    .setContentIntent(open(ctx, "#/threads/" + ids.get(key) + "/chapters", id)).build());
             }
             for (int i = 0; i < threads.size(); i++) {
-                int id = 7100 + (threadIds.get(i).hashCode() & 0xfff) + 0x1000;
+                String id0 = threadIds.get(i);
+                int id = 11200 + (int) (Long.parseLong(id0.substring(id0.lastIndexOf('.') + 1)) % 4000);
                 nm.notify(id, builder(ctx).setContentTitle(threads.get(i)).setContentText("New posts in a watched thread")
-                    .setContentIntent(open(ctx, "#/threads/" + threadIds.get(i) + "/latest", id)).build());
+                    .setContentIntent(open(ctx, "#/threads/" + id0 + "/latest", id)).build());
             }
-        } catch (SecurityException e) {
-            // Notifications turned off for the app: the news still shows in the app.
+        } catch (RuntimeException e) {
+            // Notifications turned off for the app, or Android refused: the news still shows in the app.
         }
     }
 }

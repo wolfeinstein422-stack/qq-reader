@@ -142,7 +142,8 @@ public final class CheckLogic {
             }
             if (id == null || out.containsKey(key)) continue;
             Matcher l = LATEST.matcher(body);
-            long latest = l.find() ? Long.parseLong(l.group(1)) : 0;
+            long latest = 0;
+            if (l.find() && l.group(1).length() <= 12) latest = Long.parseLong(l.group(1)); // longer: not a real time
             out.put(key, new Watched(key, id, title, (" " + cls + " ").contains(" is-unread "), latest));
         }
         return new ArrayList<>(out.values());
@@ -160,6 +161,38 @@ public final class CheckLogic {
             if (!w.unread || w.latest <= 0) continue;
             Long last = alerted.get(w.key);
             if (w.latest > (last != null ? last : baseline)) out.add(w);
+        }
+        return out;
+    }
+
+    /** Only QQ's own addresses (not "evilquestionablequesting.com"). */
+    public static boolean isQQHost(String host) {
+        return host != null && (host.equals("questionablequesting.com") || host.endsWith(".questionablequesting.com"));
+    }
+
+    /**
+     * Drops alert marks older than 60 days (keeps the file small) and returns the new
+     * baseline: nothing older than the dropped marks can alert again.
+     */
+    public static long pruneAlerted(Map<String, Long> alerted, long baseline, long now) {
+        long cutoff = now - 60L * 86400;
+        alerted.values().removeIf(t -> t == null || t < cutoff);
+        return Math.max(baseline, cutoff);
+    }
+
+    /** New chapters the owner hasn't seen: what's already counted (maybe reset to 0 meanwhile) plus what this check found. */
+    public static int addFresh(int current, int found) {
+        return Math.max(0, current) + Math.max(0, found);
+    }
+
+    /** Story number → count, as display names (no title: "A story"; same names get the number added). */
+    public static Map<String, Integer> namedStories(Map<String, Integer> byKey, Map<String, String> titles) {
+        Map<String, Integer> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> e : byKey.entrySet()) {
+            String t = titles.get(e.getKey());
+            String name = t == null || t.isEmpty() ? "A story" : t;
+            if (out.containsKey(name)) name = name + " (" + e.getKey() + ")";
+            out.put(name, e.getValue());
         }
         return out;
     }

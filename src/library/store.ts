@@ -50,15 +50,17 @@ function read(): LibraryEntry[] {
         out.push(e);
       }
     }
-    return out.slice(0, MAX_LIBRARY);
+    return out.slice(0, MAX_LIBRARY).sort((a, b) => b.added - a.added);
   } catch {
     return [];
   }
 }
 
 function write(list: LibraryEntry[]): void {
-  // Newest first; the oldest drop off past the limit.
-  const kept = [...list].sort((a, b) => b.added - a.added).slice(0, MAX_LIBRARY);
+  // Newest first; the oldest drop off past the limit. Taken-out entries (saved copy kept) never drop
+  // off, or their saved story would come back into the Library; there are only as many as saved stories.
+  const out = list.filter((e) => e.out);
+  const kept = [...out, ...list.filter((e) => !e.out).sort((a, b) => b.added - a.added).slice(0, Math.max(0, MAX_LIBRARY - out.length))];
   try {
     localStorage.setItem(KEY, JSON.stringify(kept));
   } catch {

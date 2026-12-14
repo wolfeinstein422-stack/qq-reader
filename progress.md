@@ -1,13 +1,13 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 14 December 2026 (Phase 3 built, v0.7 next)_
+_Last updated: 14 December 2026 (v0.7, Phase 3 done)_
 
 ## Done
 - Phases 0–2 (v0.1–v0.6): skeleton, Android build, forums, threads, login,
   Account, search, filters, reader, reading spot, bookmarks, settings, find
   in page, offline saving. Details in docs/steps/1.x and 2.x files.
-- Phase 3 steps, all built 14 Dec in one chat (owner's choice, phone check
-  postponed), light testing after each, not in a version yet:
+- Version 0.7 (14 Dec) = Phase 3, built in one chat (owner's choice, phone
+  check postponed); full testing, reviewer (13 findings, all fixed):
   3.1 Library list · 3.4 History · 3.2 Watched threads (made-up page,
   unconfirmed) · 3.3 New / N new badges · 3.5–3.6 background checks and
   alerts (new Android code, permission ACCESS_NETWORK_STATE). Details in
@@ -33,8 +33,9 @@ _Last updated: 14 December 2026 (Phase 3 built, v0.7 next)_
   landing on the right line; very long chapters).
 
 ## Next
-1. Version 0.7 (ends Phase 3): full testing, crash check, ask owner about
-   a reviewer, then release.
+1. Owner: phone check (most important now: login, watched threads,
+   background checks; docs/owner-checks.md #69–#81 and older).
+2. Phase 4 (release, v1.0): plan the steps with the owner first.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,

@@ -100,4 +100,12 @@ describe('Settings and Library (steps 3.5–3.6)', () => {
     expect(isRoute('#/library')).toBe(true);
     expect(isRoute(`#/threads/${STORY}/latest`)).toBe(true);
   });
+
+  it('reviewer fix: opening a story always tells the phone, even before the results have loaded', async () => {
+    addToLibrary({ id: STORY, title: TITLE });
+    fake.state = { stories: { '41752': { fresh: 3 } } }; // phone has news the app hasn't fetched yet
+    const { storySeen } = await import('./store');
+    await storySeen('41752');
+    expect(fake.state.stories!['41752']!.fresh).toBe(0);
+  });
 });

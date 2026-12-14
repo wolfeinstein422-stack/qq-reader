@@ -55,6 +55,17 @@ describe('Library list storage (step 3.1)', () => {
     expect(all[0]!.title.length).toBe(300);
   });
 
+  it('reviewer fix: a story taken out (saved copy kept) stays taken out when the list is full', () => {
+    let now = 1_000;
+    const spy = vi.spyOn(Date, 'now').mockImplementation(() => (now += 1));
+    addToLibrary({ id: 'kept.1', title: 'Kept copy' });
+    removeFromLibrary('kept.1', true); // oldest entry, marked out
+    for (let i = 0; i < MAX_LIBRARY + 3; i++) addToLibrary({ id: `s.${i + 10}` });
+    spy.mockRestore();
+    expect(libraryEntries().find((e) => e.key === '1')?.out).toBe(true);
+    expect(libraryEntries().filter((e) => !e.out)).toHaveLength(MAX_LIBRARY - 1);
+  });
+
   it('title and author update only for stories already listed', () => {
     updateLibraryInfo(STORY, TITLE, 'Yzarc');
     expect(libraryEntries()).toEqual([]);

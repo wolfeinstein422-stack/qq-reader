@@ -72,7 +72,17 @@ public class ChecksPlugin extends Plugin {
 
     @PluginMethod
     public void results(PluginCall call) {
-        work.execute(() -> call.resolve(toJs(CheckRunner.readJson(new File(CheckRunner.dir(getContext()), "state.json")))));
+        work.execute(() -> {
+            try {
+                JSONObject s;
+                synchronized (CheckRunner.STATE_LOCK) {
+                    s = CheckRunner.readJson(new File(CheckRunner.dir(getContext()), "state.json"));
+                }
+                call.resolve(toJs(s));
+            } catch (RuntimeException e) {
+                call.reject("Couldn't read the check results");
+            }
+        });
     }
 
     /** The owner opened a story: its "new chapters" count starts again from 0. */
@@ -81,16 +91,18 @@ public class ChecksPlugin extends Plugin {
         String key = call.getString("key", "");
         work.execute(() -> {
             try {
-                File f = new File(CheckRunner.dir(getContext()), "state.json");
-                JSONObject state = CheckRunner.readJson(f);
-                JSONObject stories = state.optJSONObject("stories");
-                JSONObject st = stories == null ? null : stories.optJSONObject(key);
-                if (st != null && st.optInt("fresh", 0) != 0) {
-                    st.put("fresh", 0);
-                    CheckRunner.writeFile(f, state.toString());
+                synchronized (CheckRunner.STATE_LOCK) {
+                    File f = new File(CheckRunner.dir(getContext()), "state.json");
+                    JSONObject state = CheckRunner.readJson(f);
+                    JSONObject stories = state.optJSONObject("stories");
+                    JSONObject st = stories == null ? null : stories.optJSONObject(key);
+                    if (st != null && st.optInt("fresh", 0) != 0) {
+                        st.put("fresh", 0);
+                        CheckRunner.writeFile(f, state.toString());
+                    }
                 }
                 call.resolve();
-            } catch (JSONException | IOException e) {
+            } catch (JSONException | IOException | RuntimeException e) {
                 call.reject("Couldn't save");
             }
         });
@@ -99,8 +111,24 @@ public class ChecksPlugin extends Plugin {
     /** "Check now" in Settings (the app is open, so no schedule needed). */
     @PluginMethod
     public void runNow(PluginCall call) {
-        work.execute(() -> call.resolve(toJs(CheckRunner.run(getContext(), () -> false))));
+        // Its own thread, so "seen" and "results" aren't held up while it runs.
+        new Thread(() -> {
+            try {
+                JSONObject s;
+                synchronized (CheckRunner.STATE_LOCK) {
+                    s = CheckRunner.readJson(new File(CheckRunner.dir(getContext()), "state.json"));
+                }
+                long now = System.currentTimeMillis() / 1000;
+                // A check finished in the last 3 minutes (maybe a scheduled one): show that instead of asking QQ again.
+                if (now - s.optLong("lastRun", 0) >= RECENT_SECS) s = CheckRunner.run(getContext(), () -> false);
+                call.resolve(toJs(s));
+            } catch (RuntimeException e) {
+                call.reject("Check failed");
+            }
+        }, "qq-check-now").start();
     }
+
+    static final long RECENT_SECS = 180;
 
     @PluginMethod
     public void takeLaunchRoute(PluginCall call) {

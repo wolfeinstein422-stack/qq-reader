@@ -111,7 +111,7 @@ export function freshChapters(r: CheckResults, key: string): number {
 
 /** The owner opened the story's chapter list: its count starts again. */
 export async function storySeen(key: string): Promise<void> {
-  if (!freshChapters(results, key)) return;
+  // Always tell the phone: the app's copy of the results may not have loaded yet.
   await nativeChecks().seen(key).catch(() => undefined);
   await refreshResults();
 }

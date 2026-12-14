@@ -32,6 +32,8 @@ public class MainActivity extends BridgeActivity {
     /** A tapped "new chapters" notification says which page to open. */
     private static void takeRoute(Intent intent) {
         if (intent == null) return;
+        // Reopened from the recent-apps screen: Android hands back the old notification's request; don't follow it again.
+        if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         ChecksPlugin.setLaunchRoute(intent.getStringExtra(ChecksPlugin.ROUTE_EXTRA));
         intent.removeExtra(ChecksPlugin.ROUTE_EXTRA);
     }

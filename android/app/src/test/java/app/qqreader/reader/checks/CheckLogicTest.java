@@ -128,4 +128,62 @@ public class CheckLogicTest {
         assertEquals(300, CheckLogic.clean(new String(new char[1000]).replace('\0', 'z')).length());
         assertEquals("&#99999999;", CheckLogic.clean("&#99999999;")); // too long a number: left as is
     }
+
+    // ---------- Reviewer fixes (v0.7) ----------
+
+    @Test
+    public void oldAlertMarksDroppedRaiseTheBaselineSoNoRepeat() {
+        long now = 100L * 86400;
+        Map<String, Long> alerted = new HashMap<>();
+        alerted.put("1", now - 70L * 86400); // alerted post is 70 days old
+        long baseline = CheckLogic.pruneAlerted(alerted, now - 80L * 86400, now);
+        assertTrue(alerted.isEmpty());
+        assertEquals(now - 60L * 86400, baseline);
+        List<CheckLogic.Watched> rows = List.of(new CheckLogic.Watched("1", "a.1", "A", true, now - 70L * 86400));
+        assertEquals(0, CheckLogic.watchedNews(rows, alerted, baseline).size());
+    }
+
+    @Test
+    public void onlyQQHostsCount() {
+        assertTrue(CheckLogic.isQQHost("forum.questionablequesting.com"));
+        assertTrue(CheckLogic.isQQHost("questionablequesting.com"));
+        assertFalse(CheckLogic.isQQHost("evilquestionablequesting.com"));
+        assertFalse(CheckLogic.isQQHost("questionablequesting.com.evil.net"));
+        assertFalse(CheckLogic.isQQHost(null));
+    }
+
+    @Test
+    public void storiesWithTheSameTitleStaySeparateInAlerts() {
+        Map<String, Integer> s = new LinkedHashMap<>();
+        Map<String, String> titles = new HashMap<>();
+        titles.put("1", "");
+        titles.put("2", "");
+        titles.put("3", "Same");
+        titles.put("4", "Same");
+        s.put("1", 1);
+        s.put("2", 2);
+        s.put("3", 1);
+        s.put("4", 3);
+        Map<String, Integer> named = CheckLogic.namedStories(s, titles);
+        assertEquals(4, named.size());
+        assertEquals(List.of("A story", "A story (2)", "Same", "Same (4)"), new java.util.ArrayList<>(named.keySet()));
+    }
+
+    @Test
+    public void foundChaptersAddToWhatTheOwnerHasNotSeen() {
+        // A check that found 2 new chapters, after the owner reset the count to 0 while it ran: 2, not old + 2.
+        assertEquals(2, CheckLogic.addFresh(0, 2));
+        assertEquals(5, CheckLogic.addFresh(3, 2));
+        assertEquals(3, CheckLogic.addFresh(3, 0));
+        assertEquals(0, CheckLogic.addFresh(-4, 0));
+    }
+
+    @Test
+    public void hugeTimeNumbersDontBreakTheWatchedPage() {
+        String row = "<div class=\"structItem structItem--thread is-unread\"><div class=\"structItem-title\"><a href=\"/threads/x.5/\">X</a></div>"
+            + "<div class=\"structItem-cell structItem-cell--latest\"><time data-time=\"99999999999999999999999\"></time></div></div>";
+        List<CheckLogic.Watched> rows = CheckLogic.parseWatched(row);
+        assertEquals(1, rows.size());
+        assertEquals(0L, rows.get(0).latest);
+    }
 }

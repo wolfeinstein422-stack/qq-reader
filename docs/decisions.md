@@ -114,6 +114,11 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
   Not kept across phone restarts (would need another permission). Java
   tests now run on GitHub before each build.
 
+- **2026-12-14 · Version 0.7 = Phase 3 (steps 3.1–3.6).** Owner asked for
+  the reviewer: 4 must-fix and 9 should-fix, all fixed
+  (docs/steps/3.5-3.6-checks-alerts.md). Phone checks #69–#81 postponed by
+  the owner.
+
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
   xenforo.com/community/resources/watched-thread-filtering.6876
