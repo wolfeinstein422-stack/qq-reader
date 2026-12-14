@@ -12,6 +12,7 @@ import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
 import { TextButton, TextSheet } from '../components/TextSettings';
+import { FindBar, FindButton } from '../components/FindBar';
 import { Loading, Problem } from '../components/Status';
 import { PageButtons } from '../components/PageButtons';
 import { Initials } from '../components/Initials';
@@ -75,9 +76,13 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
   const storyHref = spot ? placeHash(spot) : chaptersHash(id);
   const hrefFor = (p: number) => threadHash(id, p);
   const [textOpen, setTextOpen] = useState(false);
+  const [findOpen, setFindOpen] = useState(false);
   const forum = data?.forum;
   return (
     <section class="page thread-page">
+      {findOpen && data && (
+        <FindBar root={() => document.querySelector('.thread-page .posts')} version={data} onClose={() => setFindOpen(false)} />
+      )}
       <TopBar
         title={data?.title || 'Thread'}
         over={
@@ -89,6 +94,7 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
         }
         actions={
           <>
+            {data?.posts.length ? <FindButton onClick={() => setFindOpen(true)} /> : null}
             <TextButton onClick={() => setTextOpen(true)} />
             {data?.isStory && id && (
               <a class="btn small chapters-btn" href={storyHref} onClick={(e) => { e.preventDefault(); go(storyHref); }}>

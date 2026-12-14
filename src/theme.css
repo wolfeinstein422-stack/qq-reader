@@ -1469,3 +1469,63 @@ select.sf-input[multiple] {
   background: var(--bg);
   box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.6);
 }
+
+/* ---------- Find in page (step 2.4) ---------- */
+.findbar {
+  position: sticky;
+  top: 0;
+  z-index: 16;
+  margin: -20px -16px 12px;
+  padding: 10px 12px 6px;
+  background: var(--bg);
+  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.6);
+}
+.findbar-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.findbar-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+.findbar-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.findbar-count {
+  flex: 0 0 auto;
+  padding: 0 4px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.icon-btn.small {
+  width: 40px;
+  height: 44px;
+  font-size: 0.95rem;
+}
+.icon-btn:disabled {
+  color: var(--text-muted);
+  opacity: 0.5;
+}
+.findbar-note {
+  margin: 4px 8px 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+::highlight(qq-find) {
+  background-color: rgba(250, 204, 21, 0.35);
+}
+::highlight(qq-find-current) {
+  background-color: #f59e0b;
+  color: #111;
+}

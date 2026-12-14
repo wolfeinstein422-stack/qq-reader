@@ -15,6 +15,7 @@ import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
 import { TextButton, TextSheet } from '../components/TextSettings';
+import { FindBar, FindButton } from '../components/FindBar';
 import { Loading, Problem } from '../components/Status';
 import { Content } from '../components/Content';
 
@@ -241,6 +242,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
     setHeld(null);
   };
   const [textOpen, setTextOpen] = useState(false);
+  const [findOpen, setFindOpen] = useState(false);
   const list = chaptersHash(id, route.group);
   const toList = (e: Event) => {
     e.preventDefault();
@@ -256,11 +258,13 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
 
   return (
     <section class="page reader-page">
+      {findOpen && data && <FindBar root={() => textRef.current} version={data} onClose={() => setFindOpen(false)} />}
       <TopBar
         title={c ? c.threadmark || 'Chapter' : 'Chapter'}
         over={data?.page.title}
         actions={
           <>
+          {data && <FindButton onClick={() => setFindOpen(true)} />}
           <TextButton onClick={() => setTextOpen(true)} />
           <a class="icon-btn" href={bookmarksHash(id)} aria-label="Bookmarks" onClick={(e) => { e.preventDefault(); go(bookmarksHash(id)); }}>
             <svg {...SVG}>
