@@ -1,5 +1,5 @@
 // A thread page: its posts, read-only, page by page.
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { memo } from 'preact/compat';
 import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
@@ -9,6 +9,7 @@ import { placeHash, useReading } from '../reading/store';
 import { go, main, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { useRecordVisit } from '../history/store';
+import { markSeen } from '../reading/seen';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
@@ -74,6 +75,10 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
 
   const id = data?.id || (route.kind === 'thread' ? route.id : '');
   useRecordVisit(data ? { id, title: data.title, story: data.isStory, page: data.page } : null);
+  // On the newest page the owner has seen every reply: no "New" badge until more come.
+  useEffect(() => {
+    if (data && data.page >= data.pages) markSeen(id);
+  }, [data]);
   const spot = useReading(id).spot;
   const storyHref = spot ? placeHash(spot) : chaptersHash(id);
   const hrefFor = (p: number) => threadHash(id, p);

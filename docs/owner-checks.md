@@ -120,5 +120,10 @@ Step 3.2 (Watched threads, not yet in a version; built on a made-up page):
 - #75 "Only threads with new posts" leaves only the New ones; logged out,
   the page offers Log in.
 
+Step 3.3 (read marks, not yet in a version):
+- #76 Open a thread with a New badge, go back: the badge is gone.
+- #77 Watched threads: "Mark this page read" clears all badges; days later,
+  threads with new replies show "New" or "3 new" again.
+
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6).
 Remind again before Phase 3 ends.

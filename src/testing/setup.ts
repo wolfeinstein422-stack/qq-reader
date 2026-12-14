@@ -1,4 +1,5 @@
 // Runs before every unit test file: QQ pages come from saved copies, with no waiting.
+import { resetSeenForTest } from '../reading/seen';
 import { beforeEach } from 'vitest';
 import { _testing } from '../qq/fetcher';
 import { setSession } from '../qq/session';
@@ -22,4 +23,5 @@ beforeEach(() => {
   _testing({ transport: fixtureTransport(qqState), minGapMs: 0 });
   setSession({ known: false, loggedIn: false });
   localStorage.clear();
+  resetSeenForTest();
 });

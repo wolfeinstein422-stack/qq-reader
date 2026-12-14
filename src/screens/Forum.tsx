@@ -20,6 +20,7 @@ import { Loading, Problem } from '../components/Status';
 import { ForumRow } from '../components/ForumRow';
 import { PageButtons } from '../components/PageButtons';
 import { Star } from '../components/Star';
+import { exactCount, markSeen, newBadge, useSeenChanges } from '../reading/seen';
 
 /** Stories open on page 1; chat threads open on their newest page. */
 export function openHashFor(t: ThreadItem): string {
@@ -27,12 +28,14 @@ export function openHashFor(t: ThreadItem): string {
 }
 
 export function ThreadRow({ t }: { t: ThreadItem }) {
+  useSeenChanges();
   const href = openHashFor(t);
+  const badge = newBadge(t);
   return (
     <li class={t.sticky ? 'row thread-row sticky' : 'row thread-row'}>
-      <a class="row-main" href={href} onClick={(e) => { e.preventDefault(); go(href); }}>
+      <a class="row-main" href={href} onClick={(e) => { e.preventDefault(); markSeen(t.id, exactCount(t.replies)); go(href); }}>
         <span class="row-title">
-          {t.unread && <span class="badge new">New</span>}
+          {badge && <span class="badge new">{badge}</span>}
           {t.sticky && <span class="badge">Sticky</span>}
           {t.labels.map((l) => (
             <span class="badge label" key={l}>{l}</span>
