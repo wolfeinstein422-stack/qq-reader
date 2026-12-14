@@ -1687,3 +1687,13 @@ select.sf-input[multiple] {
 .history-kind {
   color: var(--accent);
 }
+
+/* Watched threads (step 3.2) */
+.watched-filter {
+  display: flex;
+  margin: 0 0 12px;
+}
+.badge.new {
+  background: var(--accent);
+  color: var(--bg);
+}

@@ -124,6 +124,8 @@ export interface ThreadItem {
   sticky: boolean;
   /** Highest page number shown in the list (for opening chat threads on the newest page). */
   lastPage: number;
+  /** QQ marks it unread for the logged-in member (new posts since they last read it). */
+  unread: boolean;
 }
 
 export interface ForumPage extends PageCount {
@@ -162,6 +164,7 @@ function threadItem(item: Element): ThreadItem | null {
     tags: [...item.querySelectorAll('.structItem-tagBlock .tagItem')].map(text).filter(Boolean),
     sticky: !!item.closest('.structItemContainer-group--sticky') || !!item.querySelector('.structItem-status--sticky'),
     lastPage,
+    unread: item.classList.contains('is-unread'),
   };
 }
 
@@ -180,6 +183,22 @@ export function parseForumPage(doc: Document): ForumPage {
   // Stickies first, keeping QQ's order otherwise.
   threads.sort((a, b) => Number(b.sticky) - Number(a.sticky));
   return { title: text(doc.querySelector('.p-title-value')), subforums, threads, ...pageCount(doc) };
+}
+
+// ---------- The member's watched threads (step 3.2) ----------
+
+export interface WatchedPage extends PageCount {
+  threads: ThreadItem[];
+}
+
+/** QQ's /watched/threads page: the same thread rows as a forum, in QQ's order (newest activity first). */
+export function parseWatchedPage(doc: Document): WatchedPage {
+  const threads: ThreadItem[] = [];
+  for (const item of doc.querySelectorAll('.structItem--thread')) {
+    const t = threadItem(item);
+    if (t && !threads.some((x) => x.id === t.id)) threads.push({ ...t, sticky: false });
+  }
+  return { threads, ...pageCount(doc) };
 }
 
 // ---------- One thread page: its posts ----------

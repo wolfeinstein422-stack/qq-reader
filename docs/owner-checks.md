@@ -114,5 +114,11 @@ Step 3.4 (History, not yet in a version):
   newest first; tapping returns to the same chapter spot / page.
 - #73 ✕ removes one line; Clear history asks, then empties the list.
 
+Step 3.2 (Watched threads, not yet in a version; built on a made-up page):
+- #74 Logged in: Library → Watched threads lists the threads you watch on
+  QQ, newest activity first; "New" on ones with unread posts.
+- #75 "Only threads with new posts" leaves only the New ones; logged out,
+  the page offers Log in.
+
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6).
 Remind again before Phase 3 ends.

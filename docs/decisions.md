@@ -295,3 +295,4 @@ Format: **date · decision.** Why.
 - `docs/steps/2.5-offline.md`: saving stories for offline reading, background saver, permissions.
 - `docs/steps/3.1-library.md`: Library list, Add to Library button.
 - `docs/steps/3.4-history.md`: reading history.
+- `docs/steps/3.2-watched.md`: watched threads, how QQ's list is read.

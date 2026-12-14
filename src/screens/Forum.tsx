@@ -26,12 +26,13 @@ export function openHashFor(t: ThreadItem): string {
   return threadHash(t.id, t.isStory ? 1 : t.lastPage);
 }
 
-function ThreadRow({ t }: { t: ThreadItem }) {
+export function ThreadRow({ t }: { t: ThreadItem }) {
   const href = openHashFor(t);
   return (
     <li class={t.sticky ? 'row thread-row sticky' : 'row thread-row'}>
       <a class="row-main" href={href} onClick={(e) => { e.preventDefault(); go(href); }}>
         <span class="row-title">
+          {t.unread && <span class="badge new">New</span>}
           {t.sticky && <span class="badge">Sticky</span>}
           {t.labels.map((l) => (
             <span class="badge label" key={l}>{l}</span>

@@ -11,6 +11,7 @@ import { chaptersHash } from '../routes';
 import { go } from '../navigate';
 import { sizeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
+import { LibrarySwitch } from '../components/LibrarySwitch';
 
 interface Item {
   key: string;
@@ -122,6 +123,7 @@ export function LibraryScreen() {
   return (
     <section class="page library-page">
       <TopBar title="Library" over={over} />
+      <LibrarySwitch on="stories" />
       {n ? (
         <ul class="list saved-list">
           {items.map((it) => (

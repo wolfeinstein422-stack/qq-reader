@@ -29,6 +29,10 @@ export async function serveQQ(page: Page, opts: { loggedIn?: boolean } = {}) {
     if (p.startsWith('/threads/reaching-for-home-exalted-si-halo.41752/')) return html('thread-story.html');
     if (p.startsWith('/threads/fanfic-search-thread.953/')) return html('thread-chat-p30.html');
     if (p.startsWith('/members/')) return html('member.html');
+    if (p.startsWith('/watched/threads'))
+      return opts.loggedIn
+        ? r.fulfill({ status: 200, contentType: 'text/html', headers, body: asMember(madeup('watched-threads.html')) })
+        : r.fulfill({ status: 403, contentType: 'text/html', headers, body: file('index-guest.html').replace('data-template="forum_list"', 'data-template="login"') });
     if (p === '/search/') return r.fulfill({ status: 200, contentType: 'text/html', headers, body: madeup('search-form.html') });
     if (p === '/search/search' || p.startsWith('/search/777/')) return r.fulfill({ status: 200, contentType: 'text/html', headers, body: madeup('search-results.html') });
     return r.fulfill({ status: 404, contentType: 'text/html', headers, body: '<html id="XF" data-template="error"><div class="blockMessage">Not found.</div></html>' });

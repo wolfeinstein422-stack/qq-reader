@@ -72,6 +72,10 @@ export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }):
     if (path.startsWith('/threads/fanfic-search-thread.953/'))
       return ok('thread-chat-p30.html', 'https://forum.questionablequesting.com/threads/fanfic-search-thread.953/page-30');
     if (path.startsWith('/members/')) return ok('member.html');
+    if (path.startsWith('/watched/threads'))
+      return state.loggedIn
+        ? { status: 200, url, body: asMember(madeup('watched-threads.html')) }
+        : { status: 403, url, body: fixture('index-guest.html').replace('data-template="forum_list"', 'data-template="login"') };
     if (path === '/search/') return { status: 200, url, body: madeup('search-form.html') };
     if (path === '/search/search' || path.startsWith('/search/777/'))
       return { status: 200, url: path === '/search/search' ? 'https://forum.questionablequesting.com/search/777/?q=quest&o=relevance' : url, body: madeup('search-results.html') };

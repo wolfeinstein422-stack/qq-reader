@@ -15,7 +15,9 @@ export type Route =
   /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
   | { kind: 'search'; t?: string; w?: string; s?: string; r?: string }
   /** The Settings page. */
-  | { kind: 'settings' };
+  | { kind: 'settings' }
+  /** The member's watched threads on QQ (Library tab). */
+  | { kind: 'watched'; page: number };
 
 const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 
@@ -51,6 +53,8 @@ export function parseRoute(hash: string): Route {
   m = /^posts\/(\d+)\/?$/.exec(path);
   if (m) return { kind: 'post', post: m[1]! };
   if (path === 'settings' || path === 'settings/') return { kind: 'settings' };
+  m = /^library\/watched(?:\/page-(\d+))?\/?$/.exec(path);
+  if (m) return { kind: 'watched', page: Math.max(1, Number(m[1] ?? 1)) };
   if (path === 'search' || path === 'search/') {
     const r: Route = { kind: 'search' };
     for (const k of ['t', 'w', 's', 'r'] as const) {
@@ -114,7 +118,17 @@ export function searchHash(p: { t?: string; w?: string; s?: string; r?: string }
 
 export const SETTINGS_HASH = '#/settings';
 
+export function watchedHash(page = 1): string {
+  return page > 1 ? `#/library/watched/page-${page}` : '#/library/watched';
+}
+
+/** QQ address of the watched-threads list. unread=0 asks for all of them (QQ may default to unread only). */
+export function watchedQQPath(page = 1): string {
+  return `/watched/threads/${page > 1 ? `page-${page}` : ''}?unread=0`;
+}
+
 /** Which bottom-menu button lights up for this page. */
 export function tabForRoute(r: Route): TabId {
+  if (r.kind === 'watched') return 'library';
   return r.kind === 'tab' ? r.tab : 'forums';
 }
