@@ -1679,3 +1679,11 @@ select.sf-input[multiple] {
   align-items: center;
   text-decoration: none;
 }
+
+/* History (step 3.4) */
+.history-row .icon-btn {
+  margin: 6px 4px 0 0;
+}
+.history-kind {
+  color: var(--accent);
+}

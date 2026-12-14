@@ -11,6 +11,7 @@ import { ParagraphSheet, copyText } from '../components/ParagraphSheet';
 import { showNote } from '../auth';
 import { go } from '../navigate';
 import { useQQ } from '../useQQ';
+import { useRecordVisit } from '../history/store';
 import { savedPost } from '../offline/store';
 import { SaveChapterButton } from '../components/SaveButtons';
 import { usePullToRefresh } from '../usePullToRefresh';
@@ -147,6 +148,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
   usePullToRefresh(() => reload(true));
 
   const id = data?.page.id || route.id;
+  useRecordVisit(data ? { id, title: data.page.title, story: true } : null);
   const textRef = useRef<HTMLDivElement>(null);
   const place = useMemo<ChapterPlace | null>(
     () =>

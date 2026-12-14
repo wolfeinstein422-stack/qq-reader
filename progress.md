@@ -30,6 +30,11 @@ _Last updated: 14 December 2026 (v0.6)_
   delete saved copy). Light testing: 221 unit tests, 81 screen checks (both
   fonts). Not in a version yet. docs/steps/3.1-library.md.
 
+- Step 3.4 History (14 Dec): History tab lists stories/threads opened,
+  newest first; ✕ and Clear. Light testing. docs/steps/3.4-history.md.
+- Owner asked (14 Dec) to build 3.1–3.6 in one go, phone check postponed
+  (docs/decisions.md). Order: 3.4 ✅, 3.2, 3.3, 3.5, 3.6, then v0.7.
+
 ## Half-done or broken
 - Nothing else known in the app.
 
@@ -43,15 +48,13 @@ _Last updated: 14 December 2026 (v0.6)_
 - Version 0.5: #50–#58 (reading settings, hide pictures/spoilers, menu tap).
 - Version 0.6: #59–#68 (find in page, saving, background notification,
   offline reading, Library). Background saving on HyperOS especially.
-- Step 3.1: #69–#71 (Library list). Owner chose (14 Dec) to keep checks for later.
+- Steps 3.1, 3.4: #69–#73 (Library list, History). Owner chose (14 Dec) to keep checks for later.
 - Version 0.4: #39–#49 in docs/owner-checks.md (chapter list and reader
   were built on hand-written QQ pages; press and hold feel; Continue
   landing on the right line; very long chapters).
 
 ## Next
-1. Owner to answer: suggested order 3.4 (reading history, all on the phone)
-   next, then a phone check before 3.2 (watched threads need logged-in QQ
-   pages, which can't be opened from the workspace). Otherwise 3.2.
+1. Step 3.2 watched threads, then 3.3, 3.5, 3.6, then version 0.7.
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,

@@ -267,6 +267,13 @@ Format: **date · decision.** Why.
   saved story asks whether to keep the saved copy. Cards show the chapter
   name, not "ch 12 of 22" (the total needs QQ pages).
 
+- **2026-12-14 · Rest of Phase 3 in one go, phone check postponed.**
+  Owner asked to build 3.1–3.6 without stopping. Order: 3.4, 3.2, 3.3, 3.5,
+  3.6. Choices made for the owner (changeable): history keeps 300; background
+  checks off until turned on, every 6 h, Wi-Fi only; alerts on for Library
+  stories, grouping option. Steps 3.2, 3.3 and 3.5 read logged-in QQ pages
+  that can't be opened from the workspace: unconfirmed until the phone check.
+
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
 - Capacitor Android setup and SystemBars options: capacitorjs.com docs and the
@@ -287,3 +294,4 @@ Format: **date · decision.** Why.
 - `docs/steps/2.4-find-in-page.md`: find a word in the page.
 - `docs/steps/2.5-offline.md`: saving stories for offline reading, background saver, permissions.
 - `docs/steps/3.1-library.md`: Library list, Add to Library button.
+- `docs/steps/3.4-history.md`: reading history.

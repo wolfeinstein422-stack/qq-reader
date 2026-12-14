@@ -15,7 +15,7 @@ Goal: keep track of stories and know when something new is posted.
 | 3.1 | Library list: add / remove stories (one list with saved stories) | completed |
 | 3.2 | Watched threads from the owner's QQ account | pending |
 | 3.3 | Mark thread read; badge when new replies exist since last viewed | pending |
-| 3.4 | Reading history list | pending |
+| 3.4 | Reading history list (built before 3.2) | completed |
 | 3.5 | Check for new chapters / replies in the background, at a gentle interval (battery and politeness first) | pending |
 | 3.6 | Alerts on/off per story; option to group alerts into one | pending |
 

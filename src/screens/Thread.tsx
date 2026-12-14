@@ -8,6 +8,7 @@ import { chaptersHash, forumHash, qqPathFor, threadHash, type Route } from '../r
 import { placeHash, useReading } from '../reading/store';
 import { go, main, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
+import { useRecordVisit } from '../history/store';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
@@ -72,6 +73,7 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
   });
 
   const id = data?.id || (route.kind === 'thread' ? route.id : '');
+  useRecordVisit(data ? { id, title: data.title, story: data.isStory, page: data.page } : null);
   const spot = useReading(id).spot;
   const storyHref = spot ? placeHash(spot) : chaptersHash(id);
   const hrefFor = (p: number) => threadHash(id, p);

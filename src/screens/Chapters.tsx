@@ -16,6 +16,7 @@ import { SaveStoryPanel } from '../components/SaveButtons';
 import { useSavedStory } from '../offline/store';
 import { LibraryButton } from '../components/LibraryButton';
 import { updateLibraryInfo } from '../library/store';
+import { useRecordVisit } from '../history/store';
 import { useEffect } from 'preact/hooks';
 
 type ChaptersRoute = Extract<Route, { kind: 'chapters' }>;
@@ -59,6 +60,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
   const reading = useReading(route.id);
   const marks = useBookmarks(route.id);
   const spot = reading.spot;
+  useRecordVisit(data ? { id: data.id || route.id, title: data.title, story: true } : null);
   // Keep a listed story's title and author current (QQ titles get edited).
   useEffect(() => {
     if (data) updateLibraryInfo(data.id || route.id, data.title, data.author);
