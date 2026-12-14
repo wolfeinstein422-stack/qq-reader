@@ -14,8 +14,8 @@ internet.
 | 2.1 | Threadmark index and reader mode (chapters only, next/previous) | completed (v0.4) |
 | 2.2 | Remember the exact reading spot (chapter + line); bookmarks | completed (v0.4) |
 | 2.3 | Text size, font, line spacing; hide images / spoilers; bottom menu hides while reading (setting: always show); tap text shows header + menu | completed (v0.5) |
-| 2.4 | Word search inside the page | pending |
-| 2.5 | Save chapters or whole stories for offline reading | pending |
+| 2.4 | Word search inside the page (🔍 in header; ignores capitals, matches parts of words; "3 of 12" with ▲ ▼; folded spoilers open on jump, hidden spoilers counted as "N more in hidden spoilers"; forgotten on leaving the page) | pending |
+| 2.5 | Offline reading: Save chapter / Save whole story (stories with chapters only); "Include pictures" switch; saves keep going in the background with a progress notification (resume if stopped); saved list in the Library tab with size, delete, delete all; Get new chapters button; "You're offline" for unsaved pages. Major: full testing; ends Phase 2 as v0.6 | pending |
 
 ## Later phases (steps: `docs/design.md` → Later phases)
 - Phase 3 — Library, tracking and alerts: library, watched threads, read

@@ -227,6 +227,15 @@ Format: **date · decision.** Why.
   should-fix (all fixed; see docs/steps/2.3-reading-settings.md). Published
   14 Dec after 5 GitHub runs (owner agreed to runs 4 and 5). Crash check now taps the page to
   bring back the menu in the long chapter and also opens Settings.
+- **2026-12-14 · Steps 2.4 and 2.5 agreed with the owner.** 2.4 word search
+  as suggested (ignore capitals, part-word matches, spoilers handled as in
+  plan.md). 2.5 kept as one step (owner declined splitting it): pictures are
+  an option when saving; saving continues in the background with a progress
+  notification (owner's choice; needs two new Android permissions — show
+  notifications, keep working in the background — used only while saving;
+  HyperOS may still stop it, so saving resumes on next open); saved list in
+  Library; Get new chapters button; only stories can be saved. 1 page per
+  second still applies to saving.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner

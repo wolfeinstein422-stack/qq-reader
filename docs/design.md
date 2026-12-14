@@ -20,7 +20,9 @@
   and first lines.
 - Forum pages: QQ's sort order and filters (prefix, started by, last
   updated); active filters shown as removable labels; remembered per forum.
-- Save chapters to read offline.
+- Save chapters or whole stories (stories only) to read offline; pictures
+  optional; saving continues in the background with a progress notification;
+  saved list in Library (size, delete); Get new chapters button.
 - Library of the owner's stories.
 - Reading history.
 - Watched threads; mark threads read; badge when new replies exist since the

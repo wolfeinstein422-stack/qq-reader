@@ -73,8 +73,10 @@ _Last updated: 14 December 2026_
   landing on the right line; very long chapters).
 
 ## Next
-1. Step 2.4: word search inside the page.
-2. Step 2.5: save chapters / stories for offline reading (ends Phase 2).
+1. Step 2.4: word search inside the page (details agreed 14 Dec, see plan.md).
+   Waiting for the owner's go-ahead before coding.
+2. Step 2.5: offline reading with background saving (agreed 14 Dec; ends
+   Phase 2 as v0.6).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
