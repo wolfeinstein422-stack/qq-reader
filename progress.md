@@ -20,6 +20,10 @@ _Last updated: 14 December 2026 (v0.6)_
   all fixed with tests that fail without the fix. New permissions:
   FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS.
   Crash check now saves a story in the background on the pretend phone.
+  Published 14 Dec (GitHub: tests, build, permissions, crash check passed;
+  saving in the background took 49 s there; memory 68 / 89 MB). First
+  upload's tests timed out on GitHub's slower computers (offline tests got
+  more time).
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -39,8 +43,8 @@ _Last updated: 14 December 2026 (v0.6)_
   landing on the right line; very long chapters).
 
 ## Next
-1. Confirm v0.6 published on GitHub (tests, build, crash check).
-2. Phase 3, step 3.1: Library list (add / remove stories).
+1. Phase 3, step 3.1: Library list (add / remove stories). Plan with the
+   owner first (it shares the Library tab with saved stories).
 
 ## Open questions and ideas
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
