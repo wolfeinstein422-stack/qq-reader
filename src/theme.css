@@ -1623,3 +1623,24 @@ select.sf-input[multiple] {
   justify-content: center;
   margin-top: 20px;
 }
+
+/* Narrow phones: reading pages have up to four header buttons, which would squeeze the
+   title into a tall column. Buttons on the first row, the title on its own row below. */
+@media (max-width: 359px) {
+  .reader-page > .topbar,
+  .thread-page > .topbar {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+  .reader-page > .topbar .topbar-titles,
+  .thread-page > .topbar .topbar-titles {
+    order: 3;
+    flex-basis: 100%;
+    padding-left: 10px;
+  }
+  .reader-page > .topbar .topbar-actions,
+  .thread-page > .topbar .topbar-actions {
+    order: 2;
+    margin-left: auto;
+  }
+}

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { closeOnBack } from '../backButton';
 import { main } from '../navigate';
 import { rangeOf } from '../reading/textPos';
-import { findAll, MAX_MATCHES, MIN_LETTERS, openAround, paint, unpaint, type Found } from '../reading/findInPage';
+import { findAll, MAX_MATCHES, MIN_LETTERS, openAround, paint, placeOf, unpaint, type Found } from '../reading/findInPage';
 
 const WAIT_MS = 250;
 
@@ -72,7 +72,11 @@ export function FindBar({ root, version, onClose }: Props) {
       return;
     }
     const m = found.matches[at]!;
-    if (m.place === 'folded') openAround(found.map, m, el);
+    if (m.place === 'folded') {
+      openAround(found.map, m, el);
+      // Other matches in the spoiler that just opened are on show now too.
+      for (const x of found.matches) if (x.place === 'folded') x.place = placeOf(found.map, x.start, el);
+    }
     const ranges = found.matches.filter((x) => x.place === 'shown').map((x) => rangeOf(found.map, x.start, x.end)).filter((r): r is Range => !!r);
     const current = rangeOf(found.map, m.start, m.end);
     // After an opened spoiler has been laid out.

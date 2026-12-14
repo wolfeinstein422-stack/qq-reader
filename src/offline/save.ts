@@ -27,7 +27,7 @@ function saver(): Saver {
   if (hooked !== s) {
     hooked = s;
     s.onProgress(onProgress);
-    s.onFinished((f) => void onFinished(f));
+    s.onFinished((f) => void finished(f));
   }
   return s;
 }
@@ -71,9 +71,12 @@ async function readLists(s: SavedStory, fresh: boolean): Promise<{ chapters: Sav
   return { chapters, first };
 }
 
-function newStory(id: string, pictures: boolean): SavedStory {
-  return { key: storyKey(id), id, title: '', author: '', pictures, whole: false, chapters: [], posts: {}, pages: {}, lists: [], pics: {}, bytes: 0, status: 'saving', at: Date.now() };
+function newStory(id: string, pictures: boolean, status: SavedStory['status']): SavedStory {
+  return { key: storyKey(id), id, title: '', author: '', pictures, whole: false, chapters: [], posts: {}, pages: {}, lists: [], pics: {}, bytes: 0, status, at: Date.now() };
 }
+
+/** A new id each time a job is (re)started, so late news about an earlier run of it is ignored. */
+const jobId = (key: string, kind: string, round: number) => `${key}-${kind}-${round}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 /** Pages to fetch for these chapters: reader pages for main chapters, post pages for the rest. */
 function pagesFor(s: SavedStory, wanted: SavedChapter[], refetchReader: Set<number> = new Set()): Item[] {
@@ -96,7 +99,7 @@ function pagesFor(s: SavedStory, wanted: SavedChapter[], refetchReader: Set<numb
 }
 
 async function startJob(s: SavedStory, kind: PendingJob['kind'], items: Item[], round = 1) {
-  s.job = { id: `${s.key}-${kind}-${round}-${Date.now()}`, kind, items, done: 0, round };
+  s.job = { id: jobId(s.key, kind, round), kind, items, done: 0, round };
   s.status = 'saving';
   putStory(s);
   const sv = saver();
@@ -121,7 +124,7 @@ function startProblem(e: unknown): string {
 
 /** "Save whole story": every chapter in every group. */
 export async function saveStory(id: string, pictures: boolean): Promise<void> {
-  const s = savedStory(id) ?? newStory(id, pictures);
+  const s = savedStory(id) ?? newStory(id, pictures, 'saving');
   if (s.status === 'saving' && s.job) return;
   s.pictures = pictures;
   s.whole = true;
@@ -137,7 +140,8 @@ export async function saveStory(id: string, pictures: boolean): Promise<void> {
     if (!missing.length) return void (await afterPages(s));
     await startJob(s, 'pages', pagesFor(s, missing));
   } catch (e) {
-    s.status = 'stopped';
+    // Nothing is being fetched: shown as saved so far, with what went wrong (Save whole story / Get new chapters retry).
+    if (!s.job) s.status = 'done';
     s.problem = startProblem(e);
     putStory(s);
   }
@@ -149,7 +153,7 @@ export async function saveStory(id: string, pictures: boolean): Promise<void> {
  * shows in the Library and its chapter list opens offline.
  */
 export async function saveChapter(thread: string, post: string, page: { url: string; html: string }, pictures: boolean): Promise<void> {
-  const s = savedStory(thread) ?? newStory(thread, pictures);
+  const s = savedStory(thread) ?? newStory(thread, pictures, 'done');
   s.pictures = s.pictures || pictures;
   const sv = saver();
   try {
@@ -173,6 +177,7 @@ export async function saveChapter(thread: string, post: string, page: { url: str
     putStory(s);
     showNote('Chapter saved for offline reading', 2500);
   } catch (e) {
+    if (!s.job) s.status = 'done';
     putStory(s);
     showNote(s.posts[post] ? 'Chapter saved (its chapter list could not be saved)' : startProblem(e), 3000);
   }
@@ -270,6 +275,20 @@ async function afterPictures(s: SavedStory, f: Finished): Promise<void> {
   putStory(s);
 }
 
+/** Anything going wrong after a job (a file unreadable, Android refusing to start the next one): stop with Resume. */
+async function finished(f: Finished): Promise<void> {
+  try {
+    await onFinished(f);
+  } catch {
+    const s = storyOfJob(f.jobId);
+    if (s) {
+      s.status = 'stopped';
+      s.problem = 'Saving stopped — tap Resume to carry on';
+      putStory(s);
+    }
+  }
+}
+
 async function onFinished(f: Finished): Promise<void> {
   const s = storyOfJob(f.jobId);
   if (!s && f.state === 'cancelled') {
@@ -307,7 +326,10 @@ export async function resumeSaving(key: string): Promise<void> {
   s.status = 'saving';
   s.problem = undefined;
   putStory(s);
-  // Starts it again, or (if it's still finishing the page it was on when paused) lets it carry on.
+  // A fresh run (new id): pages already saved aren't fetched again; the earlier run's late news is ignored.
+  s.job.id = jobId(s.key, s.job.kind, s.job.round);
+  s.job.done = 0;
+  putStory(s);
   try {
     await saver().start({ id: s.job.id, title: s.title || 'Story', kind: s.job.kind, items: s.job.items });
   } catch {
@@ -385,6 +407,13 @@ export async function resumeOnStart(): Promise<void> {
   const running = new Set((await sv.running().catch(() => [])).map((j) => j.jobId));
   const ended = await sv.ended().catch(() => ({}) as Record<string, string>);
   for (const s of allSaved()) {
+    if (s.status !== 'done' && !s.job) {
+      // The app closed while reading the chapter list: nothing is being fetched.
+      s.status = 'done';
+      s.problem = "Saving didn't finish — tap Save whole story or Get new chapters to try again";
+      putStory(s);
+      continue;
+    }
     if (s.status !== 'saving' || !s.job) continue;
     if (running.has(s.job.id)) continue;
     // Paused from the notification while the app was closed: stays paused.
@@ -394,6 +423,9 @@ export async function resumeOnStart(): Promise<void> {
       continue;
     }
     // Otherwise start again: pages already saved aren't fetched again, then the usual checks run.
+    s.job.id = jobId(s.key, s.job.kind, s.job.round);
+    s.job.done = 0;
+    putStory(s);
     await sv.start({ id: s.job.id, title: s.title || 'Story', kind: s.job.kind, items: s.job.items }).catch(() => undefined);
   }
 }

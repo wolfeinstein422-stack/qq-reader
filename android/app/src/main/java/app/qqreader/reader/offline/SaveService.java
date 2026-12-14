@@ -48,6 +48,7 @@ public class SaveService extends Service {
     private static final long BUSY_WAIT_MS = 30_000;
 
     private static volatile Thread worker;
+    private volatile int lastStartId;
     private String userAgent = "";
 
     static File baseDir(Context c) {
@@ -80,6 +81,7 @@ public class SaveService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        lastStartId = startId;
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_PAUSE.equals(action)) {
             SaveQueue.I.pauseAll();
@@ -91,8 +93,7 @@ public class SaveService extends Service {
             ServiceCompat.startForeground(this, NOTE_ID, progressNote(first), Build.VERSION.SDK_INT >= 29 ? ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC : 0);
         } catch (RuntimeException e) {
             // Android refused (e.g. asked while the app was in the background): stop; the app carries on when opened.
-            for (SaveQueue.Job j : SaveQueue.I.all()) SaveQueue.I.setState(j.id, "stopped");
-            stopSelf();
+            stopEverything();
             return START_NOT_STICKY;
         }
         synchronized (SaveService.class) {
@@ -104,25 +105,53 @@ public class SaveService extends Service {
         return START_NOT_STICKY;
     }
 
-    /** Android 15 and newer limit how long saving may run in a day: stop for now. */
+    /** Android 15 and newer limit how long saving may run in a day: stop at once (it must, within seconds). */
     @Override
     public void onTimeout(int startId, int fgsType) {
-        for (SaveQueue.Job j : SaveQueue.I.all()) SaveQueue.I.setState(j.id, "stopped");
+        stopEverything();
     }
 
+    /** Marks every job stopped (the app carries on with them when opened) and ends the service now. */
+    private void stopEverything() {
+        for (SaveQueue.Job j : SaveQueue.I.all()) SaveQueue.I.setState(j.id, "stopped");
+        Thread w = worker;
+        if (w != null) w.interrupt();
+        if (w == null || !w.isAlive()) SaveQueue.I.workerGone();
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+        stopSelf();
+    }
+
+    /** How long the worker waits for a follow-up job (e.g. pictures after pages) before stopping. */
+    private static final long LINGER_MS = 30_000;
+
     private void work() {
+        SaveQueue.Job last = null;
         try {
             SaveQueue.Job job;
-            SaveQueue.Job last = null;
-            while ((job = SaveQueue.I.next()) != null) {
+            long linger = LINGER_MS;
+            while ((job = SaveQueue.I.nextOrQuit(linger)) != null) {
                 run(job);
                 last = job;
+                // Finished: wait a little for a follow-up job (pictures). Paused or cancelled: stop soon.
+                linger = "done".equals(job.state) ? LINGER_MS : 2_000;
+                if ("done".equals(job.state)) showWaiting(job);
             }
-            // One "Saved" note when everything is finished (not between a story's pages and its pictures).
-            if (last != null && "done".equals(last.state)) showDone(last);
+        } catch (InterruptedException e) {
+            SaveQueue.I.workerGone(); // stopped by Android (time limit): jobs were marked stopped
         } finally {
-            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
-            stopSelf();
+            boolean mine;
+            synchronized (SaveService.class) {
+                if (worker == Thread.currentThread()) worker = null;
+                mine = worker == null; // false if a new worker was started for a new job meanwhile
+            }
+            if (mine) {
+                NotificationManagerCompat.from(this).cancel(NOTE_ID);
+                // One "Saved" note when everything is finished (not between a story's pages and its pictures).
+                if (last != null && "done".equals(last.state)) showDone(last);
+                ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
+                // Only if no newer start is on its way (that one runs the new job).
+                stopSelfResult(lastStartId);
+            }
         }
     }
 
@@ -146,6 +175,7 @@ public class SaveService extends Service {
                     SaveQueue.I.setState(job.id, "stopped");
                     continue;
                 }
+                if ("interrupted".equals(result)) continue; // paused or cancelled meanwhile: this item isn't done
                 if ("ok".equals(result)) job.written.add(it.file);
                 else job.failed.add(it.url);
             }
@@ -184,7 +214,7 @@ public class SaveService extends Service {
                 return "stopped";
             }
         }
-        return "failed";
+        return "interrupted";
     }
 
     /** Fetches one address into a file (written whole or not at all). Returns the HTTP status. */
@@ -240,6 +270,9 @@ public class SaveService extends Service {
                     }
                     out.write(buf, 0, r);
                 }
+            } catch (IOException e) {
+                tmp.delete(); // connection dropped mid-way: no half file left behind
+                throw e;
             } finally {
                 c.disconnect();
             }
@@ -318,6 +351,25 @@ public class SaveService extends Service {
             NotificationManagerCompat.from(this).notify(NOTE_ID, progressNote(job));
         } catch (SecurityException e) {
             // Notifications not allowed: saving carries on without showing progress there.
+        }
+    }
+
+    /** Between a job and a possible follow-up (e.g. pictures): the note says it's finishing. */
+    private void showWaiting(SaveQueue.Job job) {
+        Notification n = new NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle("Saving " + job.title)
+            .setContentText("Finishing…")
+            .setProgress(0, 0, true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setContentIntent(openApp())
+            .build();
+        try {
+            NotificationManagerCompat.from(this).notify(NOTE_ID, n);
+        } catch (SecurityException e) {
+            // Not allowed: nothing to show.
         }
     }
 

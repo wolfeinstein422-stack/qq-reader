@@ -48,6 +48,8 @@ export interface SavedStory {
   problem?: string;
   job?: PendingJob;
   at: number;
+  /** Set when deleted, so work still going on for it doesn't bring it back. */
+  deleted?: boolean;
 }
 
 const KEY = 'qq.offline';
@@ -95,19 +97,49 @@ function reindex() {
   }
 }
 
+/**
+ * Where the list is kept. On the phone it's a file next to the saved pages
+ * (a story with thousands of chapters makes a big list, too big for the app's
+ * small settings storage, which reading spots and bookmarks also need).
+ * In tests and the browser preview: the settings storage.
+ */
+export interface ListFile {
+  read(): Promise<string | null>;
+  write(text: string): Promise<unknown>;
+}
+let listFile: ListFile | null = null;
+
+/** On the phone: loads the list from its file (before the app is shown). */
+export async function useListFile(f: ListFile): Promise<void> {
+  listFile = f;
+  try {
+    const text = await f.read();
+    const v = text ? JSON.parse(text) : null;
+    if (Array.isArray(v)) stories = v.filter((s) => s && typeof s.key === 'string' && typeof s.id === 'string').map(fix);
+  } catch {
+    // Unreadable list: start empty (the files stay; saving a story again finds them).
+  }
+  reindex();
+}
+
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
 function persist(now = false) {
   const write = () => {
     writeTimer = null;
+    const text = JSON.stringify(stories);
+    if (listFile) {
+      void listFile.write(text).catch(() => undefined);
+      return;
+    }
     try {
-      localStorage.setItem(KEY, JSON.stringify(stories));
+      localStorage.setItem(KEY, text);
     } catch {
       // Storage full: the saved files stay; the list is written again next change.
     }
   };
   if (writeTimer) clearTimeout(writeTimer);
   if (now) write();
-  else writeTimer = setTimeout(write, 500);
+  else writeTimer = setTimeout(write, 2000);
 }
 
 function changed(now = true) {
@@ -127,6 +159,7 @@ export function savedStory(thread: string): SavedStory | undefined {
 
 /** Adds or changes a saved story. */
 export function putStory(s: SavedStory, now = true): void {
+  if (s.deleted) return;
   const i = stories.findIndex((x) => x.key === s.key);
   s.at = Date.now();
   if (i >= 0) stories[i] = s;
@@ -137,17 +170,20 @@ export function putStory(s: SavedStory, now = true): void {
 
 /** Progress while saving: shown at once, written to storage a moment later. */
 export function touchStory(s: SavedStory): void {
-  stories = stories.map((x) => (x.key === s.key ? { ...s } : x));
+  if (s.deleted) return;
+  stories = [...stories];
   persist(false);
   for (const l of listeners) l();
 }
 
 export function dropStory(key: string): void {
+  for (const s of stories) if (s.key === key) s.deleted = true;
   stories = stories.filter((s) => s.key !== key);
   changed();
 }
 
 export function dropAll(): void {
+  for (const s of stories) s.deleted = true;
   stories = [];
   changed();
 }
@@ -184,6 +220,7 @@ export function useSavedStory(thread: string): SavedStory | undefined {
 
 /** For tests: forget everything (as if the app was installed fresh). */
 export function resetSavedForTest(): void {
+  listFile = null;
   stories = load();
   reindex();
 }

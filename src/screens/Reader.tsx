@@ -33,7 +33,10 @@ interface Loaded {
 }
 
 /** Reader page number in a QQ reader address, if it is one. */
-const readerPageOf = (url: string) => (/\/reader\/(?:page-(\d+))?\/?$/.exec(new URL(url).pathname) ? Number(/page-(\d+)/.exec(url)?.[1] ?? 1) : undefined);
+function readerPageOf(url: string): number | undefined {
+  const m = /\/reader\/(?:page-(\d+))?\/?$/.exec(new URL(url).pathname);
+  return m ? Number(m[1] ?? 1) : undefined;
+}
 
 /**
  * Finds the chapter: first on the QQ reader page the address names (several

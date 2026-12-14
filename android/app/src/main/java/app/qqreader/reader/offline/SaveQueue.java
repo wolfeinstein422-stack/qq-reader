@@ -55,15 +55,50 @@ final class SaveQueue {
         return null;
     }
 
-    /** Adds a job; if it's already there, un-pauses it. */
-    synchronized void add(Job job) {
+    /** The background worker is running or about to start (guarded by this queue's lock). */
+    boolean workerAlive;
+
+    /**
+     * Adds a job; if it's already there and paused, un-pauses it; if it ended
+     * (cancelled, stopped), replaces it. Returns true if the background service
+     * must be started (no worker running or lingering).
+     */
+    synchronized boolean add(Job job) {
         ended.remove(job.id);
         Job old = find(job.id);
-        if (old != null) {
-            if ("paused".equals(old.state)) old.state = "running";
-            return;
+        if (old != null && ("paused".equals(old.state) || "running".equals(old.state))) {
+            old.state = "running";
+        } else {
+            if (old != null) jobs.remove(old);
+            jobs.add(job);
         }
-        jobs.add(job);
+        notifyAll(); // wakes a worker waiting for more work
+        boolean start = !workerAlive;
+        workerAlive = true;
+        return start;
+    }
+
+    /**
+     * The worker's next job; if there is none, waits up to `lingerMs` for one
+     * (saving often has a follow-up job, e.g. pictures). If still none, marks
+     * the worker as gone (atomically with add()) and returns null.
+     */
+    synchronized Job nextOrQuit(long lingerMs) throws InterruptedException {
+        long end = SystemClock.elapsedRealtime() + lingerMs;
+        while (true) {
+            Job j = next();
+            if (j != null) return j;
+            long left = end - SystemClock.elapsedRealtime();
+            if (left <= 0) {
+                workerAlive = false;
+                return null;
+            }
+            wait(left);
+        }
+    }
+
+    synchronized void workerGone() {
+        workerAlive = false;
     }
 
     synchronized Job next() {

@@ -28,7 +28,8 @@ export function fold(s: string): string {
   return out;
 }
 
-function placeOf(map: TextMap, offset: number, root: Element): Place {
+/** Where the text at this position sits (see Place). */
+export function placeOf(map: TextMap, offset: number, root: Element): Place {
   const at = nodeAt(map, offset);
   let el = at?.node.parentElement ?? null;
   let place: Place = 'shown';

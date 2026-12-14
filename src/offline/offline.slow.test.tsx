@@ -6,7 +6,7 @@ import { fixtureTransport } from '../testing/fixtures';
 import { _testing, fetchRaw, getPage, useSavedPages, type RawResponse } from '../qq/fetcher';
 import { memorySaver, setSaver, type MemorySaver } from './native';
 import { allSaved, resetSavedForTest, savedStory } from './store';
-import { cancelSaving, getNewChapters, pauseSaving, resumeOnStart, resumeSaving, saveStory, savedPagesHooks } from './save';
+import { cancelSaving, deleteSaved, getNewChapters, pauseSaving, resumeOnStart, resumeSaving, saveStory, savedPagesHooks } from './save';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
 const QQ = 'https://forum.questionablequesting.com';
@@ -229,5 +229,68 @@ describe('Save one chapter, Get new chapters, Library (step 2.5)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Stop and delete' }));
     await screen.findByText('Nothing saved yet');
+  });
+});
+
+describe('Fixes from the review (step 2.5)', () => {
+  it('Save chapter while the chapter list cannot be read: not left on "Saving…" for good', async () => {
+    location.hash = `#/threads/${STORY}/read/13937063?r=1`;
+    render(<App />);
+    await waitFor(() => expect(heading()).toBe('Chapter 2 — The Unmasking'));
+    offline();
+    fireEvent.click(screen.getByRole('button', { name: '⬇ Save chapter for offline' }));
+    await screen.findByText('⬇ Saved for offline reading');
+    expect(savedStory(STORY)!.status).toBe('done');
+  });
+
+  it('app closed while reading the chapter list: on the next start the story is no longer "Saving…"', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    _testing({ transport: async (url) => { await held; return fixtureTransport(qqState)(url); } });
+    void saveStory(STORY, false);
+    await waitFor(() => expect(savedStory(STORY)?.status).toBe('saving'));
+    await resumeOnStart(); // as if the app was opened again
+    expect(savedStory(STORY)!.status).toBe('done');
+    expect(savedStory(STORY)!.problem).toMatch(/didn't finish/);
+    release();
+  });
+
+  it('a problem after a job (reading a saved file fails): stopped with Resume, not stuck', async () => {
+    const read = mem.readText;
+    mem.readText = async () => { throw new Error('disk'); };
+    await saveStory(STORY, false);
+    await waitFor(() => expect(savedStory(STORY)?.status).toBe('stopped'));
+    mem.readText = read;
+    await resumeSaving(savedStory(STORY)!.key);
+    await done();
+  });
+
+  it('deleted while still reading the chapter list: stays deleted', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    _testing({ transport: async (url) => { await held; return fixtureTransport(qqState)(url); } });
+    const p = saveStory(STORY, false);
+    await waitFor(() => expect(savedStory(STORY)).toBeDefined());
+    await deleteSaved(savedStory(STORY)!.key);
+    release();
+    await p;
+    expect(savedStory(STORY)).toBeUndefined();
+  });
+
+  it('Resume straight after Pause: the earlier run finishing late does not mark it paused again', async () => {
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    mem.setFetch(async (url) => {
+      if (url.includes('page-2')) await held;
+      const r = await fetchRaw(url);
+      return { status: r.status, body: r.body };
+    });
+    await saveStory(STORY, false);
+    await waitFor(() => expect(mem.calls).toContain(`${QQ}/threads/${STORY}/reader/page-2`));
+    await pauseSaving(savedStory(STORY)!.key);
+    await resumeSaving(savedStory(STORY)!.key); // before the paused run has finished its page
+    release();
+    await done();
+    expect(Object.keys(savedStory(STORY)!.posts)).toHaveLength(22);
   });
 });

@@ -77,10 +77,19 @@ public class OfflineSaverPlugin extends Plugin implements SaveQueue.Listener {
                 call.reject("No job id");
                 return;
             }
-            SaveQueue.I.add(job);
-            if (!SaveService.isWorking()) {
+            if (SaveQueue.I.add(job)) {
                 Intent i = new Intent(getContext(), SaveService.class).setAction(SaveService.ACTION_START);
-                ContextCompat.startForegroundService(getContext(), i);
+                try {
+                    ContextCompat.startForegroundService(getContext(), i);
+                } catch (RuntimeException e) {
+                    // Android refused (app in the background): the app carries on with it when opened.
+                    SaveQueue.I.setState(job.id, "stopped");
+                    SaveQueue.Job j = SaveQueue.I.find(job.id);
+                    if (j != null) SaveQueue.I.remove(j);
+                    SaveQueue.I.workerGone();
+                    call.reject("Android didn't allow saving to start now");
+                    return;
+                }
             }
             call.resolve();
         } catch (JSONException | RuntimeException e) {

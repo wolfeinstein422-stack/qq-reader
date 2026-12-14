@@ -236,6 +236,22 @@ Format: **date · decision.** Why.
   HyperOS may still stop it, so saving resumes on next open); saved list in
   Library; Get new chapters button; only stories can be saved. 1 page per
   second still applies to saving.
+- **2026-12-14 · Find in page uses the browser's highlight feature** (CSS
+  Custom Highlight API) instead of wrapping matches in the page: nothing is
+  redrawn, so very long chapters stay smooth.
+- **2026-12-14 · Offline saving keeps QQ's pages as files, read by the
+  normal page loading.** Saved chapters work offline with every existing
+  feature (reading spot, bookmarks, Previous / Next) without new code paths.
+  Reader pages (10 chapters a request) keep saving polite.
+- **2026-12-14 · Background saving is the app's own Android code** (a
+  foreground service, no add-on), because the web view's timers are slowed
+  down in the background. It shares the one-request-a-second gate with the
+  app.
+- **2026-12-14 · Builds checked in this workspace too** (Android tools now
+  download from Google), so Android code is compiled before uploading.
+- **2026-12-14 · Quick tests: the slower offline cases and the practice-page
+  test moved to the full run** (`*.slow.test.*`); quick keeps 2 core offline
+  checks. Quick run ≈ 49 s, still over the 30 s aim (open question).
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
@@ -254,3 +270,5 @@ Format: **date · decision.** Why.
 - `docs/steps/2.1-reader.md`: chapter list, reader, how chapters load.
 - `docs/steps/2.2-reading-spot-bookmarks.md`: reading spot and bookmarks.
 - `docs/steps/2.3-reading-settings.md`: text settings, Settings page, hide pictures/spoilers, bottom menu.
+- `docs/steps/2.4-find-in-page.md`: find a word in the page.
+- `docs/steps/2.5-offline.md`: saving stories for offline reading, background saver, permissions.

@@ -81,4 +81,24 @@ Rows #54–#58.
   when pressing and holding for a bookmark.
 - #58 Settings → Always show bottom menu: the menu stays while reading.
 
+## Steps 2.4–2.5 and version 0.6 (14 Dec 2026), not tried yet
+Rows #59–#68.
+- #59 In a chapter, tap 🔍: type a word; matches light up, "1 of N", ▲ ▼
+  move; ✕ or Back closes and clears them.
+- #60 Search a word inside a folded spoiler: jumping to it opens the spoiler.
+- #61 On a story's chapter list, tap "⬇ Save whole story": Android asks once
+  to allow notifications; a notification shows progress.
+- #62 Press Home while saving: the notification keeps counting and ends with
+  "Saved …". (If it stops: Settings → Apps → QQ Reader → Battery saver →
+  No restrictions, then try again.)
+- #63 Library: the story shows with its size; tap it to open its chapters
+  (⬇ marks on saved ones).
+- #64 Airplane mode on: saved chapters, Previous / Next and the chapter
+  list open; an unsaved thread says it isn't saved.
+- #65 "Include pictures" on: pictures in saved chapters show offline.
+- #66 In a chapter of another story: "⬇ Save chapter for offline".
+- #67 Get new chapters on a story that has new ones: they are saved.
+- #68 Delete a saved story, then Delete all saved: they go; reading spots
+  and bookmarks stay.
+
 Remind the owner of the untried checks before Phase 2 ends.
