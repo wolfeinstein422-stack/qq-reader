@@ -224,7 +224,8 @@ Format: **date · decision.** Why.
   on the page was changed to check they aren't shown.)
 - **2026-12-14 · Version 0.5 = step 2.3; reviewer once for steps 2.2 + 2.3
   just before release** (owner's choice). Reviewer found 1 must-fix and 2
-  should-fix (all fixed; see docs/steps/2.3-reading-settings.md). Crash check now taps the page to
+  should-fix (all fixed; see docs/steps/2.3-reading-settings.md). Published
+  14 Dec after 5 GitHub runs (owner agreed to runs 4 and 5). Crash check now taps the page to
   bring back the menu in the long chapter and also opens Settings.
 
 ## Sources of outside material

@@ -6,7 +6,7 @@ Status: **pending** · **in progress** · **completed**
 
 - ✅ Phase 1: Browse, read, log in, search and forum filters (done = v0.3)
 
-## Phase 2 — Story reader and offline reading (current)
+## Phase 2 — Story reader and offline reading (current; v0.4 = 2.1–2.2, v0.5 = 2.3)
 Goal: read stories comfortably, pick up at the exact line, and read without
 internet.
 | # | Step | Status |

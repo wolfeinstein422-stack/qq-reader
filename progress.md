@@ -47,11 +47,15 @@ _Last updated: 14 December 2026_
   attempt was redone after Google Play Services restarted on the pretend
   phone (known quirk); the redo passed fully.
 
-- Step 2.3 (14 Dec): Aa panel + Settings page (size, font, spacing; same
-  line kept); hide pictures (tap to show); spoilers folded/open/hidden;
-  bottom menu hidden while reading, one tap on the text brings back header
-  and menu. Fixed a 2.2 bug (spot a line early at a wrap). Passes tests.
-  Details: docs/steps/2.3-reading-settings.md.
+- Version 0.5 published 14 Dec = step 2.3: Aa panel + Settings page (size,
+  font, spacing; same line kept); hide pictures (tap to show); spoilers
+  folded/open/hidden; bottom menu hidden while reading, one tap on the text
+  brings back header + menu. Full testing (both fonts, 3 sizes), Opus
+  reviewer on 2.2 + 2.3 (1 must-fix, 2 should-fix, all fixed), crash check
+  passed on the 5th GitHub run (runs 1–4 found a real menu bug and taught
+  the check about the pretend phone's camera hole, off-screen lines and its
+  freezing launcher). Permissions: internet only. Memory 69 MB / 88 MB with
+  the long chapter. Details: docs/steps/2.3-reading-settings.md.
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -63,7 +67,7 @@ _Last updated: 14 December 2026_
 - Version 0.3: refresh sign, search and forum filters (new checks in
   docs/owner-checks.md). Search/filters were built on hand-written pages.
 - Owner chose (14 Dec) to skip phone checks for now; all stay listed.
-- Step 2.3 / version 0.5: #50–#58.
+- Version 0.5: #50–#58 (reading settings, hide pictures/spoilers, menu tap).
 - Version 0.4: #39–#49 in docs/owner-checks.md (chapter list and reader
   were built on hand-written QQ pages; press and hold feel; Continue
   landing on the right line; very long chapters).
