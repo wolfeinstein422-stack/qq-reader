@@ -85,6 +85,11 @@ _Last updated: 14 December 2026_
 - Pictures QQ only shows to members may not load in posts (to check on phone).
 
 ## Reminders
+- GitHub's computers draw text in DejaVu Sans (this workspace: Inter), so
+  lines wrap differently. Before uploading reader changes, also run the
+  screen tests with `FONTCONFIG_FILE=$PWD/scripts/github-fonts.conf`
+  (docs/how-to.md). The pretend phone's launcher can freeze; the crash check
+  now closes it and redoes itself once.
 - Since 6 Dec, sessions save to their own work branch on GitHub; GitHub
   only builds from main; since 6 Dec the owner allows copying finished
   work to main without asking.
