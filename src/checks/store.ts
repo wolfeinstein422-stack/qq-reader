@@ -1,0 +1,144 @@
+// Background-check choices (step 3.5) and what the last check found, kept on
+// the phone. Off until the owner turns it on in Settings.
+import { useEffect, useState } from 'preact/hooks';
+import { libraryEntries, onLibraryChange } from '../library/store';
+import { isRoute } from '../routes';
+import { go } from '../navigate';
+import { nativeChecks, type CheckConfig, type CheckResults } from './native';
+
+export interface CheckSettings {
+  on: boolean;
+  /** Hours between checks. */
+  hours: number;
+  wifiOnly: boolean;
+  /** Also look at the owner's watched threads on QQ. */
+  watched: boolean;
+  /** One notification for everything found, instead of one per story/thread. */
+  group: boolean;
+}
+
+export const HOURS = [2, 6, 12, 24];
+export const CHECK_DEFAULTS: CheckSettings = { on: false, hours: 6, wifiOnly: true, watched: true, group: true };
+const KEY = 'qq.checks';
+const listeners = new Set<() => void>();
+
+export function checkSettings(): CheckSettings {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Record<keyof CheckSettings, unknown>>;
+    const bool = (k: 'on' | 'wifiOnly' | 'watched' | 'group') => (typeof v[k] === 'boolean' ? (v[k] as boolean) : CHECK_DEFAULTS[k]);
+    return {
+      on: bool('on'),
+      hours: HOURS.includes(v.hours as number) ? (v.hours as number) : CHECK_DEFAULTS.hours,
+      wifiOnly: bool('wifiOnly'),
+      watched: bool('watched'),
+      group: bool('group'),
+    };
+  } catch {
+    return { ...CHECK_DEFAULTS };
+  }
+}
+
+export function setCheckSettings(change: Partial<CheckSettings>): void {
+  const next = { ...checkSettings(), ...change };
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next));
+  } catch {
+    /* storage full */
+  }
+  listeners.forEach((l) => l());
+  if (change.on) void nativeChecks().askNotifications();
+  void syncChecks();
+}
+
+export function useCheckSettings(): CheckSettings {
+  const [s, set] = useState(checkSettings);
+  useEffect(() => {
+    const l = () => set(checkSettings());
+    listeners.add(l);
+    return () => void listeners.delete(l);
+  }, []);
+  return s;
+}
+
+/** What the phone's check needs: the choices and the Library (stories with alerts on first). */
+export function buildConfig(): CheckConfig {
+  const s = checkSettings();
+  const stories = libraryEntries()
+    .filter((e) => !e.out)
+    .map((e) => ({ key: e.key, id: e.id, title: e.title, alerts: e.alerts !== false }));
+  stories.sort((a, b) => Number(b.alerts) - Number(a.alerts));
+  return { ...s, ua: typeof navigator === 'undefined' ? '' : navigator.userAgent, stories };
+}
+
+let lastSent = '';
+/** Tell the phone the current choices and Library (only when something changed). */
+export async function syncChecks(): Promise<void> {
+  const c = buildConfig();
+  const text = JSON.stringify(c);
+  if (text === lastSent) return;
+  lastSent = text;
+  await nativeChecks().configure(c).catch(() => {
+    lastSent = '';
+  });
+}
+
+// ---------- What the checks found ----------
+
+let results: CheckResults = {};
+const resultListeners = new Set<() => void>();
+
+export async function refreshResults(): Promise<void> {
+  results = await nativeChecks().results().catch(() => results);
+  resultListeners.forEach((l) => l());
+}
+
+export function useCheckResults(): CheckResults {
+  const [r, set] = useState(results);
+  useEffect(() => {
+    const l = () => set(results);
+    resultListeners.add(l);
+    l();
+    return () => void resultListeners.delete(l);
+  }, []);
+  return r;
+}
+
+/** New chapters found for a story since it was last opened (0 if none). */
+export function freshChapters(r: CheckResults, key: string): number {
+  const n = r.stories?.[key]?.fresh ?? 0;
+  return Number.isInteger(n) && n > 0 ? n : 0;
+}
+
+/** The owner opened the story's chapter list: its count starts again. */
+export async function storySeen(key: string): Promise<void> {
+  if (!freshChapters(results, key)) return;
+  await nativeChecks().seen(key).catch(() => undefined);
+  await refreshResults();
+}
+
+export async function checkNow(): Promise<CheckResults> {
+  await syncChecks();
+  results = await nativeChecks().runNow();
+  resultListeners.forEach((l) => l());
+  return results;
+}
+
+/** A tapped notification: open the page it named (only an app page). */
+export async function openLaunchRoute(): Promise<void> {
+  const r = await nativeChecks().takeLaunchRoute().catch(() => null);
+  if (r && isRoute(r)) go(r);
+}
+
+/** App start and each return to the app: send choices, fetch results, follow a tapped notification. */
+export function startChecks(): () => void {
+  const off = onLibraryChange(() => void syncChecks());
+  void syncChecks();
+  void refreshResults();
+  void openLaunchRoute();
+  return off;
+}
+
+export function resetChecksForTest(): void {
+  results = {};
+  lastSent = '';
+}

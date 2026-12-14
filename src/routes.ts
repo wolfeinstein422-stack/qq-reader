@@ -118,6 +118,14 @@ export function searchHash(p: { t?: string; w?: string; s?: string; r?: string }
 
 export const SETTINGS_HASH = '#/settings';
 
+/** True for an address of a page in this app (from a notification: never trusted blindly). */
+export function isRoute(hash: string): boolean {
+  if (!/^#\/[A-Za-z0-9_%./?=&-]{0,290}$/.test(hash) || hash.includes('..')) return false;
+  const r = parseRoute(hash);
+  return r.kind !== 'tab' || hashForTabCheck(hash);
+}
+const hashForTabCheck = (h: string) => ['#/forums', '#/library', '#/history', '#/account'].includes(h.replace(/\/$/, ''));
+
 export function watchedHash(page = 1): string {
   return page > 1 ? `#/library/watched/page-${page}` : '#/library/watched';
 }

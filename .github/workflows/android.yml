@@ -94,6 +94,9 @@ jobs:
         run: scripts/ci/signing-key.sh
         env:
           APP_SIGNING_PASSWORD: ${{ secrets.APP_SIGNING_PASSWORD }}
+      - name: Java tests (background checks)
+        working-directory: android
+        run: ../scripts/ci/run-step.sh "Java tests" ./gradlew --no-daemon testDebugUnitTest
       - name: Build Android app
         working-directory: android
         run: ../scripts/ci/run-step.sh "Android build" ./gradlew --no-daemon assembleRelease
@@ -110,8 +113,10 @@ jobs:
           perms=$("$BT/aapt2" dump permissions "$APK" | sed -n "s/^uses-permission: name='\(.*\)'.*/\1/p" | sort)
           echo "$perms" | grep -qx android.permission.INTERNET || { echo "::error title=Permission check could not read the APK::INTERNET permission not found in: $perms"; exit 1; }
           # Offline saving (step 2.5) adds FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC and POST_NOTIFICATIONS.
+          # Background checks (step 3.5) add ACCESS_NETWORK_STATE (Android needs it for "Wi-Fi only").
           unexpected=$(echo "$perms" | grep -vx -e android.permission.INTERNET -e app.qqreader.reader.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION \
-            -e android.permission.FOREGROUND_SERVICE -e android.permission.FOREGROUND_SERVICE_DATA_SYNC -e android.permission.POST_NOTIFICATIONS || true)
+            -e android.permission.FOREGROUND_SERVICE -e android.permission.FOREGROUND_SERVICE_DATA_SYNC -e android.permission.POST_NOTIFICATIONS \
+            -e android.permission.ACCESS_NETWORK_STATE || true)
           if [ -n "$unexpected" ]; then
             echo "::error title=Unexpected permissions::$(echo $unexpected)"; exit 1
           fi

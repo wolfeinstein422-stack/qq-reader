@@ -3,7 +3,8 @@
 import { useState } from 'preact/hooks';
 import { useSaved, type SavedStory } from '../offline/store';
 import { deleteAllSaved, deleteSaved } from '../offline/save';
-import { forgetStory, removeFromLibrary, useLibrary, type LibraryEntry } from '../library/store';
+import { forgetStory, removeFromLibrary, setStoryAlerts, useLibrary, type LibraryEntry } from '../library/store';
+import { freshChapters, useCheckResults } from '../checks/store';
 import { getReading, placeHash, useReading } from '../reading/store';
 import { askGetNew, SaveProgress, SavingButtons } from '../components/SaveButtons';
 import { confirm } from '../components/ConfirmSheet';
@@ -21,6 +22,9 @@ interface Item {
   saved?: SavedStory;
   /** When it was last read, else added. */
   at: number;
+  /** Has a Library entry (stories saved before step 3.1 may not). */
+  listed?: boolean;
+  alerts?: boolean;
 }
 
 /** Stories added (and not taken out), plus saved stories with no Library entry (saved before step 3.1). */
@@ -32,7 +36,7 @@ export function libraryItems(entries: LibraryEntry[], saved: SavedStory[]): Item
     seen.add(e.key);
     if (e.out) continue;
     const s = byKey.get(e.key);
-    items.push({ key: e.key, id: e.id, title: e.title || s?.title || '', author: e.author || s?.author || '', saved: s, at: e.added });
+    items.push({ key: e.key, id: e.id, title: e.title || s?.title || '', author: e.author || s?.author || '', saved: s, at: e.added, listed: true, alerts: e.alerts !== false });
   }
   for (const s of saved) if (!seen.has(s.key)) items.push({ key: s.key, id: s.id, title: s.title, author: s.author, saved: s, at: s.at });
   for (const it of items) it.at = Math.max(it.at, getReading(it.id).spot?.at ?? 0);
@@ -67,7 +71,7 @@ function askRemove(it: Item) {
   });
 }
 
-function StoryRow({ it }: { it: Item }) {
+function StoryRow({ it, fresh, alerts }: { it: Item; fresh: number; alerts: boolean }) {
   const [busy, setBusy] = useState(false);
   const { spot } = useReading(it.id);
   const s = it.saved;
@@ -78,7 +82,10 @@ function StoryRow({ it }: { it: Item }) {
   return (
     <li class="row saved-row library-row">
       <a class="row-main" href={href} onClick={open(href)}>
-        <span class="row-title">{it.title || 'Story'}</span>
+        <span class="row-title">
+          {fresh > 0 && <span class="badge new">{fresh} new</span>}
+          {it.title || 'Story'}
+        </span>
         {it.author && <span class="row-meta"><span>by {it.author}</span></span>}
         <span class={`library-spot${spot ? '' : ' muted'}`}>
           {spot ? `${spot.pct >= 100 ? 'Read' : 'Continue'} · ${spot.chapter || 'chapter'}` : 'Not started'}
@@ -104,6 +111,17 @@ function StoryRow({ it }: { it: Item }) {
               {busy ? 'Checking…' : 'Get new chapters'}
             </button>
           )}
+          {it.listed && (
+            <button
+              type="button"
+              class={`icon-btn bell${alerts ? ' on' : ''}`}
+              aria-pressed={alerts}
+              aria-label={`Alerts for new chapters of ${it.title || 'this story'}`}
+              onClick={() => setStoryAlerts(it.id, !alerts)}
+            >
+              {alerts ? '🔔' : '🔕'}
+            </button>
+          )}
           <button type="button" class="icon-btn" aria-label={`Remove ${it.title || 'this story'} from Library`} onClick={() => askRemove(it)}>
             🗑
           </button>
@@ -117,6 +135,7 @@ export function LibraryScreen() {
   const entries = useLibrary();
   const saved = useSaved();
   const items = libraryItems(entries, saved);
+  const results = useCheckResults();
   const total = saved.reduce((n, s) => n + s.bytes, 0);
   const n = items.length;
   const over = n ? `${n} ${n === 1 ? 'story' : 'stories'}${saved.length ? ` · ${sizeLabel(total)} saved` : ''}` : undefined;
@@ -127,7 +146,7 @@ export function LibraryScreen() {
       {n ? (
         <ul class="list saved-list">
           {items.map((it) => (
-            <StoryRow key={it.key} it={it} />
+            <StoryRow key={it.key} it={it} fresh={freshChapters(results, it.key)} alerts={it.alerts !== false} />
           ))}
         </ul>
       ) : (

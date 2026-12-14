@@ -1708,3 +1708,23 @@ select.sf-input[multiple] {
   font-size: 0.8rem;
   color: var(--text-muted);
 }
+
+/* Background checks and alerts (steps 3.5–3.6) */
+.icon-btn.bell {
+  opacity: 0.55;
+}
+.icon-btn.bell.on {
+  opacity: 1;
+}
+.check-now-row {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.library-row .save-actions .icon-btn + .icon-btn {
+  margin-left: 0;
+}
+.set-card .set-row + .set-switch,
+.set-card .set-switch + .set-switch {
+  margin-top: 12px;
+}

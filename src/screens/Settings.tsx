@@ -2,6 +2,10 @@
 import { TopBar } from '../components/TopBar';
 import { TextControls } from '../components/TextSettings';
 import { SPOILER_MODES, setSettings, useSettings } from '../settings';
+import { checkNow, HOURS, setCheckSettings, useCheckResults, useCheckSettings } from '../checks/store';
+import { nativeChecks } from '../checks/native';
+import { savedLabel } from '../ui/format';
+import { useState } from 'preact/hooks';
 
 function Switch({ label, hint, on, onChange }: { label: string; hint?: string; on: boolean; onChange: (on: boolean) => void }) {
   return (
@@ -12,6 +16,62 @@ function Switch({ label, hint, on, onChange }: { label: string; hint?: string; o
       </span>
       <span class={on ? 'toggle on' : 'toggle'} aria-hidden="true" />
     </button>
+  );
+}
+
+function ChecksCard() {
+  const c = useCheckSettings();
+  const r = useCheckResults();
+  const [busy, setBusy] = useState(false);
+  const phone = nativeChecks().native;
+  return (
+    <div class="set-card">
+      <Switch
+        label="Check in the background"
+        hint={`Looks for new chapters in your Library${c.watched ? ' and new posts in watched threads' : ''} about every ${c.hours} hours, even when the app is closed`}
+        on={c.on}
+        onChange={(on) => setCheckSettings({ on })}
+      />
+      {c.on && (
+        <>
+          <div class="set-row set-row-gap">
+            <span class="set-label" id="set-hours">Every</span>
+            <div class="seg" role="radiogroup" aria-labelledby="set-hours">
+              {HOURS.map((h) => (
+                <button key={h} type="button" role="radio" aria-checked={c.hours === h} class={c.hours === h ? 'seg-btn on' : 'seg-btn'} onClick={() => setCheckSettings({ hours: h })}>
+                  {h} h
+                </button>
+              ))}
+            </div>
+          </div>
+          <Switch label="Wi-Fi only" hint="Off: also on mobile data (a few small pages each time)" on={c.wifiOnly} onChange={(wifiOnly) => setCheckSettings({ wifiOnly })} />
+          <Switch label="Watched threads too" hint="New posts in threads you watch on QQ (needs you logged in)" on={c.watched} onChange={(watched) => setCheckSettings({ watched })} />
+          <Switch label="Group alerts into one" hint="One notification for everything found; off: one per story or thread" on={c.group} onChange={(group) => setCheckSettings({ group })} />
+          <p class="set-hint">Turn alerts off for single stories with the bell on their Library card. Android may run checks later than asked to save battery, and not while the battery is low.</p>
+        </>
+      )}
+      <div class="set-row set-row-gap check-now-row">
+        <button
+          type="button"
+          class="btn small"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            await checkNow().catch(() => undefined);
+            setBusy(false);
+          }}
+        >
+          {busy ? 'Checking…' : 'Check now'}
+        </button>
+        <span class="set-hint" role="status">
+          {!phone
+            ? 'Checks run in the phone app only.'
+            : r.lastRun
+              ? `Last check ${savedLabel(r.lastRun * 1000)}${r.problem ? ` · ${r.problem}` : ''}`
+              : 'No check yet.'}
+        </span>
+      </div>
+    </div>
   );
 }
 
@@ -57,6 +117,9 @@ export function SettingsScreen() {
           {s.spoilers === 'folded' ? 'Folded until you tap them, like on QQ.' : s.spoilers === 'open' ? 'Always shown open.' : 'Not shown at all.'}
         </p>
       </div>
+
+      <h2 class="set-heading">New chapters and replies</h2>
+      <ChecksCard />
 
       <h2 class="set-heading">Menus</h2>
       <div class="set-card">

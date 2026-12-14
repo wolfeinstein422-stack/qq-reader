@@ -1,3 +1,5 @@
+import { openLaunchRoute, refreshResults, startChecks } from './checks/store';
+import { onAppResume } from './checks/resume';
 import { useEffect, useState } from 'preact/hooks';
 import { BottomNav } from './components/BottomNav';
 import { SideBar } from './components/SideBar';
@@ -56,6 +58,19 @@ function Screen({ route }: { route: Route }) {
 
 export function App() {
   const [hash, setHash] = useState(() => location.hash);
+
+  // Background checks (step 3.5): send choices, fetch what was found, follow a tapped notification.
+  useEffect(() => {
+    const off = startChecks();
+    const resume = onAppResume(() => {
+      void refreshResults();
+      void openLaunchRoute();
+    });
+    return () => {
+      off();
+      resume();
+    };
+  }, []);
 
   // Keep the page in step with the address, so the phone's Back button works.
   useEffect(() => {

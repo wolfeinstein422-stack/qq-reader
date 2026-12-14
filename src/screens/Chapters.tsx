@@ -18,6 +18,8 @@ import { LibraryButton } from '../components/LibraryButton';
 import { updateLibraryInfo } from '../library/store';
 import { useRecordVisit } from '../history/store';
 import { markSeen } from '../reading/seen';
+import { storySeen } from '../checks/store';
+import { storyKey } from '../reading/store';
 import { useEffect } from 'preact/hooks';
 
 type ChaptersRoute = Extract<Route, { kind: 'chapters' }>;
@@ -64,7 +66,10 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
   useRecordVisit(data ? { id: data.id || route.id, title: data.title, story: true } : null);
   // The chapter list shows every chapter, so new chapters have been seen.
   useEffect(() => {
-    if (data) markSeen(data.id || route.id);
+    if (data) {
+      markSeen(data.id || route.id);
+      void storySeen(storyKey(data.id || route.id));
+    }
   }, [data]);
   // Keep a listed story's title and author current (QQ titles get edited).
   useEffect(() => {

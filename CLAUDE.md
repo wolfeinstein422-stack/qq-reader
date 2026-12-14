@@ -42,6 +42,7 @@ builds are free; anyone can read it, so never commit anything private)
 | `progress.md` | Current state, what's broken, next step | Every session |
 | `docs/design.md` | Features, look, devices, tech explained simply, content rules, later-phase steps | Building or changing a feature, or starting a new phase |
 | `docs/decisions.md` | Every decision and why; sources; index of step files | Owner asks "why did we…?", or before changing an earlier decision |
+| `docs/decisions-2026-11.md` | Older decisions (Nov 2026, Phases 0–1) | Same, when the decision is from November |
 | `docs/steps/` | One file per feature or phase: build details, sources, limits | Working on or asked about that step |
 | `docs/owner-checks.md` | What the owner has and hasn't checked on the phone | Before a release or phase end; when the owner reports test results |
 | `docs/how-to.md` | Occasional procedures: undoing changes, notes copies that differ, splitting a large file, slow tests, reference results, screen checks | When that situation comes up |

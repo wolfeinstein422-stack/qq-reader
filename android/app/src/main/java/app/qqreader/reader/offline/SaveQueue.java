@@ -8,7 +8,7 @@ import java.util.List;
  * Saving jobs waiting or running (shared by the plugin and the background
  * service), and the shared one-request-a-second gate for QQ.
  */
-final class SaveQueue {
+public final class SaveQueue {
     static final SaveQueue I = new SaveQueue();
 
     /** At least this long between the starts of two requests (app and saver together). */
@@ -140,6 +140,11 @@ final class SaveQueue {
 
     private final Object gateLock = new Object();
     private long last = -GAP_MS;
+
+    /** For other background work (checks, step 3.5): waits its turn at the same gate. */
+    public static void waitTurn() throws InterruptedException {
+        I.gate();
+    }
 
     /** Waits until the last request started at least a second ago, then counts a new one. */
     void gate() throws InterruptedException {

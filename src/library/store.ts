@@ -14,6 +14,8 @@ export interface LibraryEntry {
   added: number;
   /** Taken out of the Library while its saved copy was kept. */
   out?: true;
+  /** Background-check alerts turned off for this story (step 3.6). */
+  alerts?: false;
 }
 
 const KEY = 'qq.library';
@@ -31,6 +33,7 @@ function clean(v: unknown): LibraryEntry | null {
   const added = typeof o.added === 'number' && Number.isFinite(o.added) ? o.added : 0;
   const e: LibraryEntry = { key: storyKey(id), id, title: str(o.title), author: str(o.author), added };
   if (o.out === true) e.out = true;
+  if (o.alerts === false) e.alerts = false;
   return e;
 }
 
@@ -91,6 +94,7 @@ export function addToLibrary(s: { id: string; title?: string; author?: string })
     author: str(s.author) || old?.author || '',
     added: old && !old.out ? old.added : Date.now(),
   };
+  if (old?.alerts === false) e.alerts = false;
   write([e, ...list.filter((x) => x.key !== k)]);
 }
 
@@ -120,6 +124,23 @@ export function updateLibraryInfo(thread: string, title: string, author: string)
   e.title = str(title) || e.title;
   e.author = str(author) || e.author;
   write(list);
+}
+
+/** Alerts for new chapters on or off for one story (step 3.6). */
+export function setStoryAlerts(thread: string, on: boolean): void {
+  const k = storyKey(thread);
+  const list = read();
+  const e = list.find((x) => x.key === k);
+  if (!e) return;
+  if (on) delete e.alerts;
+  else e.alerts = false;
+  write(list);
+}
+
+/** Runs `fn` after any Library change. Returns a function to stop. */
+export function onLibraryChange(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
 }
 
 export function useLibrary(): LibraryEntry[] {

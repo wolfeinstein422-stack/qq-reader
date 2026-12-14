@@ -125,5 +125,14 @@ Step 3.3 (read marks, not yet in a version):
 - #77 Watched threads: "Mark this page read" clears all badges; days later,
   threads with new replies show "New" or "3 new" again.
 
+Steps 3.5–3.6 (background checks and alerts, not yet in a version):
+- #78 Settings → turn on "Check in the background"; Android asks about
+  notifications (allow). "Check now" shows "Last check just now".
+- #79 With a Library story that gets a new chapter: a notification comes
+  within the chosen hours; tapping opens its chapter list; the card shows
+  "1 new" until the list is opened. (HyperOS: battery saver may delay it.)
+- #80 🔕 on a card: that story gives no alerts. Group off: one alert each.
+- #81 Watched threads too: a watched thread with new posts gives an alert.
+
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6).
 Remind again before Phase 3 ends.

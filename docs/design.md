@@ -25,7 +25,9 @@
   saved list in Library (size, delete); Get new chapters button.
 - Library of the owner's stories: one list of stories added with "+ Add to
   Library" and stories saved for offline, last read first; each card shows
-  where the owner stopped (step 3.1).
+  where the owner stopped (step 3.1). History tab (3.4). Watched threads
+  from QQ beside the Library (3.2); New / N new badges (3.3). Background
+  checks and alerts, off until turned on in Settings (3.5–3.6).
 - Reading history.
 - Watched threads; mark threads read; badge when new replies exist since the
   owner last viewed the thread.

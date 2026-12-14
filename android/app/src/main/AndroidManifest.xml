@@ -32,6 +32,12 @@
             android:name=".offline.SaveService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- Background checks for new chapters and replies (step 3.5); Android starts it now and then. -->
+        <service
+            android:name=".checks.CheckJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 
     <!-- Permissions -->
@@ -42,6 +48,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Background checks (step 3.5): Android needs this to run them on Wi-Fi only. It only lets
+         the app see whether there's a connection and of what kind. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- The login add-on's library asks for these for web pages that want them.
          Logging in to QQ needs none of them, so they are removed. -->

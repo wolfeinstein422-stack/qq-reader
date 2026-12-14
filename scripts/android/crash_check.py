@@ -28,6 +28,8 @@ ALLOWED_PERMISSIONS = {
     'android.permission.FOREGROUND_SERVICE',
     'android.permission.FOREGROUND_SERVICE_DATA_SYNC',
     'android.permission.POST_NOTIFICATIONS',
+    # Background checks (step 3.5): needed by Android for the "Wi-Fi only" choice.
+    'android.permission.ACCESS_NETWORK_STATE',
     # Private permission added by Android's support library; only this app can use it.
     f'{PKG}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION',
 }
