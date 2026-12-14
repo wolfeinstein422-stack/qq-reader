@@ -14,7 +14,10 @@ def save(): json.dump(st, open(st_path, 'w'))
 def anr_dialog():
     if E('FAKE_APP_ANR'):
         return 'QQ Reader isn\'t responding'
-    if E('FAKE_SYSTEM_ANR') and not st.get('anr_cleared'):
+    mode = E('FAKE_SYSTEM_ANR')
+    if mode == 'attempt1' and st.get('attempt', 0) > 1:
+        return None  # only the first attempt is plagued
+    if mode and not st.get('anr_cleared'):
         return 'System UI isn\'t responding'
     return None
 def xml():
@@ -91,7 +94,9 @@ if a[0] == 'shell':
     elif c.startswith('input tap'):
         x, y = map(int, c.split()[2:4])
         if anr_dialog():
-            if 1250 <= y <= 1350 and E('FAKE_SYSTEM_ANR'): st['anr_cleared'] = True
+            mode = E('FAKE_SYSTEM_ANR')
+            if 1250 <= y <= 1350 and mode == '1': st['anr_cleared'] = True  # Wait helps
+            if 1100 <= y <= 1200 and mode == 'sticky': st['anr_cleared'] = True  # only Close app helps
             save(); sys.exit()
         w = 2400 if (st['rot'] and not E('FAKE_NO_ROTATE')) else 1080
         cut = 80 if (st['rot'] and E('FAKE_CUTOUT')) else 0  # sideways, the app starts right of the camera hole

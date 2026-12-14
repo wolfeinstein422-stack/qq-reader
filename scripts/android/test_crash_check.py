@@ -94,6 +94,17 @@ class CrashCheck(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("pressed Wait", out)
 
+    def test_other_part_of_phone_freezing_again_is_closed(self):
+        code, out = run_check(FAKE_SYSTEM_ANR='sticky')
+        self.assertEqual(code, 0, out)
+        self.assertIn("pressed Close app", out)
+
+    def test_other_part_of_phone_freezing_all_attempt_long_is_redone_once(self):
+        code, out = run_check(FAKE_SYSTEM_ANR='attempt1')
+        self.assertEqual(code, 0, out)
+        self.assertIn('kept freezing over the app', out)
+        self.assertIn('Redoing the whole check once', out)
+
     def test_our_app_not_responding_fails(self):
         self.assertFails("QQ Reader isn't responding", FAKE_APP_ANR='1')
 

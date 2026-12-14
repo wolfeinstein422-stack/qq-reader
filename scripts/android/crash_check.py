@@ -29,6 +29,7 @@ ALLOWED_PERMISSIONS = {
 }
 OUT = 'crash-check-output'
 problems: list[str] = []
+other_froze = 0  # times another part of the pretend phone showed "isn't responding"
 shot_no = 0
 
 
@@ -109,7 +110,7 @@ def ui_nodes():
     """Returns (text, (x, y) centre, box) for every on-screen element with text or a description.
     A "not responding" box from another part of the phone is dismissed with Wait;
     one naming this app counts as a freeze."""
-    global app_froze_reported
+    global app_froze_reported, other_froze
     for _ in range(5):
         nodes = _ui_nodes_once()
         box = next((n for n in nodes if "isn't responding" in n[0] or 'is not responding' in n[0]), None)
@@ -120,10 +121,14 @@ def ui_nodes():
                 app_froze_reported = True
                 problem("QQ Reader isn't responding (the app froze)")
             return nodes
-        wait = next((n for n in nodes if n[0] == 'Wait'), None)
-        print(f'  ({box[0]}: pressed Wait)', flush=True)
-        if wait:
-            sh(f'input tap {wait[1][0]} {wait[1][1]}')
+        # Another part of the pretend phone (e.g. its launcher). First "Wait"; if it freezes
+        # again, "Close app": Android restarts it, and QQ Reader isn't touched.
+        other_froze += 1
+        choice = 'Wait' if other_froze == 1 else 'Close app'
+        button = next((n for n in nodes if n[0] == choice), None)
+        print(f'  ({box[0]}: pressed {choice})', flush=True)
+        if button:
+            sh(f'input tap {button[1][0]} {button[1][1]}')
         pause(3)
     return nodes
 
@@ -542,8 +547,9 @@ REAL_FAULTS = ('crash/freeze', 'page error', "QQ Reader isn't responding", 'unex
 
 
 def reset() -> None:
-    global unreadable_reported, app_froze_reported, last_lines
+    global unreadable_reported, app_froze_reported, last_lines, other_froze
     problems.clear()
+    other_froze = 0
     unreadable_reported = app_froze_reported = False
     last_lines = []
 
@@ -551,11 +557,13 @@ def reset() -> None:
 if __name__ == '__main__':
     code = attempt()
     excusable = code and not any(p.startswith(REAL_FAULTS) for p in problems)
-    if excusable and any(PLAY_SERVICES_KILL.search(l) for l in last_lines):
+    play = any(PLAY_SERVICES_KILL.search(l) for l in last_lines)
+    if excusable and (play or other_froze):
         first = list(problems)
         os.replace(f'{OUT}/logcat.txt', f'{OUT}/logcat-attempt1.txt')
-        print('Note: Google Play Services restarted on the pretend phone and Android closed the app '
-              "with it (not the app's fault). First attempt's problems, for the record:", flush=True)
+        why = ('Google Play Services restarted on the pretend phone and Android closed the app with it' if play
+               else "another part of the pretend phone (e.g. its launcher) kept freezing over the app")
+        print(f"Note: {why} (not the app's fault). First attempt's problems, for the record:", flush=True)
         for p in first:
             print(f'    (attempt 1) {p}')
         print('Redoing the whole check once.', flush=True)
