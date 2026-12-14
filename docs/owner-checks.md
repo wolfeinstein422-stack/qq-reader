@@ -101,4 +101,5 @@ Rows #59–#68.
 - #68 Delete a saved story, then Delete all saved: they go; reading spots
   and bookmarks stay.
 
-Remind the owner of the untried checks before Phase 2 ends.
+Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6).
+Remind again before Phase 3 ends.

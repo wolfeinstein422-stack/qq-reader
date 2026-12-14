@@ -252,6 +252,14 @@ Format: **date · decision.** Why.
 - **2026-12-14 · Quick tests: the slower offline cases and the practice-page
   test moved to the full run** (`*.slow.test.*`); quick keeps 2 core offline
   checks. Quick run ≈ 49 s, still over the 30 s aim (open question).
+- **2026-12-14 · Steps 2.4 and 2.5 built in one go, full testing and the
+  reviewer only before v0.6** (owner's choice). The Library screen was built
+  as pictured in chat without a separate OK (owner asked to build
+  continuously); "Save chapter" sits under the chapter's author line rather
+  than in a ⋯ menu (the reader header has no room).
+- **2026-12-14 · Version 0.6 = steps 2.4 + 2.5, ends Phase 2.** Reviewer: 4
+  must-fix, 6 should-fix, all fixed (docs/steps/2.5-offline.md). On the
+  phone the saved-story list is a file, not app storage.
 
 ## Sources of outside material
 - Android emulator on GitHub: github.com/ReactiveCircus/android-emulator-runner
