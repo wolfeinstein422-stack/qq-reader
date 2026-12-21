@@ -15,6 +15,18 @@ describe('QQ links', () => {
     expect(appRouteForQQ('/')).toBe('#/forums');
   });
 
+  it('a link to one post keeps the post, however QQ or the writer wrote it', () => {
+    expect(appRouteForQQ('/threads/a-story.41752/page-5#post-123')).toBe('#/threads/a-story.41752/post-123');
+    expect(appRouteForQQ('https://forum.questionablequesting.com/threads/a-story.41752/page-12?x=1#post-123')).toBe('#/threads/a-story.41752/post-123');
+    expect(appRouteForQQ('/threads/a-story.41752/page-1#post-7')).toBe('#/threads/a-story.41752/post-7');
+    expect(appRouteForQQ('/threads/a-story.41752/latest#post-7')).toBe('#/threads/a-story.41752/post-7');
+    expect(appRouteForQQ('/threads/a-story.41752/post-8#post-8')).toBe('#/threads/a-story.41752/post-8');
+    expect(appRouteForQQ('#post-55')).toBe('#/posts/55');
+    expect(appRouteForQQ('/threads/a-story.41752/reader/page-2?threadmark_category=2#post-9')).toBe('#/threads/a-story.41752/read/9?g=2');
+    // Not a post: the page itself.
+    expect(appRouteForQQ('/threads/a-story.41752/page-5#top')).toBe('#/threads/a-story.41752/page-5');
+  });
+
   it('leaves other sites and pages the app cannot show alone', () => {
     expect(appRouteForQQ('https://example.com/threads/x.1/')).toBeNull();
     expect(appRouteForQQ('/members/someone.12/')).toBeNull();

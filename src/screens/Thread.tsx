@@ -6,7 +6,7 @@ import { parseThreadPage, type Post } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
 import { chaptersHash, forumHash, qqPathFor, threadHash, type Route } from '../routes';
 import { placeHash, useReading } from '../reading/store';
-import { go, main, restoreScroll, useFirstShow } from '../navigate';
+import { go, hasSavedScroll, restoreScroll, scrollToPost, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { useRecordVisit } from '../history/store';
 import { markSeen } from '../reading/seen';
@@ -62,15 +62,10 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
   );
   usePullToRefresh(() => reload(true));
 
-  const wanted = route.kind === 'post' ? route.post : route.post;
   useFirstShow(data, () => {
-    const target = wanted ? document.getElementById(`post-${wanted}`) : null;
-    if (target) {
-      const m = main();
-      if (m) m.scrollTop += target.getBoundingClientRect().top - m.getBoundingClientRect().top - 8;
-    } else if (route.kind === 'thread' && route.latest) {
-      document.querySelector('.post:last-of-type')?.scrollIntoView();
-    } else restoreScroll();
+    if (hasSavedScroll()) restoreScroll(); // Back to this page: where the owner was, not the linked post again.
+    else if (route.post) scrollToPost(route.post);
+    else if (route.kind === 'thread' && route.latest) document.querySelector('.post:last-of-type')?.scrollIntoView();
   });
 
   const id = data?.id || (route.kind === 'thread' ? route.id : '');

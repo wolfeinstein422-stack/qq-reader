@@ -46,8 +46,27 @@ export function restoreScroll(hash = location.hash): void {
     if (spot.y) m.scrollTop = spot.y;
     return;
   }
-  // Posts not yet drawn have a guessed height, so keep aiming each frame until
-  // the post stays put (at most ~0.5 s; stops as soon as the owner touches).
+  aimAt(el, spot.anchor!.offset);
+}
+
+/** Gap left above a post opened by a link to it. */
+const POST_GAP = 8;
+
+/** Scroll to one post on this page. False if it isn't here. */
+export function scrollToPost(post: string): boolean {
+  const el = document.getElementById(`post-${post}`);
+  if (el) aimAt(el, POST_GAP);
+  return !!el;
+}
+
+/**
+ * Scrolls so `el` sits `offset` below the top of the screen. Posts not yet
+ * drawn have a guessed height, so keep aiming each frame until it stays put
+ * (at most ~0.5 s; stops as soon as the owner touches).
+ */
+function aimAt(el: HTMLElement, offset: number): void {
+  const m = main();
+  if (!m) return;
   let frames = 0;
   let still = 0;
   let stop = false;
@@ -55,7 +74,7 @@ export function restoreScroll(hash = location.hash): void {
   m.addEventListener('touchstart', touched, { once: true, passive: true });
   const aim = () => {
     if (stop || !el.isConnected) return;
-    const off = el.getBoundingClientRect().top - m.getBoundingClientRect().top - spot.anchor!.offset;
+    const off = el.getBoundingClientRect().top - m.getBoundingClientRect().top - offset;
     if (Math.abs(off) < 1) still++;
     else {
       still = 0;
@@ -77,9 +96,12 @@ export function useFirstShow(ready: unknown, fn: () => void): void {
   }, [ready]);
 }
 
-/** Open a page from a tap inside the app (starts at the top). */
+/** Open a page from a tap inside the app (starts at the top, or at the post the address names). */
 export function go(hash: string): void {
   spots.delete(hash);
-  if (location.hash === hash) main()?.scrollTo({ top: 0 });
+  if (location.hash === hash) {
+    const post = /\/(?:post-|posts\/)(\d+)$/.exec(hash)?.[1];
+    if (!post || !scrollToPost(post)) main()?.scrollTo({ top: 0 });
+  }
   else location.hash = hash;
 }

@@ -51,14 +51,16 @@ export function appRouteForQQ(href: string | null | undefined): string | null {
   if (!full) return null;
   const u = new URL(full);
   const path = u.pathname;
+  /** The post the link points to (…#post-123), if any. It wins over the page number: the app opens the page holding it. */
+  const post = /^#post-(\d+)$/.exec(u.hash)?.[1];
+  if (post && (path === '/' || path === '')) return `#/posts/${post}`;
   if (path === '/' || path === '/forums/' || path === '') return '#/forums';
   let m = new RegExp(`^/forums/(${ID})/(?:page-(\\d+))?$`).exec(path);
   if (m) return `#/forums/${m[1]}${m[2] && m[2] !== '1' ? `/page-${m[2]}` : ''}`;
   m = new RegExp(`^/threads/(${ID})/(?:(page-\\d+|post-\\d+|latest|unread)/?)?$`).exec(path);
   if (m) {
     const extra = m[2] && m[2] !== 'page-1' ? `/${m[2] === 'unread' ? 'latest' : m[2]}` : '';
-    const post = /^#post-(\d+)$/.exec(u.hash);
-    if (!extra && post) return `#/threads/${m[1]}/post-${post[1]}`;
+    if (post) return `#/threads/${m[1]}/post-${post}`;
     return `#/threads/${m[1]}${extra}`;
   }
   // A story's chapter list, and QQ's reader pages.
@@ -69,9 +71,11 @@ export function appRouteForQQ(href: string | null | undefined): string | null {
   }
   m = new RegExp(`^/threads/(${ID})/reader/(?:page-(\\d+)/?)?$`).exec(path);
   if (m) {
-    const post = /^#post-(\d+)$/.exec(u.hash);
-    if (!post || u.searchParams.has('threadmark_category')) return `#/threads/${m[1]}/chapters`;
-    return `#/threads/${m[1]}/read/${post[1]}?r=${m[2] ?? 1}`;
+    if (!post) return `#/threads/${m[1]}/chapters`;
+    // Side stories have their own reader pages, which the app doesn't use: it finds the chapter by its post instead.
+    const g = Number(u.searchParams.get('threadmark_category'));
+    if (u.searchParams.has('threadmark_category')) return `#/threads/${m[1]}/read/${post}${Number.isInteger(g) && g > 1 ? `?g=${g}` : ''}`;
+    return `#/threads/${m[1]}/read/${post}?r=${m[2] ?? 1}`;
   }
   m = /^\/posts\/(\d+)\/?$/.exec(path);
   if (m) return `#/posts/${m[1]}`;

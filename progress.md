@@ -13,8 +13,12 @@ _Last updated: 22 December 2026 (v0.7, Phase 3 done)_
   alerts (new Android code, permission ACCESS_NETWORK_STATE). Details in
   docs/steps/3.x files.
 
+- After 0.7 (22 Dec, not in a version yet): links to one post open at that
+  post, and Back returns to where you were (docs/steps/1.4-thread-page.md).
+
 ## Half-done or broken
-- Nothing else known in the app.
+- Member profiles (tap a name → profile page): layout shown to the owner
+  22 Dec, waiting for OK. Goes into version 0.8 with the link fix.
 
 ## Not yet checked by owner
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
