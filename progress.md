@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 14 December 2026 (v0.7, Phase 3 done)_
+_Last updated: 22 December 2026 (v0.7, Phase 3 done)_
 
 ## Done
 - Phases 0–2 (v0.1–v0.6): skeleton, Android build, forums, threads, login,
@@ -64,3 +64,6 @@ _Last updated: 14 December 2026 (v0.7, Phase 3 done)_
   and run `ANDROID_HOME=/opt/android-sdk ./gradlew testDebugUnitTest
   assembleDebug` in android/ (after `npm run build && npx cap sync android`).
   The pretend phone still only runs on GitHub.
+- GitHub commands that use GitHub's GraphQL are blocked from the workspace
+  (e.g. `gh release list`); `gh run list/view/watch`, `gh release view` and
+  `gh api repos/...` work.
