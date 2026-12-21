@@ -9,6 +9,7 @@ import { go, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
+import { MemberName } from '../components/MemberSheet';
 import { TopBar } from '../components/TopBar';
 import { Loading, Problem } from '../components/Status';
 import { PageButtons } from '../components/PageButtons';
@@ -110,7 +111,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
       {data && (
         <>
           <div class="story-card">
-            {data.author && <p class="story-by">by <span class="story-author">{data.author}</span></p>}
+            {data.author && <p class="story-by">by <MemberName id={data.member} name={data.author} class="story-author" /></p>}
             {data.info.length > 0 && (
               <dl class="story-info">
                 {data.info.map((x) => (

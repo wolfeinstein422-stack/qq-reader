@@ -12,6 +12,7 @@ import { useRecordVisit } from '../history/store';
 import { markSeen } from '../reading/seen';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
+import { MemberName } from '../components/MemberSheet';
 import { TopBar } from '../components/TopBar';
 import { TextButton, TextSheet } from '../components/TextSettings';
 import { FindBar, FindButton } from '../components/FindBar';
@@ -28,14 +29,16 @@ const PostView = memo(function PostView({ p }: { p: Post }) {
     <article class={p.threadmark ? 'post marked' : 'post'} id={`post-${p.id}`}>
       {p.threadmark && <div class="post-mark">{p.threadmark}</div>}
       <header class="post-head">
-        <Initials name={p.author} />
-        <div class="post-who">
-          <span class="post-name">
-            {p.author}
-            {p.isStarter && <span class="badge author">Author</span>}
+        <MemberName id={p.member} name={p.author} class="post-by">
+          <Initials name={p.author} />
+          <span class="post-who">
+            <span class="post-name">
+              {p.author}
+              {p.isStarter && <span class="badge author">Author</span>}
+            </span>
+            <span class="post-when">{timeLabel(p.when)}</span>
           </span>
-          <span class="post-when">{timeLabel(p.when)}</span>
-        </div>
+        </MemberName>
         {p.number && <span class="post-num">{p.number}</span>}
       </header>
       <Content content={p.body} />

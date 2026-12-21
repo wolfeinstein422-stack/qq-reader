@@ -77,6 +77,7 @@ export function fixtureTransport(state: { loggedIn: boolean; calls: string[] }):
         ? { status: 200, url, body: asMember(madeup('watched-threads.html')) }
         : { status: 403, url, body: fixture('index-guest.html').replace('data-template="forum_list"', 'data-template="login"') };
     if (path === '/search/') return { status: 200, url, body: madeup('search-form.html') };
+    if (path === '/search/member') return { status: 200, url: 'https://forum.questionablequesting.com/search/777/?c[users]=x&o=date', body: madeup('search-results.html') };
     if (path === '/search/search' || path.startsWith('/search/777/'))
       return { status: 200, url: path === '/search/search' ? 'https://forum.questionablequesting.com/search/777/?q=quest&o=relevance' : url, body: madeup('search-results.html') };
     if (path.startsWith('/logout/')) {

@@ -118,6 +118,10 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
   the reviewer: 4 must-fix and 9 should-fix, all fixed
   (docs/steps/3.5-3.6-checks-alerts.md). Phone checks #69–#81 postponed by
   the owner.
+- **2026-12-22 · Member profiles: pop-up card first, then full profile**
+  (owner's choice over opening the profile straight away; layout approved).
+  Owner asked for only very light testing: version 0.8 goes out with the
+  changed parts' tests plus GitHub's automatic checks, no reviewer.
 
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
@@ -147,3 +151,4 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - `docs/steps/3.2-watched.md`: watched threads, how QQ's list is read.
 - `docs/steps/3.3-read-marks.md`: read marks, New / N new badges.
 - `docs/steps/3.5-3.6-checks-alerts.md`: background checks, alerts, Java tests.
+- `docs/steps/4.0-member-profiles.md`: member card and profile page.

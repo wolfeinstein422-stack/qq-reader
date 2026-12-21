@@ -134,11 +134,15 @@ Steps 3.5–3.6 (background checks and alerts, not yet in a version):
 - #80 🔕 on a card: that story gives no alerts. Group off: one alert each.
 - #81 Watched threads too: a watched thread with new posts gives an alert.
 
-Links to a post (22 Dec 2026, not yet in a version):
+Version 0.8 (22 Dec 2026), not tried yet:
 - #82 In a chapter, tap a link to a specific post: the page opens with that
   post at the top, not at the top of the page.
 - #83 Scroll on from there, open something else, press Back: you're where
   you were reading, not back at the linked post.
+- #84 Tap a name on a post: the card shows picture, dates, messages, likes;
+  Close or Back returns to the same spot.
+- #85 View full profile → Stories and threads, All posts, About each open
+  and show the right things (built without real examples).
 
 All of #69–#81 are in version 0.7 (published 14 Dec).
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6) and

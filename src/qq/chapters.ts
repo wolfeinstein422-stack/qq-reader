@@ -36,6 +36,8 @@ export interface ChapterList {
   id: string;
   title: string;
   author: string;
+  /** The author's "name.123", for their profile. */
+  member?: string;
   forum?: { id: string; title: string };
   /** Story facts from QQ's header, e.g. Words: 113k (dates as labels). */
   info: { label: string; value: string; when?: When }[];
@@ -100,6 +102,9 @@ export function parseChapterList(doc: Document, pageUrl: string, wantedGroup = M
     text(doc.querySelector('.p-title-value')).replace(/^Threadmarks for:\s*/i, '');
   const author = text(header?.querySelector('.username')) || text(doc.querySelector('.p-description .username'));
 
+  const by = header?.querySelector('a.username') ?? doc.querySelector('.p-description a.username');
+  const member = idFrom(by?.getAttribute('href'), 'members') ?? undefined;
+
   const info: ChapterList['info'] = [];
   for (const dl of header?.querySelectorAll('dl') ?? []) {
     const label = text(dl.querySelector('dt'));
@@ -126,7 +131,7 @@ export function parseChapterList(doc: Document, pageUrl: string, wantedGroup = M
   // Which body holds this group's rows (the page may carry several groups).
   const body = doc.querySelector(`.block-body--threadmarkBody.category-${group}`) ?? doc.querySelector('.block--threadmarks') ?? doc;
   const { page, pages, pagePath } = listPaging(doc, id, group);
-  return { id, title, author, forum: forumId ? { id: forumId, title: text(last) } : undefined, info, groups, group, chapters: chapterRows(body), page, pages, pagePath };
+  return { id, title, author, member, forum: forumId ? { id: forumId, title: text(last) } : undefined, info, groups, group, chapters: chapterRows(body), page, pages, pagePath };
 }
 
 /** QQ address of a chapter list page. */

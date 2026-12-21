@@ -17,7 +17,11 @@ export type Route =
   /** The Settings page. */
   | { kind: 'settings' }
   /** The member's watched threads on QQ (Library tab). */
-  | { kind: 'watched'; page: number };
+  | { kind: 'watched'; page: number }
+  /** A member's profile, or one of its lists. r: QQ result list address (further pages of a list). */
+  | { kind: 'member'; id: string; view: MemberView; r?: string };
+
+export type MemberView = 'home' | 'threads' | 'posts' | 'about';
 
 const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 
@@ -52,6 +56,13 @@ export function parseRoute(hash: string): Route {
   }
   m = /^posts\/(\d+)\/?$/.exec(path);
   if (m) return { kind: 'post', post: m[1]! };
+  m = new RegExp(`^members/(${ID})(?:/(threads|posts|about))?/?$`).exec(path);
+  if (m) {
+    const r: Route = { kind: 'member', id: m[1]!, view: (m[2] as MemberView | undefined) ?? 'home' };
+    const list = q.get('r');
+    if (list) r.r = list;
+    return r;
+  }
   if (path === 'settings' || path === 'settings/') return { kind: 'settings' };
   m = /^library\/watched(?:\/page-(\d+))?\/?$/.exec(path);
   if (m) return { kind: 'watched', page: Math.max(1, Number(m[1] ?? 1)) };
@@ -114,6 +125,11 @@ export function searchHash(p: { t?: string; w?: string; s?: string; r?: string }
   for (const k of ['t', 'w', 's', 'r'] as const) if (p[k]) q.set(k, p[k]!);
   const qs = q.toString();
   return `#/search${qs ? `?${qs}` : ''}`;
+}
+
+/** App address of a member's profile, or one of its lists. */
+export function memberHash(id: string, view: MemberView = 'home', r?: string): string {
+  return `#/members/${id}${view === 'home' ? '' : `/${view}`}${r ? `?${new URLSearchParams({ r })}` : ''}`;
 }
 
 export const SETTINGS_HASH = '#/settings';

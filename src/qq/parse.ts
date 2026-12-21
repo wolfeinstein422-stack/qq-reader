@@ -35,8 +35,8 @@ export function pageCount(root: ParentNode): PageCount {
   return { page, pages: Math.max(pages, page) };
 }
 
-/** "slug.123" from a QQ forum or thread link. */
-export function idFrom(href: string | null | undefined, kind: 'forums' | 'threads'): string | null {
+/** "slug.123" from a QQ forum, thread or member link. */
+export function idFrom(href: string | null | undefined, kind: 'forums' | 'threads' | 'members'): string | null {
   const route = appRouteForQQ(href);
   const m = route && new RegExp(`^#/${kind}/([^/]+)`).exec(route);
   return m ? m[1]! : null;
@@ -212,6 +212,8 @@ export interface Reactions {
 export interface Post {
   id: string;
   author: string;
+  /** "name.123", for their profile (missing for guests and deleted members). */
+  member?: string;
   isStarter: boolean;
   when?: When;
   number: string;
@@ -259,6 +261,7 @@ export function parseThreadPage(doc: Document, pageUrl: string): ThreadPage {
     posts.push({
       id: pid,
       author,
+      member: idFrom(art.querySelector('.message-name a[href], .message-avatar a[href]')?.getAttribute('href'), 'members') ?? undefined,
       isStarter: !!starter && author === starter,
       when: when(art.querySelector('.message-attribution-main')),
       number,

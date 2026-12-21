@@ -12,6 +12,7 @@ describe('QQ links', () => {
     expect(appRouteForQQ('/threads/a-story.41752/#post-5')).toBe('#/threads/a-story.41752/post-5');
     expect(appRouteForQQ('/goto/post?id=13974781')).toBe('#/posts/13974781');
     expect(appRouteForQQ('https://questionablequesting.com/posts/12/')).toBe('#/posts/12');
+    expect(appRouteForQQ('/members/someone.12/')).toBe('#/members/someone.12');
     expect(appRouteForQQ('/')).toBe('#/forums');
   });
 
@@ -29,7 +30,7 @@ describe('QQ links', () => {
 
   it('leaves other sites and pages the app cannot show alone', () => {
     expect(appRouteForQQ('https://example.com/threads/x.1/')).toBeNull();
-    expect(appRouteForQQ('/members/someone.12/')).toBeNull();
+    expect(appRouteForQQ('/members/')).toBeNull();
     expect(appRouteForQQ('javascript:alert(1)')).toBeNull();
     expect(appRouteForQQ('')).toBeNull();
     expect(appRouteForQQ(null)).toBeNull();

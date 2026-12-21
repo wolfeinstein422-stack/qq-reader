@@ -4,6 +4,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { BottomNav } from './components/BottomNav';
 import { SideBar } from './components/SideBar';
 import { ConfirmSheet } from './components/ConfirmSheet';
+import { MemberSheet } from './components/MemberSheet';
 import { Toast } from './components/Toast';
 import { ForumsScreen } from './screens/Forums';
 import { ForumScreen } from './screens/Forum';
@@ -16,6 +17,7 @@ import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
 import { WatchedScreen } from './screens/Watched';
+import { MemberScreen } from './screens/Member';
 import { SettingsScreen } from './screens/Settings';
 import { hashForTab, type TabId } from './tabs';
 import { parseRoute, tabForRoute, type Route } from './routes';
@@ -47,6 +49,8 @@ function Screen({ route }: { route: Route }) {
       return <BookmarksScreen route={route} />;
     case 'settings':
       return <SettingsScreen />;
+    case 'member':
+      return <MemberScreen route={route} />;
     case 'watched':
       return <WatchedScreen page={route.page} />;
     default: {
@@ -108,6 +112,7 @@ export function App() {
       </main>
       {showNav && <BottomNav current={tab} onSelect={select} />}
       <SideBar />
+      <MemberSheet />
       <ConfirmSheet />
       <Toast />
     </div>

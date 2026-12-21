@@ -16,6 +16,7 @@ import { savedPost } from '../offline/store';
 import { SaveChapterButton } from '../components/SaveButtons';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
+import { MemberName } from '../components/MemberSheet';
 import { TopBar } from '../components/TopBar';
 import { TextButton, TextSheet } from '../components/TextSettings';
 import { FindBar, FindButton } from '../components/FindBar';
@@ -309,7 +310,7 @@ export function ReaderScreen({ route }: { route: ReadRoute }) {
         <>
           <article class="chapter" id={`post-${c.id}`}>
             <p class="chapter-meta">
-              {c.author}
+              <MemberName id={c.member} name={c.author} />
               {c.when && <> · {timeLabel(c.when)}</>}
             </p>
             {data && <SaveChapterButton thread={id} post={route.post} raw={data.raw} />}

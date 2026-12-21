@@ -44,6 +44,7 @@ const ID = String.raw`[A-Za-z0-9_%-]*\.?\d+`;
 /**
  * The app page (address after #) for a QQ link, or null if the app can't show it.
  * Forums: #/forums/slug.19[/page-2]; threads: #/threads/slug.41752[/page-3|/post-123|/latest]; posts: #/posts/123;
+ * members: #/members/name.12[/about];
  * chapter lists: #/threads/slug.41752/chapters[?g=2]; chapters: #/threads/slug.41752/read/123?r=1
  */
 export function appRouteForQQ(href: string | null | undefined): string | null {
@@ -77,6 +78,8 @@ export function appRouteForQQ(href: string | null | undefined): string | null {
     if (u.searchParams.has('threadmark_category')) return `#/threads/${m[1]}/read/${post}${Number.isInteger(g) && g > 1 ? `?g=${g}` : ''}`;
     return `#/threads/${m[1]}/read/${post}?r=${m[2] ?? 1}`;
   }
+  m = new RegExp(`^/members/(${ID})(/about)?/?$`).exec(path);
+  if (m) return `#/members/${m[1]}${m[2] ?? ''}`;
   m = /^\/posts\/(\d+)\/?$/.exec(path);
   if (m) return `#/posts/${m[1]}`;
   if (path.startsWith('/goto/post')) {

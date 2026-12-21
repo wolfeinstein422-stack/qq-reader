@@ -74,7 +74,7 @@ export function FieldInput({ f, v, set }: { f: Field; v: string[]; set: (next: s
   );
 }
 
-function ResultRow({ r }: { r: SearchResult }) {
+export function ResultRow({ r }: { r: SearchResult }) {
   const body = (
     <>
       <span class="row-title">
