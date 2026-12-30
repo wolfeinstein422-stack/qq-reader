@@ -326,7 +326,7 @@ test('Settings page with every option changed fits; hidden pictures show a tap l
   });
   expect(problems).toEqual([]);
   await page.screenshot({ path: info.outputPath('settings-all.png'), fullPage: true });
-  await page.evaluate((s) => (location.hash = `#/threads/${s}`), STORY);
+  await page.evaluate((s) => (location.hash = `#/threads/${s}/page-1`), STORY);
   await expect(page.locator('.post').first()).toBeVisible();
   await expect(page.locator('.bottom-nav'), 'always show bottom menu').toBeVisible();
   const pics = await page.locator('.post .c-img').count();

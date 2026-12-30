@@ -86,7 +86,7 @@ describe('Text settings (step 2.3)', () => {
   });
 
   it('thread pages have Aa too, next to Continue / Chapters', async () => {
-    location.hash = `#/threads/${STORY}`;
+    location.hash = `#/threads/${STORY}/page-1`;
     render(<App />);
     await screen.findByRole('link', { name: 'Chapters' });
     fireEvent.click(screen.getByRole('button', { name: 'Text settings' }));
@@ -198,7 +198,7 @@ describe('Bottom menu while reading (step 2.3 piece 3)', () => {
     // Leaving for a non-reading page: menu is back; coming back: hidden again.
     location.hash = '#/forums';
     await waitFor(() => expect(nav()).not.toBeNull());
-    location.hash = `#/threads/${STORY}`;
+    location.hash = `#/threads/${STORY}/page-1`;
     await screen.findByRole('link', { name: 'Chapters' });
     expect(nav()).toBeNull();
   });

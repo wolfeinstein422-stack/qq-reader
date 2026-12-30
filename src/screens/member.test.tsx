@@ -8,7 +8,7 @@ import { fixtureTransport } from '../testing/fixtures';
 import { qqState } from '../testing/setup';
 
 const QQ = 'https://forum.questionablequesting.com';
-const THREAD = '#/threads/reaching-for-home-exalted-si-halo.41752';
+const THREAD = '#/threads/reaching-for-home-exalted-si-halo.41752/page-1';
 beforeEach(() => {
   location.hash = '';
 });

@@ -43,14 +43,14 @@ describe('Reading spot (step 2.2)', () => {
     expect(document.querySelector('.continue-card')).toBeNull();
     expect(document.querySelectorAll('.chapter-mark')).toHaveLength(0);
     cleanup();
-    location.hash = `#/threads/${STORY}`;
+    location.hash = `#/threads/${STORY}/page-1`;
     render(<App />);
     expect((await screen.findByRole('link', { name: 'Chapters' })).getAttribute('href')).toBe(`#/threads/${STORY}/chapters`);
   });
 
   it('thread page: Continue opens the saved spot', async () => {
     saveSpot({ ...at(), pct: 10 });
-    location.hash = `#/threads/${STORY}`;
+    location.hash = `#/threads/${STORY}/page-1`;
     render(<App />);
     fireEvent.click(await screen.findByRole('link', { name: 'Continue' }));
     await waitFor(() => expect(location.hash).toBe(`#/threads/${STORY}/read/${CH20}?r=2&o=5000`));

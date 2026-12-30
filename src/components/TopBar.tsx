@@ -2,7 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { openSideBar } from './SideBar';
 
 interface Props {
-  title: string;
+  title: ComponentChildren;
   /** Small line above the title, e.g. the forum a thread is in. */
   over?: ComponentChildren;
   actions?: ComponentChildren;

@@ -4,7 +4,10 @@ import { tabFromHash, type TabId } from './tabs';
 export type Route =
   | { kind: 'tab'; tab: TabId }
   | { kind: 'forum'; id: string; page: number }
-  | { kind: 'thread'; id: string; page: number; post?: string; latest?: boolean }
+  /** posts: asked for a numbered page of posts, so a story doesn't open on its overview. */
+  | { kind: 'thread'; id: string; page: number; post?: string; latest?: boolean; posts?: boolean }
+  /** Threads of one forum section that carry a tag. */
+  | { kind: 'tag'; id: string; tag: string; page: number }
   | { kind: 'post'; post: string }
   /** A story's chapter list. group: QQ's chapter group (1 = main chapters). */
   | { kind: 'chapters'; id: string; group: number; page: number }
@@ -45,11 +48,14 @@ export function parseRoute(hash: string): Route {
   }
   m = new RegExp(`^threads/(${ID})/bookmarks/?$`).exec(path);
   if (m) return { kind: 'bookmarks', id: m[1]! };
+  m = new RegExp(`^forums/(${ID})/tagged/?$`).exec(path);
+  if (m && q.get('tag')) return { kind: 'tag', id: m[1]!, tag: q.get('tag')!, page: num('p') ?? 1 };
   m = new RegExp(`^forums/(${ID})(?:/page-(\\d+))?/?$`).exec(path);
   if (m) return { kind: 'forum', id: m[1]!, page: Math.max(1, Number(m[2] ?? 1)) };
   m = new RegExp(`^threads/(${ID})(?:/(?:page-(\\d+)|post-(\\d+)|(latest)))?/?$`).exec(path);
   if (m) {
     const r: Route = { kind: 'thread', id: m[1]!, page: Math.max(1, Number(m[2] ?? 1)) };
+    if (m[2]) r.posts = true;
     if (m[3]) r.post = m[3];
     if (m[4]) r.latest = true;
     return r;
@@ -94,7 +100,24 @@ export function threadHash(id: string, page = 1): string {
   return `#/threads/${id}${page > 1 ? `/page-${page}` : ''}`;
 }
 
-/** App address of a story's chapter list. */
+/** App address of a numbered page of a thread's posts (page 1 too, so a story's posts open rather than its overview). */
+export function postsHash(id: string, page = 1): string {
+  return `#/threads/${id}/page-${page}`;
+}
+
+/** App address of the threads in a forum section that carry a tag. */
+export function tagHash(forum: string, tag: string, page = 1): string {
+  const q = new URLSearchParams({ tag });
+  if (page > 1) q.set('p', String(page));
+  return `#/forums/${forum}/tagged?${q}`;
+}
+
+/** QQ address of the same list (as QQ's own tag links write it). */
+export function tagPath(forum: string, tag: string, page = 1): string {
+  return `/forums/${forum}/${page > 1 ? `page-${page}` : ''}?${new URLSearchParams({ 'tags[0]': tag })}`;
+}
+
+/** App address of a story's overview and chapter list. */
 export function chaptersHash(id: string, group = 1, page = 1): string {
   const q = new URLSearchParams();
   if (group !== 1) q.set('g', String(group));

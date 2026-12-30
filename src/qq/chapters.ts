@@ -42,6 +42,8 @@ export interface ChapterList {
   /** Story facts from QQ's header, e.g. Words: 113k (dates as labels). */
   info: { label: string; value: string; when?: When }[];
   groups: ChapterGroup[];
+  /** QQ's "Statistics" line and who wrote how many chapters. */
+  stats?: { label: string; rows: { name: string; total: string }[] };
   group: number;
   chapters: Chapter[];
   page: number;
@@ -109,15 +111,17 @@ export function parseChapterList(doc: Document, pageUrl: string, wantedGroup = M
   for (const dl of header?.querySelectorAll('dl') ?? []) {
     const label = text(dl.querySelector('dt'));
     const dd = dl.querySelector('dd');
-    if (!label || !dd || label === 'Watchers' || label === 'Recent readers') continue;
+    if (!label || !dd) continue;
     const w = when(dd);
     info.push({ label, value: w?.label || text(dd), when: w });
   }
 
   const groups: ChapterGroup[] = [];
   let active: number | null = null;
-  for (const a of doc.querySelectorAll('.tabs a[href*="threadmark_category="], .tabs-tab[href*="threadmark_category="]')) {
-    const g = groupOf(a.getAttribute('href'));
+  for (const a of doc.querySelectorAll('.tabs a[href*="/threadmarks"], .tabs-tab[href*="/threadmarks"]')) {
+    // The main tab's address may carry no group number (seen on the real story page).
+    const href = a.getAttribute('href') ?? '';
+    const g = groupOf(href) ?? (/\/threadmarks\/?$/.test(href) ? MAIN_GROUP : null);
     if (!g || groups.some((x) => x.id === g)) continue;
     groups.push({ id: g, label: text(a) || `Group ${g}` });
     if (a.classList.contains('is-active')) active = g;
@@ -130,8 +134,20 @@ export function parseChapterList(doc: Document, pageUrl: string, wantedGroup = M
 
   // Which body holds this group's rows (the page may carry several groups).
   const body = doc.querySelector(`.block-body--threadmarkBody.category-${group}`) ?? doc.querySelector('.block--threadmarks') ?? doc;
+  const stats = readStats((body instanceof Element && body.closest('[role="tabpanel"]')) || doc);
   const { page, pages, pagePath } = listPaging(doc, id, group);
-  return { id, title, author, member, forum: forumId ? { id: forumId, title: text(last) } : undefined, info, groups, group, chapters: chapterRows(body), page, pages, pagePath };
+  return { id, title, author, member, forum: forumId ? { id: forumId, title: text(last) } : undefined, info, groups, stats, group, chapters: chapterRows(body), page, pages, pagePath };
+}
+
+function readStats(root: ParentNode): ChapterList['stats'] {
+  const label = [...root.querySelectorAll('.block-formSectionHeader')].map(text).find((t) => /^Statistics\b/i.test(t));
+  if (!label) return undefined;
+  const rows: { name: string; total: string }[] = [];
+  for (const tr of root.querySelectorAll('.dataList-row:not(.dataList-row--header)')) {
+    const cells = tr.querySelectorAll('.dataList-cell');
+    if (cells.length > 1) rows.push({ name: text(cells[0]), total: text(cells[1]) });
+  }
+  return { label, rows };
 }
 
 /** QQ address of a chapter list page. */

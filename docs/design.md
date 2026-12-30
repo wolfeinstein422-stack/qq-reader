@@ -56,11 +56,16 @@
   count and latest activity. Thread list: title, author, words (QQ's list
   shows words, not chapter counts), replies, last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
   endless scrolling (gentler on QQ).
+- Story overview: opening a story shows its section, title, author, date,
+  tags, facts, description (long ones folded), Start / Continue reading,
+  Library, All posts, bookmarks and save buttons, then QQ's chapter groups as
+  tabs, statistics and chapters. Tapping a tag lists the stories with that tag
+  in the same section. Threads without chapters open on their posts.
 - Thread page: each post shows initials circle (no profile pictures, to save
   QQ requests), name (author marked), date, post number, likes and reaction
   counts (display only). Quotes in a box with a teal line; spoilers folded
-  until tapped; pictures shown. Opens on page 1 for stories, newest page for
-  chat threads (until step 2.2 remembers the spot). Previous / Go to page… /
+  until tapped; pictures shown. "All posts" on a story opens page 1;
+  chat threads open on their newest page. Previous / Go to page… /
   Next at the bottom.
 - Member profiles: tapping a name on a post, chapter or chapter list opens a
   pop-up card (picture, title, joined, last seen, messages, likes); "View full

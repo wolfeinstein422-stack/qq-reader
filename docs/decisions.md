@@ -123,6 +123,15 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
   Owner asked for only very light testing: version 0.8 goes out with the
   changed parts' tests plus GitHub's automatic checks, no reviewer.
 
+## 30 Dec 2026: stories open on an overview
+- Owner: opening a thread should look like QQ's own page (tags, facts,
+  description, tabs, chapters), and tapping a tag should list the stories
+  with that tag. Layout picture approved; light testing.
+- Tag lists cover the story's section, because that is the only tag address
+  seen on a real QQ page.
+- Expected results moved on purpose: story facts now include Watchers and
+  Recent readers (left out before), as in the owner's screenshot.
+
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
   xenforo.com/community/resources/watched-thread-filtering.6876
@@ -152,3 +161,4 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - `docs/steps/3.3-read-marks.md`: read marks, New / N new badges.
 - `docs/steps/3.5-3.6-checks-alerts.md`: background checks, alerts, Java tests.
 - `docs/steps/4.0-member-profiles.md`: member card and profile page.
+- `docs/steps/4.0-story-overview.md`: story overview page, tapping a tag.

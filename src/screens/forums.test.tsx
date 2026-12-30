@@ -57,11 +57,11 @@ describe('Forums page (step 1.3)', () => {
     await waitFor(() => expect(location.hash).toBe('#/forums/creative-writing.19/page-2'));
   });
 
-  it('stories open on page 1, chat threads on their newest page', async () => {
+  it('stories open on their overview, chat threads on their newest page', async () => {
     location.hash = '#/forums/creative-writing.19';
     render(<App />);
     const story = await screen.findByText('Reaching for home (Exalted SI/Halo)');
-    expect(story.closest('a')!.getAttribute('href')).toBe('#/threads/reaching-for-home-exalted-si-halo.41752');
+    expect(story.closest('a')!.getAttribute('href')).toBe('#/threads/reaching-for-home-exalted-si-halo.41752/chapters');
     const chat = screen.getByText('Fanfic Search Thread');
     expect(chat.closest('a')!.getAttribute('href')).toBe('#/threads/fanfic-search-thread.953/page-30');
   });

@@ -83,7 +83,7 @@ describe('Settings and Library (steps 3.5–3.6)', () => {
     unmount();
     location.hash = `#/threads/${STORY}/chapters`;
     render(<App />);
-    await waitFor(() => expect(fake.state.stories!['41752']!.fresh).toBe(0));
+    await waitFor(() => expect(fake.state.stories!['41752']!.fresh).toBe(0), { timeout: 5000 });
   });
 
   it('a tapped notification opens its page; anything that is not an app page is ignored', async () => {

@@ -6,7 +6,7 @@ test('thread page fits the screen, scrolls the long story, spoilers open on tap'
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await serveQQ(page);
-  await page.goto('/#/threads/reaching-for-home-exalted-si-halo.41752');
+  await page.goto('/#/threads/reaching-for-home-exalted-si-halo.41752/page-1');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Reaching for home (Exalted SI/Halo)');
   await expect(page.locator('article.post')).toHaveCount(27);
   if (info.project.name === 'owner') await page.screenshot({ path: 'test-results/screens/owner-thread.png' });
@@ -55,7 +55,7 @@ test('thread page fits the screen, scrolls the long story, spoilers open on tap'
 
 test('Back from another page returns to the same post in a long story', async ({ page }) => {
   await serveQQ(page);
-  await page.goto('/#/threads/reaching-for-home-exalted-si-halo.41752');
+  await page.goto('/#/threads/reaching-for-home-exalted-si-halo.41752/page-1');
   await expect(page.locator('article.post')).toHaveCount(27);
   // Read down to chapter 15, a little into it.
   const target = page.locator('article.post').nth(14);

@@ -8,6 +8,7 @@ import { MemberSheet } from './components/MemberSheet';
 import { Toast } from './components/Toast';
 import { ForumsScreen } from './screens/Forums';
 import { ForumScreen } from './screens/Forum';
+import { TagScreen } from './screens/Tag';
 import { ThreadScreen } from './screens/Thread';
 import { SearchScreen } from './screens/Search';
 import { ChaptersScreen } from './screens/Chapters';
@@ -39,6 +40,8 @@ function Screen({ route }: { route: Route }) {
     case 'thread':
     case 'post':
       return <ThreadScreen route={route} />;
+    case 'tag':
+      return <TagScreen route={route} />;
     case 'search':
       return <SearchScreen route={route} />;
     case 'chapters':

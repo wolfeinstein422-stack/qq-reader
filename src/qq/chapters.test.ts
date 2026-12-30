@@ -27,7 +27,7 @@ describe('Chapter list page (made-up page in QQ layout)', () => {
     expect(list.title).toBe('Reaching for home (Exalted SI/Halo)');
     expect(list.author).toBe('Yzarc');
     expect(list.forum).toEqual({ id: 'creative-writing.19', title: 'Creative Writing' });
-    expect(list.info.map((x) => x.label)).toEqual(['Created', 'Updated', 'Threadmarks', 'Words']); // not Watchers
+    expect(list.info.map((x) => x.label)).toEqual(['Created', 'Updated', 'Watchers', 'Threadmarks', 'Words']);
     expect(list.info.find((x) => x.label === 'Threadmarks')!.value).toBe('21');
     expect(list.groups).toEqual([{ id: 1, label: 'Threadmarks (21)' }, { id: 2, label: 'Sidestory (1)' }]);
     expect(list.group).toBe(1);

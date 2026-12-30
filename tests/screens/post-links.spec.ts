@@ -15,7 +15,7 @@ const loaded = async (page: Page) => {
 
 test('a link to a post opens with that post at the top, wherever it is on the page', async ({ page }) => {
   await serveQQ(page);
-  await page.goto(`/#/threads/${STORY}`);
+  await page.goto(`/#/threads/${STORY}/page-1`);
   await loaded(page);
   const ids = await page.evaluate(() => [...document.querySelectorAll('article.post')].map((p) => p.id.slice(5)));
   const off: string[] = [];
@@ -34,7 +34,7 @@ test('a link to a post opens with that post at the top, wherever it is on the pa
 
 test('Back to a page opened by a post link returns to where you were reading', async ({ page }) => {
   await serveQQ(page);
-  await page.goto(`/#/threads/${STORY}`);
+  await page.goto(`/#/threads/${STORY}/page-1`);
   await loaded(page);
   const ids = await page.evaluate(() => [...document.querySelectorAll('article.post')].map((p) => p.id.slice(5)));
   await follow(page, `#/posts/${ids[3]}`);

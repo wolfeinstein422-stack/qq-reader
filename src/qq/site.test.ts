@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { appRouteForQQ, qqUrl, safeExternalUrl, safeImageUrl } from './site';
-import { parseRoute, qqPathFor } from '../routes';
+import { parseRoute, qqPathFor, tagHash } from '../routes';
 
 describe('QQ links', () => {
   it('turns QQ forum, thread and post links into app pages', () => {
@@ -54,7 +54,9 @@ describe('app addresses', () => {
   it('reads forum, thread and post pages, and falls back to the menu sections', () => {
     expect(parseRoute('#/forums/creative-writing.19/page-4')).toEqual({ kind: 'forum', id: 'creative-writing.19', page: 4 });
     expect(parseRoute('#/threads/x.5')).toEqual({ kind: 'thread', id: 'x.5', page: 1 });
-    expect(parseRoute('#/threads/x.5/page-0')).toEqual({ kind: 'thread', id: 'x.5', page: 1 });
+    expect(parseRoute('#/threads/x.5/page-0')).toEqual({ kind: 'thread', id: 'x.5', page: 1, posts: true });
+    expect(parseRoute(tagHash('nsfw.7', 'fate/grand order & co', 2))).toEqual({ kind: 'tag', id: 'nsfw.7', tag: 'fate/grand order & co', page: 2 });
+    expect(parseRoute('#/forums/nsfw.7/tagged')).toEqual({ kind: 'tab', tab: 'forums' });
     expect(parseRoute('#/threads/x.5/post-99')).toEqual({ kind: 'thread', id: 'x.5', page: 1, post: '99' });
     expect(parseRoute('#/posts/77')).toEqual({ kind: 'post', post: '77' });
     expect(parseRoute('#/library')).toEqual({ kind: 'tab', tab: 'library' });

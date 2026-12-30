@@ -4,7 +4,7 @@ import { memo } from 'preact/compat';
 import { getPage } from '../qq/fetcher';
 import { parseThreadPage, type Post } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
-import { chaptersHash, forumHash, qqPathFor, threadHash, type Route } from '../routes';
+import { chaptersHash, forumHash, postsHash, qqPathFor, type Route } from '../routes';
 import { placeHash, useReading } from '../reading/store';
 import { go, hasSavedScroll, restoreScroll, scrollToPost, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
@@ -53,6 +53,7 @@ const PostView = memo(function PostView({ p }: { p: Post }) {
   );
 });
 
+/** A thread opened without naming a page or post: a story goes to its overview instead of its posts. */
 export function ThreadScreen({ route }: { route: ThreadRoute }) {
   const loginChanges = useLoginChanges();
   const key = qqPathFor(route);
@@ -63,26 +64,32 @@ export function ThreadScreen({ route }: { route: ThreadRoute }) {
     },
     [key, loginChanges],
   );
+  const overview = route.kind === 'thread' && !route.posts && !route.post && !route.latest && data?.isStory && data.id;
+  useEffect(() => {
+    // Replaces this address, so Back goes to where the thread was opened from.
+    if (overview) location.replace(chaptersHash(overview));
+  }, [overview]);
   usePullToRefresh(() => reload(true));
 
-  useFirstShow(data, () => {
+  useFirstShow(overview ? undefined : data, () => {
     if (hasSavedScroll()) restoreScroll(); // Back to this page: where the owner was, not the linked post again.
     else if (route.post) scrollToPost(route.post);
     else if (route.kind === 'thread' && route.latest) document.querySelector('.post:last-of-type')?.scrollIntoView();
   });
 
   const id = data?.id || (route.kind === 'thread' ? route.id : '');
-  useRecordVisit(data ? { id, title: data.title, story: data.isStory, page: data.page } : null);
+  useRecordVisit(data && !overview ? { id, title: data.title, story: data.isStory, page: data.page } : null);
   // On the newest page the owner has seen every reply: no "New" badge until more come.
   useEffect(() => {
-    if (data && data.page >= data.pages) markSeen(id);
+    if (data && !overview && data.page >= data.pages) markSeen(id);
   }, [data]);
   const spot = useReading(id).spot;
   const storyHref = spot ? placeHash(spot) : chaptersHash(id);
-  const hrefFor = (p: number) => threadHash(id, p);
+  const hrefFor = (p: number) => postsHash(id, p);
   const [textOpen, setTextOpen] = useState(false);
   const [findOpen, setFindOpen] = useState(false);
   const forum = data?.forum;
+  if (overview) return <section class="page"><Loading /></section>;
   return (
     <section class="page thread-page">
       {findOpen && data && (

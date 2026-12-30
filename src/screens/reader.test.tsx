@@ -16,7 +16,7 @@ afterEach(cleanup);
 
 describe('Chapter list (step 2.1)', () => {
   it('story thread has a Chapters button that opens the chapter list', async () => {
-    location.hash = `#/threads/${STORY}`;
+    location.hash = `#/threads/${STORY}/page-1`;
     render(<App />);
     fireEvent.click(await screen.findByRole('link', { name: 'Chapters' }));
     await waitFor(() => expect(location.hash).toBe(`#/threads/${STORY}/chapters`));
@@ -34,9 +34,9 @@ describe('Chapter list (step 2.1)', () => {
     render(<App />);
     await screen.findByText('Chapter 21 — The Spartan-IVs');
     expect(heading()).toBe('Reaching for home (Exalted SI/Halo)');
-    expect(screen.getByText('Yzarc')).toBeTruthy();
-    expect(screen.getByText('Threadmarks').nextElementSibling!.textContent).toBe('21');
-    expect(screen.queryByText('Watchers')).toBeNull();
+    expect(screen.getByRole('button', { name: /^Yzarc/ })).toBeTruthy();
+    expect(screen.getByText('Threadmarks', { selector: 'dt' }).nextElementSibling!.textContent).toBe('21');
+    expect(screen.getByText('Watchers').nextElementSibling!.textContent).toBe('29');
     const rows = document.querySelectorAll('.chapter-row');
     expect(rows).toHaveLength(21);
     expect(rows[0]!.textContent).toContain('3.8k words');
@@ -44,8 +44,8 @@ describe('Chapter list (step 2.1)', () => {
     expect(within(rows[20] as HTMLElement).getByText('New')).toBeTruthy();
     expect(within(rows[0] as HTMLElement).queryByText('New')).toBeNull();
     expect(document.querySelector('script')).toBeNull();
-    // One request for the whole list.
-    expect(qqState.calls).toEqual([`${QQ}/threads/${STORY}/threadmarks`]);
+    // Two requests: the story's first page (facts, tags, description), then its whole chapter list.
+    expect(qqState.calls).toEqual([`${QQ}/threads/${STORY}/`, `${QQ}/threads/${STORY}/threadmarks`]);
 
     const groups = screen.getByRole('navigation', { name: 'Chapter groups' });
     expect(within(groups).getByRole('link', { name: 'Threadmarks (21)' }).getAttribute('aria-current')).toBe('page');
@@ -58,7 +58,7 @@ describe('Chapter list (step 2.1)', () => {
     render(<App />);
     await screen.findByText('Omake — Shore Leave');
     expect(document.querySelectorAll('.chapter-row')).toHaveLength(1);
-    expect(qqState.calls).toEqual([`${QQ}/threads/${STORY}/threadmarks?threadmark_category=2`]);
+    expect(qqState.calls).toEqual([`${QQ}/threads/${STORY}/`, `${QQ}/threads/${STORY}/threadmarks?threadmark_category=2`]);
   });
 
   it('a story with no chapters says so', async () => {

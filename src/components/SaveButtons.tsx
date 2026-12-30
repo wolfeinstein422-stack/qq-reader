@@ -154,7 +154,7 @@ export function SaveStoryPanel({ thread }: { thread: string }) {
     <div class="save-panel">
       <button
         type="button"
-        class="btn small primary save-story"
+        class="btn small save-story"
         disabled={busy}
         onClick={async () => {
           setBusy(true);

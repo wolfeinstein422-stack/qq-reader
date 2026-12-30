@@ -10,7 +10,7 @@ import type { Values } from '../qq/search';
 import { FieldInput } from './Search';
 import { parseForumPage, type ThreadItem } from '../qq/parse';
 import { useLoginChanges } from '../qq/session';
-import { forumHash, qqPathFor, threadHash } from '../routes';
+import { chaptersHash, forumHash, qqPathFor, threadHash } from '../routes';
 import { go, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
@@ -22,9 +22,9 @@ import { PageButtons } from '../components/PageButtons';
 import { Star } from '../components/Star';
 import { exactCount, markSeen, newBadge, useSeenChanges } from '../reading/seen';
 
-/** Stories open on page 1; chat threads open on their newest page. */
+/** Stories open on their overview (facts and chapters); chat threads open on their newest page. */
 export function openHashFor(t: ThreadItem): string {
-  return threadHash(t.id, t.isStory ? 1 : t.lastPage);
+  return t.isStory ? chaptersHash(t.id) : threadHash(t.id, t.lastPage);
 }
 
 export function ThreadRow({ t }: { t: ThreadItem }) {

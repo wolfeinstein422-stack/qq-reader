@@ -144,6 +144,13 @@ Version 0.8 (22 Dec 2026), not tried yet:
 - #85 View full profile → Stories and threads, All posts, About each open
   and show the right things (built without real examples).
 
+Story overview (30 Dec 2026, not yet in a version):
+- #86 Open a story: tags, facts, description and chapters show like on QQ;
+  Back returns to the list. An NSFW story shows [NSFW] before its title.
+- #87 A story with Index or Extras on QQ shows those tabs, and they open.
+- #88 Tap a tag: stories with that tag in the same section; All posts opens
+  the posts.
+
 All of #69–#81 are in version 0.7 (published 14 Dec).
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6) and
 when Phase 3 ended (14 Dec, v0.7). Remind again before Phase 4 ends.

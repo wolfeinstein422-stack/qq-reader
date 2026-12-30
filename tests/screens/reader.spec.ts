@@ -8,7 +8,7 @@ test('chapter list and reader fit the screen; a long chapter scrolls to the end;
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   await serveQQ(page);
-  await page.goto(`/#/threads/${STORY}`);
+  await page.goto(`/#/threads/${STORY}/page-1`);
   await page.getByRole('link', { name: 'Chapters' }).tap();
   await expect(page.locator('.chapter-row')).toHaveCount(21);
   const sideways = () => page.evaluate(() => {

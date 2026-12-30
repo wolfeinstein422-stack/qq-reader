@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 describe('Thread page (step 1.4)', () => {
   it('story: posts with initials, author mark, date, number, chapter title and reactions', async () => {
-    location.hash = '#/threads/reaching-for-home-exalted-si-halo.41752';
+    location.hash = '#/threads/reaching-for-home-exalted-si-halo.41752/page-1';
     render(<App />);
     await waitFor(() => expect(heading()).toBe('Reaching for home (Exalted SI/Halo)'));
     const posts = document.querySelectorAll('article.post');
@@ -35,7 +35,7 @@ describe('Thread page (step 1.4)', () => {
   });
 
   it('a one-page thread has no page buttons', async () => {
-    location.hash = '#/threads/reaching-for-home-exalted-si-halo.41752';
+    location.hash = '#/threads/reaching-for-home-exalted-si-halo.41752/page-1';
     render(<App />);
     await screen.findAllByText('#1');
     expect(screen.queryByRole('navigation', { name: 'Pages' })).toBeNull();
