@@ -11,8 +11,8 @@ export type Route =
   | { kind: 'post'; post: string }
   /** A story's chapter list. group: QQ's chapter group (1 = main chapters). */
   | { kind: 'chapters'; id: string; group: number; page: number }
-  /** One chapter. r: QQ reader page that should hold it; t: thread page that holds it; o: spot in its text to open at. */
-  | { kind: 'read'; id: string; post: string; group: number; r?: number; t?: number; o?: number }
+  /** One chapter. r: QQ reader page that should hold it; t: thread page that holds it; o: spot in its text to open at; flow: Reader mode (the next chapters follow on). */
+  | { kind: 'read'; id: string; post: string; group: number; r?: number; t?: number; o?: number; flow?: boolean }
   /** A story's bookmarks. */
   | { kind: 'bookmarks'; id: string }
   /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
@@ -44,6 +44,7 @@ export function parseRoute(hash: string): Route {
     if (num('t')) r.t = num('t');
     const o = Number(q.get('o'));
     if (q.has('o') && Number.isInteger(o) && o >= 0) r.o = o;
+    if (q.get('m') === 'all') r.flow = true;
     return r;
   }
   m = new RegExp(`^threads/(${ID})/bookmarks/?$`).exec(path);
@@ -126,13 +127,14 @@ export function chaptersHash(id: string, group = 1, page = 1): string {
   return `#/threads/${id}/chapters${qs ? `?${qs}` : ''}`;
 }
 
-/** App address of one chapter. r: reader page that should hold it; t: thread page that holds it; o: spot to open at. */
-export function readHash(id: string, post: string, opts: { group?: number; r?: number; t?: number; o?: number } = {}): string {
+/** App address of one chapter. r: reader page that should hold it; t: thread page that holds it; o: spot to open at; flow: Reader mode. */
+export function readHash(id: string, post: string, opts: { group?: number; r?: number; t?: number; o?: number; flow?: boolean } = {}): string {
   const q = new URLSearchParams();
   if (opts.group && opts.group !== 1) q.set('g', String(opts.group));
   if (opts.r) q.set('r', String(opts.r));
   else if (opts.t) q.set('t', String(opts.t));
   if (opts.o !== undefined) q.set('o', String(opts.o));
+  if (opts.flow) q.set('m', 'all');
   const qs = q.toString();
   return `#/threads/${id}/read/${post}${qs ? `?${qs}` : ''}`;
 }

@@ -132,6 +132,10 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - Expected results moved on purpose: story facts now include Watchers and
   Recent readers (left out before), as in the owner's screenshot.
 
+## 30 Dec 2026: Reader mode
+- Owner: "Add a reader mode". Chosen from a picture: one long scroll through
+  the chapters, next one loading by itself. The one-chapter reader stays.
+
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
   xenforo.com/community/resources/watched-thread-filtering.6876
@@ -161,4 +165,5 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - `docs/steps/3.3-read-marks.md`: read marks, New / N new badges.
 - `docs/steps/3.5-3.6-checks-alerts.md`: background checks, alerts, Java tests.
 - `docs/steps/4.0-member-profiles.md`: member card and profile page.
+- `docs/steps/4.0-reader-mode.md`: chapters in one long scroll.
 - `docs/steps/4.0-story-overview.md`: story overview page, tapping a tag.

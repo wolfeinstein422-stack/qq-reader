@@ -11,6 +11,8 @@ export interface Place {
   group: number;
   r?: number;
   t?: number;
+  /** Read in Reader mode (chapters follow on), so it opens that way again. */
+  flow?: boolean;
   story: string;
   chapter: string;
   /** Position in the chapter's text (see textPos.ts). */
@@ -73,6 +75,7 @@ function cleanPlace(v: unknown): Place | null {
   const t = int(o.t);
   if (r) p.r = r;
   else if (t) p.t = t;
+  if (o.flow === true) p.flow = true;
   return p;
 }
 
@@ -235,5 +238,5 @@ export function useBookmarks(thread: string): Bookmark[] {
 
 /** App address that opens a place at its exact spot. */
 export function placeHash(p: Place): string {
-  return readHash(p.thread, p.post, { group: p.group, r: p.r, t: p.t, o: p.offset });
+  return readHash(p.thread, p.post, { group: p.group, r: p.r, t: p.t, o: p.offset, flow: p.flow });
 }

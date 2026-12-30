@@ -57,9 +57,10 @@ export function scrollToOffset(text: () => HTMLElement | null, find: (el: HTMLEl
 
 /**
  * `text`: the chapter's text. `ready`: the chapter is shown. `start`: a spot
- * the address asks for (from Continue or a bookmark).
+ * the address asks for (from Continue or a bookmark). `address`: the page's
+ * address now (Reader mode moves it along with the chapter on screen).
  */
-export function useReadingSpot(text: { current: HTMLElement | null }, place: ChapterPlace | null, start?: number): void {
+export function useReadingSpot(text: { current: HTMLElement | null }, place: ChapterPlace | null, start?: number, address?: () => string): void {
   const armed = useRef(false);
   /** The owner has touched or scrolled this page: only then does the saved spot move (a peek doesn't). */
   const touched = useRef(false);
@@ -74,7 +75,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     return cache.current.map;
   };
   /** The spot last saved, to go back to after the phone is turned. */
-  const last = useRef<{ offset: number } | null>(null);
+  const last = useRef<{ offset: number; el: HTMLElement } | null>(null);
   /** `last` was put back by the app after a rewrap and the owner hasn't touched the page since: keep it exactly,
    *  so several quick changes (+ + +, then a font) don't creep a few words each time. */
   const keep = useRef(false);
@@ -92,7 +93,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     const atEnd = m.scrollTop + m.clientHeight >= m.scrollHeight - 4 || el.getBoundingClientRect().bottom <= m.getBoundingClientRect().bottom;
     const offset = el.getBoundingClientRect().top >= top ? 0 : skipSpace(map, offsetAtY(map, top + TOP_GAP + 1));
     const s = snippetAt(map, offset);
-    if (!keep.current) last.current = { offset };
+    if (!keep.current) last.current = { offset, el };
     saveSpot({ ...p, offset, ...s, pct: atEnd ? 100 : map.text.length ? (offset / map.text.length) * 100 : 0 });
     if (atEnd) markDone(p.thread, p.post);
   };
@@ -117,7 +118,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
         const m = main();
         if (!el?.isConnected || !m) return;
         const top = m.getBoundingClientRect().top;
-        last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
+        last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1), el };
       }, settling);
     };
     const left = leftAt.get(location.hash);
@@ -161,7 +162,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
       if (!armed.current || keep.current || !el || Date.now() < ownScrollUntil.current || m.clientWidth !== width || Date.now() - measured < 250) return;
       measured = Date.now();
       const top = m.getBoundingClientRect().top;
-      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
+      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1), el };
     };
     const onTouch = () => {
       touched.current = true;
@@ -177,11 +178,12 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
       const l = last.current;
       // Also while the app is still putting the line back after a previous change (quick taps on + or −),
       // but not before the chapter has first been opened at its spot, nor while it is away (reloading).
-      if (!l || l.offset === 0 || !armedAt.current || !where.current || !text.current?.isConnected) return;
+      // (At the very top of the page there's nothing to put back.)
+      if (!l || (l.offset === 0 && (!address || m.scrollTop < 200)) || !armedAt.current || !where.current || !l.el.isConnected) return;
       clearTimeout(timer);
       armed.current = false;
       keep.current = true;
-      scrollToOffset(() => text.current, () => l.offset, () => {
+      scrollToOffset(() => l.el, () => l.offset, () => {
         armed.current = true;
         ownScrollUntil.current = Date.now() + 200;
       });
@@ -197,7 +199,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
       if (keep.current) return;
       if (!armed.current || !el?.isConnected || Date.now() < ownScrollUntil.current) return;
       const top = m.getBoundingClientRect().top;
-      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1) };
+      last.current = { offset: el.getBoundingClientRect().top >= top ? 0 : offsetAtY(mapOf(el), top + TOP_GAP + 1), el };
     };
     window.addEventListener(TEXT_WILL_CHANGE, beforeText);
     window.addEventListener(TEXT_CHANGED, reanchor);
@@ -221,7 +223,7 @@ export function useReadingSpot(text: { current: HTMLElement | null }, place: Cha
     const here = location.hash;
     return () => {
       const l = last.current;
-      if (l && armed.current) leftAt.set(here, { offset: l.offset, version: textVersion() });
+      if (l && armed.current) leftAt.set(address?.() ?? here, { offset: l.offset, version: textVersion() });
       clearTimeout(timer);
       m.removeEventListener('scroll', onScroll);
       m.removeEventListener('touchstart', onTouch);

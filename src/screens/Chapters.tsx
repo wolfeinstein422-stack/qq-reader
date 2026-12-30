@@ -29,8 +29,8 @@ import { Content } from '../components/Content';
 type ChaptersRoute = Extract<Route, { kind: 'chapters' }>;
 
 /** Where tapping a chapter goes. Main chapters open on QQ's reader page, when we can tell which one holds them. */
-function chapterHash(list: ChapterList, index: number, c: Chapter): string {
-  const opts: { group: number; r?: number } = { group: list.group };
+function chapterHash(list: ChapterList, index: number, c: Chapter, flow?: boolean): string {
+  const opts: { group: number; r?: number; flow?: boolean } = { group: list.group, flow };
   if (list.group === MAIN_GROUP) {
     // Chapters before this list page: only known if every list page holds the same number as this one.
     const before = list.page === 1 ? 0 : list.page < list.pages ? (list.page - 1) * list.chapters.length : -1;
@@ -131,7 +131,16 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
   if (spot && data && spot.pct >= 100) {
     const i = data.chapters.findIndex((c) => c.post === spot.post);
     const next = i >= 0 ? data.chapters[i + 1] : undefined;
-    if (next) cont = { href: chapterHash(data, i + 1, next), title: next.title, pct: 0, next: true };
+    if (next) cont = { href: chapterHash(data, i + 1, next, spot.flow), title: next.title, pct: 0, next: true };
+  }
+  // Reader mode carries on from the reading spot, if it's in the chapter group on show.
+  let flowHref: string | null = null;
+  if (data?.chapters[0]) {
+    const at = spot && spot.group === data.group ? spot : undefined;
+    const i = at ? data.chapters.findIndex((c) => c.post === at.post) : -1;
+    if (at && at.pct < 100) flowHref = placeHash({ ...at, flow: true });
+    else if (at && data.chapters[i + 1] && i >= 0) flowHref = chapterHash(data, i + 1, data.chapters[i + 1]!, true);
+    else flowHref = chapterHash(data, 0, data.chapters[0], true);
   }
   return (
     <section class="page chapters-page">
@@ -201,7 +210,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
           <SaveStoryPanel thread={id} />
         </div>
       )}
-      {facts && (groups.length > 0 || stats) && (
+      {facts && (groups.length > 0 || stats || flowHref) && (
         <div class="story-box">
           {groups.length > 0 && (
             <nav class="story-tabs" aria-label="Chapter groups">
@@ -223,6 +232,12 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
               <summary>{stats.label}</summary>
               {stats.rows.map((r) => <p key={r.name}><span>{r.name}</span><span>{r.total}</span></p>)}
             </details>
+          )}
+          {flowHref && (
+            <div class="story-mode">
+              <span>{groups.find((g) => g.id === route.group)?.label ?? 'Threadmarks'}</span>
+              <a class="btn small" href={flowHref} onClick={open(flowHref)}>📖 Reader mode</a>
+            </div>
           )}
         </div>
       )}

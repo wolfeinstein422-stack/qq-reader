@@ -151,6 +151,12 @@ Story overview (30 Dec 2026, not yet in a version):
 - #88 Tap a tag: stories with that tag in the same section; All posts opens
   the posts.
 
+Reader mode (30 Dec 2026, not yet in a version):
+- #89 A story → Reader mode: scroll past the end of a chapter; the next one
+  follows, without stutter, for several chapters.
+- #90 Leave mid-chapter; Continue opens the same line, in Reader mode.
+- #91 Press and hold in a later chapter: the bookmark names that chapter.
+
 All of #69–#81 are in version 0.7 (published 14 Dec).
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6) and
 when Phase 3 ended (14 Dec, v0.7). Remind again before Phase 4 ends.

@@ -61,6 +61,8 @@
   Library, All posts, bookmarks and save buttons, then QQ's chapter groups as
   tabs, statistics and chapters. Tapping a tag lists the stories with that tag
   in the same section. Threads without chapters open on their posts.
+- Reader mode (button on a story's page): chapters one after another in one
+  long scroll; the next loads near the end. Continue remembers the mode.
 - Thread page: each post shows initials circle (no profile pictures, to save
   QQ requests), name (author marked), date, post number, likes and reaction
   counts (display only). Quotes in a box with a teal line; spoilers folded

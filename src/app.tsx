@@ -13,6 +13,7 @@ import { ThreadScreen } from './screens/Thread';
 import { SearchScreen } from './screens/Search';
 import { ChaptersScreen } from './screens/Chapters';
 import { ReaderScreen } from './screens/Reader';
+import { ReaderModeScreen } from './screens/ReaderMode';
 import { BookmarksScreen } from './screens/Bookmarks';
 import { LibraryScreen } from './screens/Library';
 import { HistoryScreen } from './screens/History';
@@ -47,7 +48,7 @@ function Screen({ route }: { route: Route }) {
     case 'chapters':
       return <ChaptersScreen route={route} />;
     case 'read':
-      return <ReaderScreen route={route} />;
+      return route.flow ? <ReaderModeScreen route={route} /> : <ReaderScreen route={route} />;
     case 'bookmarks':
       return <BookmarksScreen route={route} />;
     case 'settings':
