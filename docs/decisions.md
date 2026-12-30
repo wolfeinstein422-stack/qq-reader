@@ -136,6 +136,10 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - Owner: "Add a reader mode". Chosen from a picture: one long scroll through
   the chapters, next one loading by itself. The one-chapter reader stays.
 
+## 31 Dec 2026: thread lists look like QQ's
+- Owner: lists should look like the screenshots, but with coloured initials,
+  not author pictures. Buttons that would change things on QQ are left out.
+
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
   xenforo.com/community/resources/watched-thread-filtering.6876
@@ -166,4 +170,5 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - `docs/steps/3.5-3.6-checks-alerts.md`: background checks, alerts, Java tests.
 - `docs/steps/4.0-member-profiles.md`: member card and profile page.
 - `docs/steps/4.0-reader-mode.md`: chapters in one long scroll.
+- `docs/steps/4.0-thread-lists.md`: forum page and thread rows, tag chip, Hide tags.
 - `docs/steps/4.0-story-overview.md`: story overview page, tapping a tag.

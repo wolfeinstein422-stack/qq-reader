@@ -52,9 +52,9 @@ describe('Read marks (step 3.3)', () => {
     location.hash = '#/forums/creative-writing.19';
     render(<App />);
     const row = (await screen.findByText(t.title)).closest('li')!;
-    expect(row.querySelector('.badge.new')?.textContent).toBe('2 new');
+    expect(row.querySelector('.new-count')?.textContent).toBe('2 new');
     vi.restoreAllMocks();
-    fireEvent.click(row.querySelector('a.row-main')!);
+    fireEvent.click(row.querySelector('a.thread-link')!);
     expect(seenOf(t.id)?.replies).toBe(exactCount(t.replies));
   });
 
@@ -63,12 +63,12 @@ describe('Read marks (step 3.3)', () => {
     location.hash = '#/library/watched';
     render(<App />);
     await screen.findByText(/Only threads with new posts \(3\)/);
-    fireEvent.click(document.querySelector('.badge.new')!.closest('a')!);
+    fireEvent.click(document.querySelector('.new-dot')!.closest('a')!);
     await waitFor(() => expect(location.hash).not.toBe('#/library/watched'));
     location.hash = '#/library/watched';
     await screen.findByText(/Only threads with new posts \(2\)/);
     fireEvent.click(screen.getByRole('button', { name: 'Mark this page read' }));
-    await waitFor(() => expect(document.querySelectorAll('.badge.new')).toHaveLength(0));
+    await waitFor(() => expect(document.querySelectorAll('.new-dot')).toHaveLength(0));
     expect(screen.queryByRole('button', { name: 'Mark this page read' })).toBeNull();
   });
 

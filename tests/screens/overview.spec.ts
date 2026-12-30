@@ -13,6 +13,6 @@ test('story overview fits the screen; the long description unfolds; a tag opens 
   await page.getByRole('button', { name: 'Show more' }).tap();
   expect((await text.boundingBox())!.height).toBeGreaterThan(folded);
   await page.getByRole('link', { name: 'Stories tagged halo' }).tap();
-  await expect(page.getByRole('heading', { name: 'Tag: halo' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove tag halo' })).toBeVisible();
   await expect(page.locator('.thread-row').first()).toBeVisible();
 });

@@ -52,6 +52,8 @@ export interface ForumNode {
   messages: string;
   latest?: { title: string; when?: When; by: string };
   subforums: { id: string; title: string }[];
+  /** QQ marks it as holding unread threads (for guests: always). */
+  unread?: boolean;
 }
 
 export interface ForumSection {
@@ -86,6 +88,7 @@ function forumNode(node: Element): ForumNode | null {
       ? { title: text(latestTitle), when: when(node.querySelector('.node-extra-date')), by: text(node.querySelector('.node-extra-user')) }
       : undefined,
     subforums,
+    ...(node.classList.contains('node--unread') ? { unread: true } : {}),
   };
 }
 
@@ -121,6 +124,8 @@ export interface ThreadItem {
   lastUpdate?: When;
   lastBy: string;
   tags: string[];
+  /** The section QQ's own tag links list threads from. */
+  tagForum?: string;
   sticky: boolean;
   /** Highest page number shown in the list (for opening chat threads on the newest page). */
   lastPage: number;
@@ -130,8 +135,16 @@ export interface ThreadItem {
 
 export interface ForumPage extends PageCount {
   title: string;
+  description: string;
+  /** What it sits in: a section of the Forums page, or another forum (then with its id). */
+  parent?: { title: string; id?: string };
   subforums: ForumNode[];
   threads: ThreadItem[];
+}
+
+function tagForumOf(item: Element): { tagForum?: string } {
+  const id = idFrom(item.querySelector('.structItem-tagBlock .tagItem')?.getAttribute('href'), 'forums');
+  return id ? { tagForum: id } : {};
 }
 
 function threadItem(item: Element): ThreadItem | null {
@@ -162,6 +175,7 @@ function threadItem(item: Element): ThreadItem | null {
     lastUpdate: when(item.querySelector('.structItem-cell--latest')),
     lastBy: text(item.querySelector('.structItem-cell--latest .username')),
     tags: [...item.querySelectorAll('.structItem-tagBlock .tagItem')].map(text).filter(Boolean),
+    ...tagForumOf(item),
     sticky: !!item.closest('.structItemContainer-group--sticky') || !!item.querySelector('.structItem-status--sticky'),
     lastPage,
     unread: item.classList.contains('is-unread'),
@@ -182,7 +196,17 @@ export function parseForumPage(doc: Document): ForumPage {
   }
   // Stickies first, keeping QQ's order otherwise.
   threads.sort((a, b) => Number(b.sticky) - Number(a.sticky));
-  return { title: text(doc.querySelector('.p-title-value')), subforums, threads, ...pageCount(doc) };
+  const crumb = [...doc.querySelectorAll('.p-breadcrumbs a')].at(-1);
+  const up = crumb && crumb.getAttribute('href') !== '/' ? text(crumb) : '';
+  const upId = idFrom(crumb?.getAttribute('href'), 'forums');
+  return {
+    title: text(doc.querySelector('.p-title-value')),
+    description: text(doc.querySelector('.p-body-header .p-description')),
+    ...(up ? { parent: { title: up, ...(upId ? { id: upId } : {}) } } : {}),
+    subforums, 
+    threads,
+    ...pageCount(doc),
+  };
 }
 
 // ---------- The member's watched threads (step 3.2) ----------

@@ -347,6 +347,110 @@ body {
 .row-latest-when {
   color: var(--text-muted);
 }
+.tile-row {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 12px;
+}
+.tile-row > .initials {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+.thread-info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.thread-link {
+  color: var(--accent);
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+/* The whole row opens the thread; its tags sit above this layer. */
+.thread-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.thread-link:active::after {
+  background: rgba(255, 255, 255, 0.05);
+}
+.thread-link:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.thread-row.unread .thread-title,
+.subforum-row .thread-title {
+  font-weight: 700;
+}
+.thread-label {
+  color: var(--text-muted);
+}
+.new-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.thread-meta {
+  gap: 0;
+  font-size: 0.85rem;
+}
+.thread-meta > * + *::before {
+  content: '·';
+  margin: 0 5px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.thread-meta b {
+  color: var(--text);
+}
+.new-count {
+  color: var(--accent);
+  font-weight: 600;
+}
+.thread-tags {
+  gap: 8px;
+  margin: 3px 0;
+}
+.thread-tags .tag {
+  z-index: 1;
+}
+.subforum-icon {
+  flex: 0 0 44px;
+  align-self: center;
+  color: var(--text-muted);
+}
+.subforum-latest {
+  margin-top: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+.forum-about {
+  margin: -8px 0 16px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.list-tools .btn:disabled {
+  opacity: 0.45;
+}
 .thread-row.sticky {
   background: rgba(45, 212, 191, 0.04);
 }
@@ -1112,13 +1216,22 @@ select.sf-input[multiple] {
 .forum-filters {
   margin-bottom: 16px;
 }
-.forum-filters .search-bar {
-  margin-top: 0;
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.filter-buttons {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
 }
 .filter-chips {
-  margin-top: 10px;
+  margin-top: 0;
 }
 .filter-chips .chip {
+  min-height: 40px;
   border: 1px solid var(--accent);
   color: var(--accent);
   font: inherit;

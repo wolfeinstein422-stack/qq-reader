@@ -55,7 +55,7 @@ describe('History screen (step 3.4)', () => {
     unmount();
     location.hash = `#/threads/${STORY}/chapters`;
     render(<App />);
-    await waitFor(() => expect(historyList()[0]).toMatchObject({ key: '41752', title: TITLE, story: true }));
+    await waitFor(() => expect(historyList()[0]).toMatchObject({ key: '41752', title: TITLE, story: true }), { timeout: 5000 }); // the second page waits for the 1-a-second QQ limit
   });
 
   it('lists stories with their reading spot and threads with their page; ✕ removes; Clear asks first', async () => {

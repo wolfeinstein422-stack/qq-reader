@@ -19,11 +19,13 @@ export interface Settings {
   pictures: PictureMode;
   /** Keep the bottom menu on screen while reading a chapter or thread. */
   alwaysMenu: boolean;
+  /** Leave tags out of thread lists. */
+  hideTags: boolean;
 }
 
 export const MIN_SIZE = 12;
 export const MAX_SIZE = 30;
-export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false };
+export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false };
 export const SPOILER_MODES: { id: SpoilerMode; label: string }[] = [
   { id: 'folded', label: 'Folded' },
   { id: 'open', label: 'Open' },
@@ -57,7 +59,8 @@ export function clean(v: unknown): Settings {
   const spoilers = SPOILER_MODES.some((x) => x.id === o.spoilers) ? (o.spoilers as SpoilerMode) : DEFAULTS.spoilers;
   const pictures = o.pictures === 'tap' ? 'tap' : 'show';
   const alwaysMenu = o.alwaysMenu === true;
-  return { size, font, spacing, spoilers, pictures, alwaysMenu };
+  const hideTags = o.hideTags === true;
+  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags };
 }
 
 let current: Settings | null = null;
@@ -122,6 +125,7 @@ export function useSetting<K extends keyof Settings>(key: K): Settings[K] {
   useEffect(() => {
     const l = (s: Settings) => setV(() => s[key]);
     listeners.add(l);
+    l(getSettings()); // changed between drawing and listening
     return () => void listeners.delete(l);
   }, [key]);
   return v;

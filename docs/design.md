@@ -53,8 +53,9 @@
   the bottom (size − / +, font, spacing; changes show at once); the same
   options on the Settings page.
 - Forums page: sections grouped like QQ (Writing, Off-topic, …) with thread
-  count and latest activity. Thread list: title, author, words (QQ's list
-  shows words, not chapter counts), replies, last update, tags; stickies on top; page buttons (‹ Page 1 of N ›), not
+  count and latest activity. Thread list rows: initials, dot and bold title
+  when unread, label, author, words, tappable tags, replies, last update;
+  stickies on top; Mark page read (app only) and Hide tags; page buttons (‹ Page 1 of N ›), not
   endless scrolling (gentler on QQ).
 - Story overview: opening a story shows its section, title, author, date,
   tags, facts, description (long ones folded), Start / Continue reading,

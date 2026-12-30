@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 30 December 2026 (v0.8 + story overview + Reader mode)_
+_Last updated: 31 December 2026 (v0.8 + story overview, Reader mode, thread lists)_
 
 ## Done
 - Phases 0–2 (v0.1–v0.6): skeleton, Android build, forums, threads, login,
@@ -24,11 +24,15 @@ _Last updated: 30 December 2026 (v0.8 + story overview + Reader mode)_
 - Reader mode (30 Dec): passes light tests, same branch, not yet in a version.
   docs/steps/4.0-reader-mode.md.
 
+- Thread lists like QQ's (31 Dec): passes light tests, same branch, not yet in
+  a version. docs/steps/4.0-thread-lists.md.
+
 ## Half-done or broken
 - Nothing else known in the app.
 
 ## Not yet checked by owner
 - Story overview: #86–#88. Reader mode: #89–#91.
+  Thread lists: #92–#94.
 - Version 0.8: #82–#85 (post links, member card, profile lists).
 - Version 0.1 (passes tests): installs on the phone; pages, rotation and
   Back work there.

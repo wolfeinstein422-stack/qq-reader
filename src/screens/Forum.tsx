@@ -8,19 +8,21 @@ import {
 import { QQError } from '../qq/fetcher';
 import type { Values } from '../qq/search';
 import { FieldInput } from './Search';
-import { parseForumPage, type ThreadItem } from '../qq/parse';
-import { useLoginChanges } from '../qq/session';
-import { chaptersHash, forumHash, qqPathFor, threadHash } from '../routes';
+import { parseForumPage, type ForumNode, type ThreadItem } from '../qq/parse';
+import { useLoginChanges, useSession } from '../qq/session';
+import { chaptersHash, forumHash, qqPathFor, tagHash, tagPath, threadHash } from '../routes';
 import { go, restoreScroll, useFirstShow } from '../navigate';
 import { useQQ } from '../useQQ';
 import { usePullToRefresh } from '../usePullToRefresh';
 import { timeLabel } from '../ui/format';
 import { TopBar } from '../components/TopBar';
 import { Loading, Problem } from '../components/Status';
-import { ForumRow } from '../components/ForumRow';
+import { Initials } from '../components/Initials';
+import { showNote } from '../auth';
+import { setSettings, useSetting } from '../settings';
 import { PageButtons } from '../components/PageButtons';
 import { Star } from '../components/Star';
-import { exactCount, markSeen, newBadge, useSeenChanges } from '../reading/seen';
+import { exactCount, markAllSeen, markSeen, newBadge, useSeenChanges } from '../reading/seen';
 
 /** Stories open on their overview (facts and chapters); chat threads open on their newest page. */
 export function openHashFor(t: ThreadItem): string {
@@ -29,43 +31,81 @@ export function openHashFor(t: ThreadItem): string {
 
 export function ThreadRow({ t }: { t: ThreadItem }) {
   useSeenChanges();
+  const hideTags = useSetting('hideTags');
   const href = openHashFor(t);
   const badge = newBadge(t);
   return (
-    <li class={t.sticky ? 'row thread-row sticky' : 'row thread-row'}>
-      <a class="row-main" href={href} onClick={(e) => { e.preventDefault(); markSeen(t.id, exactCount(t.replies)); go(href); }}>
-        <span class="row-title">
-          {badge && <span class="badge new">{badge}</span>}
+    <li class={`row tile-row thread-row${t.sticky ? ' sticky' : ''}${badge ? ' unread' : ''}`}>
+      <Initials name={t.author} />
+      <div class="thread-info">
+        <a class="thread-link" href={href} onClick={(e) => { e.preventDefault(); markSeen(t.id, exactCount(t.replies)); go(href); }}>
+          {badge && <span class="new-dot" role="img" aria-label={badge} />}
           {t.sticky && <span class="badge">Sticky</span>}
           {t.labels.map((l) => (
-            <span class="badge label" key={l}>{l}</span>
+            <span class="thread-label" key={l}>{l} </span>
           ))}
-          {t.title}
-        </span>
-        <span class="row-meta">
+          <span class="thread-title">{t.title}</span>
+        </a>
+        <span class="row-meta thread-meta">
           <span>{t.author}</span>
           {t.words && <span>{t.words}</span>}
-          {t.replies && <span>{t.replies} replies</span>}
         </span>
-        <span class="row-meta muted">
-          {t.lastUpdate && <span>Updated {timeLabel(t.lastUpdate)}</span>}
-          {t.lastBy && t.lastBy !== t.author && <span>by {t.lastBy}</span>}
-        </span>
-        {t.tags.length > 0 && (
-          <span class="chips">
-            {t.tags.slice(0, 8).map((tag) => (
-              <span class="chip small" key={tag}>{tag}</span>
-            ))}
-            {t.tags.length > 8 && <span class="chip small">+{t.tags.length - 8}</span>}
+        {t.tags.length > 0 && !hideTags && (
+          <span class="chips thread-tags">
+            {t.tags.map((tag) =>
+              t.tagForum ? (
+                <a class="chip small tag" key={tag} href={tagHash(t.tagForum, tag)} aria-label={`Stories tagged ${tag}`} onClick={(e) => { e.preventDefault(); go(tagHash(t.tagForum!, tag)); }}>{tag}</a>
+              ) : (
+                <span class="chip small" key={tag}>{tag}</span>
+              ),
+            )}
           </span>
         )}
-      </a>
+        <span class="row-meta thread-meta">
+          {t.replies && <span>Replies: <b>{t.replies}</b></span>}
+          {t.lastUpdate && <span>{timeLabel(t.lastUpdate)}</span>}
+          {badge && badge !== 'New' && <span class="new-count">{badge}</span>}
+        </span>
+      </div>
     </li>
   );
 }
 
-/** Sort menu, Filters panel and chips for the filters that are on. */
-function FilterBar({ id, query, onApply }: { id: string; query: string; onApply: (q: string) => void }) {
+/** A sub-forum at the top of a forum page. */
+function SubforumRow({ f }: { f: ForumNode }) {
+  const { loggedIn } = useSession(); // QQ calls everything unread for guests
+  const href = forumHash(f.id);
+  return (
+    <li class="row tile-row subforum-row">
+      <svg class="subforum-icon" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true">
+        <path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-1 0-2-.1-3-.4L4.5 20l1-3.6C4 15 3 13.1 3 11c0-4 4-7 9-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="none" />
+        <path d="M8 11h.01M12 11h.01M16 11h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+      </svg>
+      <div class="thread-info">
+        <a class="thread-link" href={href} onClick={(e) => { e.preventDefault(); go(href); }}>
+          <span class="thread-title">{f.title}</span>
+          {f.unread && loggedIn && <> <span class="badge new">New</span></>}
+        </a>
+        <span class="row-meta thread-meta">
+          {f.threads && <span>Threads: {f.threads}</span>}
+          {f.messages && <span>Messages: {f.messages}</span>}
+        </span>
+        {f.latest && (
+          <>
+            <span class="subforum-latest">{f.latest.title}</span>
+            <span class="row-meta thread-meta">
+              {f.latest.when && <span>{timeLabel(f.latest.when)}</span>}
+              {f.latest.by && <span>{f.latest.by}</span>}
+            </span>
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Chips for the tag and filters that are on, and the Filters panel (with QQ's sort order). */
+function FilterBar({ id, query, tag, onApply }: { id: string; query: string; tag?: string; onApply: (q: string) => void }) {
   const loginChanges = useLoginChanges();
   const [open, setOpen] = useState(false);
   // QQ's Filters menu is only asked for when needed: when opened, or to name
@@ -98,29 +138,38 @@ function FilterBar({ id, query, onApply }: { id: string; query: string; onApply:
 
   return (
     <div class="forum-filters">
-      <div class="search-bar">
-        <button type="button" class={f && !isDefault({ fields: sortFieldsOf(f), hidden: [] }, current) ? 'btn small filters-btn on' : 'btn small filters-btn'} aria-expanded={open} onClick={toggle}>
-          ⇅ {f ? sortLabel(f, current) : 'Sort'}
-        </button>
-        <button type="button" class={on ? 'btn small filters-btn on' : 'btn small filters-btn'} aria-expanded={open} onClick={toggle}>
-          ⚙ Filters{chips.length ? ` (${chips.length} on)` : ''}
-        </button>
-      </div>
-      {f && chips.length > 0 && (
-        <div class="chips filter-chips">
-          {chips.map((c) => (
-            <button
-              type="button"
-              class="chip"
-              key={c.field.name}
-              aria-label={`Remove filter ${c.label}`}
-              onClick={() => apply({ ...current, [c.field.name]: [...c.field.start] })}
-            >
-              {c.label} ✕
+      <div class="filter-row">
+        {(tag || chips.length > 0) && (
+          <div class="chips filter-chips">
+            {tag && (
+              <button type="button" class="chip" aria-label={`Remove tag ${tag}`} onClick={() => go(forumHash(id))}>
+                {tag} ✕
+              </button>
+            )}
+            {chips.map((c) => (
+              <button
+                type="button"
+                class="chip"
+                key={c.field.name}
+                aria-label={`Remove filter ${c.label}`}
+                onClick={() => apply({ ...current, [c.field.name]: [...c.field.start] })}
+              >
+                {c.label} ✕
+              </button>
+            ))}
+          </div>
+        )}
+        <div class="filter-buttons">
+          {f && !isDefault({ fields: sortFieldsOf(f), hidden: [] }, current) && (
+            <button type="button" class="btn small filters-btn on" aria-expanded={open} onClick={toggle}>
+              ⇅ {sortLabel(f, current)}
             </button>
-          ))}
+          )}
+          <button type="button" class={on ? 'btn small filters-btn on' : 'btn small filters-btn'} aria-expanded={open} onClick={toggle}>
+            ⚙ Filters{chips.length ? ` (${chips.length} on)` : ''}
+          </button>
         </div>
-      )}
+      </div>
       {open && (
         <div class="filters-panel">
           {menu.loading && !f && <Loading />}
@@ -142,14 +191,26 @@ function FilterBar({ id, query, onApply }: { id: string; query: string; onApply:
   );
 }
 
-export function ForumScreen({ id, page }: { id: string; page: number }) {
+/**
+ * `tag`: only threads with this tag. Then the forum's remembered filters stay
+ * out of it; filters chosen here (`extra`) last as long as the tag does.
+ */
+export function ForumScreen({ id, page, tag, extra = '' }: { id: string; page: number; tag?: string; extra?: string }) {
   const loginChanges = useLoginChanges();
-  const [query, setQuery] = useState(() => savedQuery(id));
+  const [query, setQuery] = useState(() => (tag ? extra : savedQuery(id)));
   const { data, error, loading, reload } = useQQ(
-    async (fresh) => parseForumPage((await getPage(qqPathFor({ kind: 'forum', id, page }) + (query ? `?${query}` : ''), { fresh })).doc),
-    [id, page, query, loginChanges],
+    async (fresh) => {
+      const path = tag ? tagPath(id, tag, page, query) : qqPathFor({ kind: 'forum', id, page }) + (query ? `?${query}` : '');
+      const p = parseForumPage((await getPage(path, { fresh })).doc);
+      if (!tag) return p;
+      // Pinned threads can show on every list: keep only those with the tag.
+      return { ...p, threads: p.threads.filter((t) => !t.sticky || t.tags.some((x) => x.toLowerCase() === tag.toLowerCase())) };
+    },
+    [id, page, tag, query, loginChanges],
   );
+  const pageHash = (p: number) => (tag ? tagHash(id, tag, p, query) : forumHash(id, p));
   const applyFilters = (q: string) => {
+    if (tag) return go(tagHash(id, tag, 1, q));
     saveQuery(id, q);
     setQuery(q);
     if (page > 1) go(forumHash(id));
@@ -162,27 +223,50 @@ export function ForumScreen({ id, page }: { id: string; page: number }) {
   if (data?.title) lastTitle.current = data.title;
   const title = data?.title || lastTitle.current || 'Forum';
   const pager = data && (
-    <PageButtons page={data.page} pages={data.pages} hrefFor={(p) => forumHash(id, p)} onGo={go} />
+    <PageButtons page={data.page} pages={data.pages} hrefFor={pageHash} onGo={go} />
   );
+  const hideTags = useSetting('hideTags');
+  useSeenChanges();
+  const up = data?.parent && (data.parent.id ? forumHash(data.parent.id) : '#/forums');
   return (
-    <section class="page">
-      <TopBar title={title} actions={data?.title ? <Star id={id} title={data.title} /> : undefined} />
-      <FilterBar id={id} query={query} onApply={applyFilters} />
-      {loading && !data && <Loading />}
-      {error && <Problem error={error} onRetry={() => void reload(true)} />}
+    <section class="page forum-page">
+      <TopBar
+        title={title}
+        over={up && <a href={up} onClick={(e) => { e.preventDefault(); go(up); }}>‹ {data!.parent!.title}</a>}
+        actions={data?.title ? <Star id={id} title={data.title} /> : undefined}
+      />
+      {data?.description && <p class="forum-about">{data.description}</p>}
       {data && data.subforums.length > 0 && (
         <section class="group">
           <h2 class="group-title">Sub-forums</h2>
           <ul class="list">
             {data.subforums.map((f) => (
-              <ForumRow key={f.id} f={f} />
+              <SubforumRow key={f.id} f={f} />
             ))}
           </ul>
         </section>
       )}
+      {data && data.threads.length > 0 && (
+        <div class="list-tools">
+          <button
+            type="button"
+            class="btn small"
+            disabled={!data.threads.some((t) => newBadge(t))}
+            onClick={() => {
+              markAllSeen(data.threads);
+              showNote('Marked read in this app only', 2500);
+            }}
+          >
+            Mark page read
+          </button>
+          <button type="button" class="btn small" onClick={() => setSettings({ hideTags: !hideTags })}>{hideTags ? 'Show tags' : 'Hide tags'}</button>
+        </div>
+      )}
+      <FilterBar id={id} query={query} tag={tag} onApply={applyFilters} />
+      {loading && !data && <Loading />}
+      {error && <Problem error={error} onRetry={() => void reload(true)} />}
       {data && (
         <section class="group">
-          {data.subforums.length > 0 && <h2 class="group-title">Threads</h2>}
           {pager}
           {data.threads.length ? (
             <ul class="list">
@@ -191,7 +275,7 @@ export function ForumScreen({ id, page }: { id: string; page: number }) {
               ))}
             </ul>
           ) : (
-            <div class="empty"><p class="empty-text">{query ? 'No threads match these filters.' : 'No threads here.'}</p></div>
+            <div class="empty"><p class="empty-text">{tag && !query ? 'No stories with this tag here.' : query ? 'No threads match these filters.' : 'No threads here.'}</p></div>
           )}
           {pager}
         </section>

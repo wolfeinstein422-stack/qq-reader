@@ -38,7 +38,7 @@ describe('Watched threads (step 3.2)', () => {
     await screen.findByText(/Only threads with new posts \(3\)/);
     expect(qqState.calls.some((u) => u.endsWith('/watched/threads/?unread=0'))).toBe(true);
     const all = document.querySelectorAll('.thread-row').length;
-    expect(document.querySelectorAll('.badge.new')).toHaveLength(3);
+    expect(document.querySelectorAll('.new-dot')).toHaveLength(3);
     fireEvent.click(screen.getByRole('checkbox'));
     await waitFor(() => expect(document.querySelectorAll('.thread-row')).toHaveLength(3));
     expect(all).toBeGreaterThan(3);

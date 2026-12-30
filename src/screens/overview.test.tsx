@@ -94,13 +94,15 @@ describe('Story overview: the page', () => {
     location.hash = `#/threads/${STORY}/chapters`;
     render(<App />);
     fireEvent.click(await screen.findByRole('link', { name: 'Stories tagged infernal exalted' }));
-    await screen.findByRole('heading', { name: 'Tag: infernal exalted' });
-    await screen.findByText('Reaching for home (Exalted SI/Halo)');
+    await waitFor(() => expect(document.querySelector('.thread-row')).toBeTruthy(), { timeout: 5000 });
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Creative Writing');
     expect(qqState.calls.at(-1)).toBe(`${QQ}/forums/creative-writing.19/?tags%5B0%5D=infernal+exalted`);
     expect(document.querySelector('.thread-row.sticky')).toBeNull(); // pinned threads without the tag are left out
     expect(localStorage.getItem('qq-forum-filters')).toBe('{"creative-writing.19":"order=title"}');
     fireEvent.click(screen.getAllByRole('link', { name: 'Next page' })[0]!);
     await waitFor(() => expect(qqState.calls.at(-1)).toBe(`${QQ}/forums/creative-writing.19/page-2?tags%5B0%5D=infernal+exalted`));
+    fireEvent.click(await screen.findByRole('button', { name: 'Remove tag infernal exalted' }));
+    await waitFor(() => expect(location.hash).toBe('#/forums/creative-writing.19'));
   });
 
   it('a tag nobody uses says so', async () => {

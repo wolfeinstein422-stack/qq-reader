@@ -65,3 +65,19 @@ test('side bar opens from the menu button, holds favourites, and closes', async 
   await expect(side.getByText('Creative Writing')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('thread list: long titles and tags fit; a tag tap filters, a tap elsewhere on the row opens the thread', async ({ page }, info) => {
+  await serveQQ(page, { loggedIn: true });
+  await page.goto('/#/forums/creative-writing.19');
+  const row = page.locator('.thread-row', { hasText: 'Reaching for home' });
+  await expect(row).toBeVisible();
+  expect(await fits(page)).toEqual([]);
+  await page.screenshot({ path: info.outputPath('top.png') });
+  await row.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('rows.png') });
+  await row.getByRole('link', { name: 'Stories tagged halo' }).tap();
+  await expect(page.getByRole('button', { name: 'Remove tag halo' })).toBeVisible();
+  await page.goBack();
+  await row.tap({ position: { x: 30, y: 30 } });
+  await expect(page.locator('.chapter-row')).toHaveCount(21);
+});

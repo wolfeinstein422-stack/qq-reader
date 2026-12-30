@@ -66,6 +66,65 @@ describe('Forums page (step 1.3)', () => {
     expect(chat.closest('a')!.getAttribute('href')).toBe('#/threads/fanfic-search-thread.953/page-30');
   });
 
+  it('forum page: where it sits, description, sub-forum facts, and rows with initials, tags, replies and date', async () => {
+    location.hash = '#/forums/creative-writing.19';
+    render(<App />);
+    const title = await screen.findByText('Reaching for home (Exalted SI/Halo)');
+    expect(screen.getByRole('link', { name: '‹ Writing' }).getAttribute('href')).toBe('#/forums');
+    expect(screen.getByText('Stories, ideas, rec threads and discussions.')).toBeTruthy();
+    const sub = document.querySelector('.subforum-row')!;
+    expect(sub.textContent).toContain('Threads: 38Messages: 5.3K');
+    expect(sub.querySelector('.badge.new'), 'guests: QQ calls everything unread').toBeNull();
+    const row = title.closest('li')!;
+    expect(row.querySelector('.initials')!.textContent).toBe('YZ');
+    expect(row.querySelector('img'), 'no profile pictures').toBeNull();
+    expect(row.textContent).toMatch(/YzarcWords: 113k.*Replies: \d+/);
+    expect((screen.getByRole('button', { name: 'Mark page read' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(row).getByRole('link', { name: 'Stories tagged halo' }));
+    await waitFor(() => expect(location.hash).toBe('#/forums/creative-writing.19/tagged?tag=halo'));
+  });
+
+  it('Hide tags hides them in every list and is remembered; Show tags brings them back', async () => {
+    location.hash = '#/forums/creative-writing.19';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Hide tags' }));
+    await waitFor(() => expect(document.querySelector('.thread-tags')).toBeNull());
+    expect(JSON.parse(localStorage.getItem('qq.settings')!).hideTags).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Show tags' }));
+    await waitFor(() => expect(document.querySelector('.thread-tags')).toBeTruthy());
+  });
+
+  it('logged in: unread threads are marked; Mark page read clears them in the app, asking QQ nothing', async () => {
+    qqState.loggedIn = true;
+    const { fixture, asMember } = await import('../testing/fixtures');
+    const body = asMember(fixture('forum-creative-writing.html')).replace('js-threadListItem-41752', 'js-threadListItem-41752 is-unread');
+    let calls = 0;
+    _testing({ transport: async (url) => { calls++; return { status: 200, url, body }; } });
+    location.hash = '#/forums/creative-writing.19';
+    render(<App />);
+    const row = (await screen.findByText('Reaching for home (Exalted SI/Halo)')).closest('li')!;
+    expect(row.classList.contains('unread')).toBe(true);
+    expect(within(row).getByRole('img', { name: 'New' })).toBeTruthy();
+    expect(document.querySelector('.subforum-row .badge.new')).toBeTruthy();
+    const before = calls;
+    fireEvent.click(screen.getByRole('button', { name: 'Mark page read' }));
+    await waitFor(() => expect(document.querySelector('.new-dot')).toBeNull());
+    expect(calls).toBe(before);
+  });
+
+  it('filters chosen while a tag is on apply with it, and leave the remembered ones alone', async () => {
+    localStorage.setItem('qq-forum-filters', '{"creative-writing.19":"starter=WriterOne"}');
+    location.hash = '#/forums/creative-writing.19/tagged?tag=halo&p=3';
+    render(<App />);
+    fireEvent.click(await screen.findByText('⚙ Filters'));
+    fireEvent.change(await screen.findByLabelText('Prefix'), { target: { value: '1' } });
+    fireEvent.click(screen.getByText('Apply'));
+    await waitFor(() => expect(qqState.calls.at(-1)).toMatch(/\/creative-writing\.19\/\?tags%5B0%5D=halo&prefix_id=1$/));
+    await screen.findByText('Prefix: Quest ✕');
+    expect(screen.getByRole('button', { name: 'Remove tag halo' })).toBeTruthy();
+    expect(localStorage.getItem('qq-forum-filters')).toBe('{"creative-writing.19":"starter=WriterOne"}');
+  });
+
   it('page buttons: "Go to page" stays within 1…N, first page has no Previous', async () => {
     location.hash = '#/forums/creative-writing.19';
     render(<App />);
