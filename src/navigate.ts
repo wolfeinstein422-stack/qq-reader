@@ -105,3 +105,9 @@ export function go(hash: string): void {
   }
   else location.hash = hash;
 }
+
+/** Like `go`, but takes this page's place, so Back skips it. */
+export function goInstead(hash: string): void {
+  spots.delete(hash);
+  location.replace(hash);
+}

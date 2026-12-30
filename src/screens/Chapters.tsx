@@ -1,6 +1,6 @@
 // A story's overview, like the top of its page on QQ: tags, facts, description,
 // then QQ's chapter groups as tabs and one row per chapter.
-import { getPage } from '../qq/fetcher';
+import { getPage, QQError } from '../qq/fetcher';
 import { chapterListPath, MAIN_GROUP, parseChapterList, readerPageFor, type Chapter, type ChapterList } from '../qq/chapters';
 import { useLoginChanges } from '../qq/session';
 import { bookmarksHash, chaptersHash, forumHash, postsHash, readHash, tagHash, type Route } from '../routes';
@@ -72,11 +72,20 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
   // The story's first page (facts, tags, description). Without it, e.g. offline,
   // the chapter list page still shows its own facts.
   const first = useRef<Promise<Overview | null>>(Promise.resolve(null));
+  const noConnection = useRef(false);
+  const shown = useRef<Overview | null>(null);
   const top = useQQ<Overview | null>(
-    (fresh) =>
-      (first.current = getPage(`/threads/${route.id}/`, { fresh })
+    (fresh) => {
+      noConnection.current = false;
+      first.current = getPage(`/threads/${route.id}/`, { fresh })
         .then((p) => parseOverview(p.doc, p.url))
-        .catch(() => null)),
+        .catch((e) => {
+          noConnection.current = e instanceof QQError && e.kind === 'offline';
+          return null;
+        });
+      // A refresh that got no answer leaves what's on screen alone.
+      return first.current.then((o) => (shown.current = o ?? (noConnection.current ? shown.current : null)));
+    },
     [route.id, loginChanges],
   );
   const { data, error, loading, reload } = useQQ(
@@ -84,7 +93,10 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
       // Short stories: the first page already holds every chapter, so the list page isn't asked for.
       const over = await first.current;
       if (over?.complete && route.group === MAIN_GROUP && route.page === 1) return over.list;
-      let page = await getPage(chapterListPath(route.id, route.group), { fresh });
+      const path = chapterListPath(route.id, route.group);
+      // QQ just didn't answer: show a saved list now rather than after another long wait.
+      const copy = noConnection.current && !fresh ? await getPage(path, { offline: true }).catch(() => null) : null;
+      let page = copy ?? (await getPage(path, { fresh }));
       let list = parseChapterList(page.doc, page.url, route.group);
       if (route.page > 1 && list.pages > 1) {
         page = await getPage(list.pagePath(Math.min(route.page, list.pages)), { fresh });
@@ -94,11 +106,12 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
     },
     [route.id, route.group, route.page, loginChanges],
   );
-  usePullToRefresh(async () => {
+  const refresh = async () => {
     const topOk = top.reload(true); // sets `first`, which the list waits for
     const listOk = await reload(true);
     return (await topOk) && listOk;
-  });
+  };
+  usePullToRefresh(refresh);
   useFirstShow(data, () => restoreScroll());
 
   const over = top.data ?? undefined;
@@ -140,6 +153,8 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
     const i = at ? data.chapters.findIndex((c) => c.post === at.post) : -1;
     if (at && at.pct < 100) flowHref = placeHash({ ...at, flow: true });
     else if (at && data.chapters[i + 1] && i >= 0) flowHref = chapterHash(data, i + 1, data.chapters[i + 1]!, true);
+    // Finished, and its neighbours are on another page of the list: Reader mode finds the next one itself.
+    else if (at && data.pages > 1) flowHref = placeHash({ ...at, flow: true });
     else flowHref = chapterHash(data, 0, data.chapters[0], true);
   }
   return (
@@ -242,7 +257,7 @@ export function ChaptersScreen({ route }: { route: ChaptersRoute }) {
         </div>
       )}
       {loading && !data && <Loading />}
-      {error && <Problem error={error} onRetry={() => void reload(true)} />}
+      {error && <Problem error={error} onRetry={() => void refresh()} />}
       {data && (
         <>
           <PageButtons page={data.page} pages={data.pages} hrefFor={(p) => chaptersHash(id, data.group, p)} onGo={go} />

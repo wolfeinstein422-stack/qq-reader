@@ -10,7 +10,7 @@ import type { Neighbour } from '../qq/chapters';
 import { bookmarksHash, chaptersHash, parseRoute, readHash } from '../routes';
 import { TOP_GAP, useReadingSpot, type ChapterPlace } from '../reading/useReadingSpot';
 import { markDone } from '../reading/store';
-import { go, main } from '../navigate';
+import { go, goInstead, main } from '../navigate';
 import { useQQ } from '../useQQ';
 import { useRecordVisit } from '../history/store';
 import { usePullToRefresh } from '../usePullToRefresh';
@@ -68,8 +68,14 @@ const FlowChapter = memo(function FlowChapter({ item }: { item: Item }) {
 });
 
 export function ReaderModeScreen({ route }: { route: ReadRoute }) {
+  // Logging in or out loads a chapter that couldn't be shown before, but never
+  // replaces chapters being read: that would lose the place in the scroll.
   const loginChanges = useLoginChanges();
-  const { data, error, loading, reload } = useQQ((fresh) => findChapter(route, fresh), [route.id, route.post, route.r, route.t, loginChanges]);
+  const showing = useRef(false);
+  const loadedAt = useRef(loginChanges);
+  if (!showing.current) loadedAt.current = loginChanges;
+  const { data, error, loading, reload } = useQQ((fresh) => findChapter(route, fresh), [route.id, route.post, route.r, route.t, loadedAt.current]);
+  showing.current = !!data;
   usePullToRefresh(() => reload(true));
 
   const startHash = useRef(location.hash);
@@ -116,18 +122,37 @@ export function ReaderModeScreen({ route }: { route: ReadRoute }) {
   const alive = useRef(true);
   useEffect(() => () => void (alive.current = false), []);
   const last = items.at(-1);
-  const more = last?.loaded.chapter.next;
+  // Saved chapters may be older than QQ: the last one asked again (Check for new chapters).
+  const [checked, setChecked] = useState<{ post: string; loaded: Loaded } | null>(null);
+  const lastNow = last && checked?.post === last.place.post ? { ...last, loaded: checked.loaded } : last;
+  const more = lastNow?.loaded.chapter.next;
   const ended = !!last && (!more || items.some((x) => x.place.post === more.post));
   const fetchNext = async () => {
-    if (busy.current || !first || !last || !more || ended) return;
+    if (busy.current || !first || !lastNow || !more || ended) return;
     busy.current = true;
     setFetching(true);
     setProblem(null);
     try {
-      const item = await loadNext(last, more);
+      const item = await loadNext(lastNow, more);
       if (alive.current) setAdded((a) => ({ to: first, list: [...(a.to === first ? a.list : []), item] }));
     } catch (e) {
       if (alive.current) setProblem(e instanceof QQError ? e : new QQError('Something went wrong reading the next chapter.', 'bad'));
+    }
+    busy.current = false;
+    if (alive.current) setFetching(false);
+  };
+
+  const checkNew = async () => {
+    if (busy.current || !last) return;
+    busy.current = true;
+    setFetching(true);
+    setProblem(null);
+    const { thread, post, group, r, t } = last.place;
+    try {
+      const loaded = await findChapter({ kind: 'read', id: thread, post, group, r, t, flow: true }, true);
+      if (alive.current) setChecked({ post, loaded });
+    } catch (e) {
+      if (alive.current) setProblem(e instanceof QQError ? e : new QQError('Something went wrong checking for new chapters.', 'bad'));
     }
     busy.current = false;
     if (alive.current) setFetching(false);
@@ -142,6 +167,8 @@ export function ReaderModeScreen({ route }: { route: ReadRoute }) {
     let i = Math.min(cur, els.length - 1);
     while (i > 0 && els[i]!.getBoundingClientRect().top > line) i--;
     while (i + 1 < els.length && els[i + 1]!.getBoundingClientRect().top <= line) i++;
+    // The end of the story: a last chapter shorter than the screen never reaches the top line.
+    if (ended && m.scrollTop > 0 && m.scrollTop + m.clientHeight >= m.scrollHeight - 4) i = els.length - 1;
     if (i !== cur) {
       for (let k = cur; k < i; k++) markDone(items[k]!.place.thread, items[k]!.place.post);
       setPost(items[i]!.place.post);
@@ -163,7 +190,7 @@ export function ReaderModeScreen({ route }: { route: ReadRoute }) {
     };
   }, []);
   // Short chapters: keep going until there's enough to scroll.
-  useEffect(() => latest.current(), [items, findOpen]);
+  useEffect(() => latest.current(), [items, findOpen, checked]);
 
   const [textOpen, setTextOpen] = useState(false);
   const id = data?.page.id || route.id;
@@ -174,6 +201,11 @@ export function ReaderModeScreen({ route }: { route: ReadRoute }) {
   const open = (href: string) => (e: Event) => {
     e.preventDefault();
     go(href);
+  };
+  // Takes this page's place in Back's list: this chapter follows below it anyway.
+  const swap = (href: string) => (e: Event) => {
+    e.preventDefault();
+    goInstead(href);
   };
   return (
     <section class="page reader-page flow-page">
@@ -202,15 +234,22 @@ export function ReaderModeScreen({ route }: { route: ReadRoute }) {
       {error && <Problem error={error} onRetry={() => void reload(true)} />}
       {first && (
         <>
-          {prevHash && <a class="btn small flow-prev" href={prevHash} onClick={open(prevHash)}>‹ Previous chapter</a>}
+          {prevHash && <a class="btn small flow-prev" href={prevHash} onClick={swap(prevHash)}>‹ Previous chapter</a>}
           <div class="flow" ref={list}>
             {items.map((x) => <FlowChapter key={x.place.post} item={x} />)}
           </div>
-          {fetching && <Loading what="Loading the next chapter…" />}
-          {problem && <Problem error={problem} onRetry={() => void fetchNext()} />}
+          {fetching && <Loading what={ended ? 'Checking for new chapters…' : 'Loading the next chapter…'} />}
+          {problem && <Problem error={problem} onRetry={() => void (ended ? checkNew() : fetchNext())} />}
           {ended && (
             <div class="flow-end">
-              <p>That's the last chapter for now.</p>
+              {lastNow?.loaded.raw.saved ? (
+                <>
+                  <p>That's the last chapter saved on this phone.</p>
+                  <button type="button" class="btn small" disabled={fetching} onClick={() => void checkNew()}>Check for new chapters</button>
+                </>
+              ) : (
+                <p>That's the last chapter for now.</p>
+              )}
               <a class="btn small flow-prev" href={chapters} onClick={open(chapters)}>Back to the story</a>
             </div>
           )}

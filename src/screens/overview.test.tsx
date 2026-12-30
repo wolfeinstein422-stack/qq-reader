@@ -111,4 +111,36 @@ describe('Story overview: the page', () => {
     render(<App />);
     await screen.findByText('No stories with this tag here.');
   });
+
+  it('opened with no connection, then Try again: tags and description come too', async () => {
+    const normal = fixtureTransport(qqState);
+    let down = true;
+    _testing({ minGapMs: 0, transport: async (url) => { if (down) throw new Error('offline'); return normal(url); } });
+    location.hash = `#/threads/${STORY}/chapters`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }).then((b) => ((down = false), b)));
+    await screen.findByRole('link', { name: 'Stories tagged halo' });
+    await waitFor(() => expect(document.querySelectorAll('.chapter-row')).toHaveLength(21));
+  });
+
+  it('a refresh with no connection keeps the tags and description on screen', async () => {
+    const normal = fixtureTransport(qqState);
+    let down = false;
+    let failed = 0;
+    _testing({ minGapMs: 0, transport: async (url) => { if (down) { failed++; throw new Error('offline'); } return normal(url); } });
+    location.hash = `#/threads/${STORY}/chapters`;
+    render(<App />);
+    await screen.findByText('Chapter 21 — The Spartan-IVs');
+    down = true;
+    const m = document.getElementById('main')!;
+    const at = (y: number) => ({ touches: [{ clientX: 100, clientY: y }], changedTouches: [{ clientX: 100, clientY: y }] });
+    fireEvent.touchStart(m, at(100));
+    fireEvent.touchMove(m, at(200));
+    fireEvent.touchMove(m, at(450));
+    fireEvent.touchEnd(m, at(450));
+    await waitFor(() => expect(failed).toBeGreaterThan(1));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(screen.getByRole('link', { name: 'Stories tagged halo' })).toBeTruthy();
+    expect(screen.getByText(/^I survived a zombie apocalypse/)).toBeTruthy();
+  });
 });

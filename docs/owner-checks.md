@@ -144,20 +144,20 @@ Version 0.8 (22 Dec 2026), not tried yet:
 - #85 View full profile → Stories and threads, All posts, About each open
   and show the right things (built without real examples).
 
-Story overview (30 Dec 2026, not yet in a version):
+Story overview (31 Dec 2026, in version 0.9):
 - #86 Open a story: tags, facts, description and chapters show like on QQ;
   Back returns to the list. An NSFW story shows [NSFW] before its title.
 - #87 A story with Index or Extras on QQ shows those tabs, and they open.
 - #88 Tap a tag: stories with that tag in the same section; All posts opens
   the posts.
 
-Reader mode (30 Dec 2026, not yet in a version):
+Reader mode (31 Dec 2026, in version 0.9):
 - #89 A story → Reader mode: scroll past the end of a chapter; the next one
   follows, without stutter, for several chapters.
 - #90 Leave mid-chapter; Continue opens the same line, in Reader mode.
 - #91 Press and hold in a later chapter: the bookmark names that chapter.
 
-Thread lists (31 Dec 2026, not yet in a version):
+Thread lists (31 Dec 2026, in version 0.9):
 - #92 A forum looks like the picture: sub-forums on top, [NSFW] before
   titles, bold and a dot on unread threads.
 - #93 Tap a tag in a row: the list narrows to it; ✕ brings all back.

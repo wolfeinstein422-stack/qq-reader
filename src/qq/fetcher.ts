@@ -150,11 +150,13 @@ function errorFromPage(doc: Document, status: number): QQError | null {
 
 /**
  * Loads a QQ page (path like "/forums/x.19/" or a full QQ address).
- * `fresh` skips the saved copy (pull to refresh, after log in/out).
+ * `fresh` skips the saved copy (pull to refresh, after log in/out). `offline`
+ * reads only the copy saved on the phone (QQ just turned out not to answer).
  */
-export async function getPage(pathOrUrl: string, opts: { fresh?: boolean } = {}): Promise<QQPage> {
+export async function getPage(pathOrUrl: string, opts: { fresh?: boolean; offline?: boolean } = {}): Promise<QQPage> {
   const url = qqUrl(pathOrUrl);
   if (!url) throw new QQError('That link is not on QQ.', 'bad');
+  if (opts.offline) return offlineCopy(url);
 
   const saved = cache.get(url);
   if (!opts.fresh && saved && now() - saved.at < CACHE_MS) return toPage(saved.url, saved.body);

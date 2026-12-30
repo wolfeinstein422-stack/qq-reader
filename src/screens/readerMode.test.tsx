@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { App } from '../app';
 import { _testing } from '../qq/fetcher';
+import { setSession } from '../qq/session';
 import { getReading, placeHash, saveSpot } from '../reading/store';
 import { parseRoute, readHash } from '../routes';
 import { fixtureTransport } from '../testing/fixtures';
@@ -108,5 +109,60 @@ describe('Reader mode', () => {
     expect(await href()).toBe(flow(CH2!, 1));
     saveSpot({ ...spot, post: CH21!, pct: 100 });
     expect(await href()).toBe(flow(CH1!, 1));
+  });
+
+  it('logged in or out mid-read: the chapters read so far stay, nothing is asked again', async () => {
+    // jsdom reports the address change late: wait for it, or it would arrive after the address has followed along.
+    const arrived = new Promise<void>((ok) => {
+      const on = (e: HashChangeEvent) => e.newURL.endsWith(flow(CH1!, 1)) && (window.removeEventListener('hashchange', on), ok());
+      window.addEventListener('hashchange', on);
+    });
+    location.hash = flow(CH1!, 1);
+    await arrived;
+    render(<App />);
+    await screen.findByRole('heading', { level: 2, name: /^Chapter 1 / });
+    await nearEnd(2);
+    const calls = qqState.calls.length;
+    act(() => setSession({ known: true, loggedIn: true, name: 'TestReader', userId: '1' }));
+    act(() => setSession({ known: true, loggedIn: false }));
+    await new Promise((r) => setTimeout(r, 100));
+    expect(titles()).toEqual(['Chapter 1', 'Chapter 2']);
+    expect(qqState.calls).toHaveLength(calls);
+  });
+
+  it('needs login: logging in loads the chapter', async () => {
+    const normal = fixtureTransport(qqState);
+    let closed = true;
+    _testing({ minGapMs: 0, transport: async (u) => (closed ? { status: 403, url: u, body: '<html id="XF" data-template="login"></html>' } : normal(u)) });
+    location.hash = flow(CH1!, 1);
+    render(<App />);
+    await screen.findByText('You need to log in to see this.');
+    closed = false;
+    act(() => setSession({ known: true, loggedIn: true, name: 'TestReader', userId: '1' }));
+    await screen.findByRole('heading', { level: 2, name: /^Chapter 1 / });
+  });
+
+  it('the button, when the finished chapter ends this page of a long chapter list: opens there, not at chapter 1', async () => {
+    const normal = fixtureTransport(qqState);
+    _testing({ minGapMs: 0, transport: async (u) => {
+      const r = await normal(u);
+      if (!u.endsWith('/threadmarks')) return r;
+      const nav = `<nav class="pageNavWrapper"><div class="pageNav"><ul class="pageNav-main"><li class="pageNav-page pageNav-page--current"><a href="/threads/${STORY}/threadmarks">1</a></li><li class="pageNav-page"><a href="/threads/${STORY}/threadmarks?page=2">2</a></li></ul></div></nav>`;
+      return { ...r, body: r.body.replace(/(<body[^>]*>)/, `$1${nav}`) };
+    } });
+    saveSpot({ ...spot, post: CH21!, r: 3, pct: 100 });
+    location.hash = `#/threads/${STORY}/chapters`;
+    render(<App />);
+    const h = (await screen.findByRole('link', { name: /Reader mode/ }, { timeout: 5000 })).getAttribute('href');
+    expect(h).toBe(readHash(STORY, CH21!, { r: 3, o: 40, flow: true }));
+  });
+
+  it('‹ Previous chapter takes this page\'s place, so Back is never a dead press', async () => {
+    location.hash = flow(CH2!, 1);
+    render(<App />);
+    const before = history.length;
+    fireEvent.click(await screen.findByRole('link', { name: '‹ Previous chapter' }));
+    await screen.findByRole('heading', { level: 2, name: /^Chapter 1 / });
+    expect(history.length).toBe(before);
   });
 });

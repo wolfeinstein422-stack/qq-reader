@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { serveQQ } from './qq';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
@@ -134,4 +135,25 @@ test('reader mode: changing the text size or turning the phone keeps the line; f
     const r = document.querySelector('.flow-chapter')!.getBoundingClientRect();
     return r.top < innerHeight && r.bottom > 0;
   }), 'the match in chapter 1 is on screen').toBe(true);
+});
+
+test('reader mode: a short last chapter gets its ✓ at the bottom of the page', async ({ page }) => {
+  await serveQQ(page);
+  await page.route('https://forum.questionablequesting.com/threads/*/reader/**', async (r) => {
+    // The last chapter cut down to one line.
+    const html = readFileSync('tests/fixtures/qq/thread-story.html', 'utf8');
+    const i = html.indexOf('data-content="post-14049590"');
+    const body = html.slice(0, i) + html.slice(i).replace(/(<div class="bbWrapper">)[\s\S]*?(<\/article>)/, '$1The end.</div>$2');
+    await r.fulfill({ status: 200, contentType: 'text/html', headers: { 'access-control-allow-origin': 'http://127.0.0.1:4173', 'access-control-allow-credentials': 'true' }, body });
+  });
+  await page.goto(`/#/threads/${STORY}/read/14043619?r=2&m=all`);
+  await expect(page.locator('.flow-chapter')).toHaveCount(1);
+  await touch(page);
+  await expect.poll(() => page.evaluate(() => { const m = document.getElementById('main')!; m.scrollTop = m.scrollHeight; return document.querySelectorAll('.flow-end').length; })).toBe(1);
+  await page.evaluate(() => { const m = document.getElementById('main')!; m.scrollTop = m.scrollHeight; });
+  expect(await page.evaluate(() => document.querySelector('#post-14049590')!.getBoundingClientRect().height)).toBeLessThan(400);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('qq.reading') ?? JSON.stringify(localStorage))).toContain('14049590');
+  await page.evaluate((s) => (location.hash = `#/threads/${s}/chapters`), STORY);
+  await expect(page.getByLabel('Read', { exact: true })).toHaveCount(2);
+  await expect(page.locator('.continue-card')).toContainText('Chapter 21');
 });

@@ -67,6 +67,43 @@ describe('Save whole story, more cases (step 2.5)', () => {
     expect(off.saved).toBe(true);
   });
 
+  it('no connection: the saved chapter list shows after one failed try, not one per page', async () => {
+    await saveStory(STORY, false);
+    await done();
+    let tries = 0;
+    _testing({ minGapMs: 0, transport: async () => { tries++; throw new Error('no internet'); } });
+    location.hash = `#/threads/${STORY}/chapters`;
+    render(<App />);
+    await screen.findByText('Chapter 21 — The Spartan-IVs');
+    expect(tries).toBeLessThanOrEqual(1);
+  });
+
+  it('Reader mode at the end of a saved story: Check for new chapters asks QQ for that page again and carries on', async () => {
+    const LAST = '14049590';
+    // Saved when chapter 20 was the last one.
+    const all = fixtureTransport(qqState);
+    let grown = false;
+    const cut = (html: string) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelector(`article[data-content="post-${LAST}"]`)?.remove();
+      doc.querySelectorAll(`a[href*="post-${LAST}"], a[href*="/posts/${LAST}"]`).forEach((a) => a.closest('.structItem, .message-attribution, li')?.remove());
+      return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+    };
+    _testing({ minGapMs: 0, transport: async (u) => { const r = await all(u); return grown ? r : { ...r, body: cut(r.body) }; } });
+    await saveStory(STORY, false);
+    await done();
+    grown = true;
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(800); // no layout here: pretend a screen
+    qqState.calls.length = 0;
+    location.hash = `#/threads/${STORY}/read/14043619?r=2&m=all`;
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Check for new chapters' }));
+    await waitFor(() => expect(document.querySelectorAll('.flow-chapter')).toHaveLength(2));
+    expect(document.querySelectorAll('.flow-title')[1]!.textContent).toMatch(/^Chapter 21 /);
+    expect(qqState.calls).toEqual([2, 3].map((n) => `${QQ}/threads/${STORY}/reader/page-${n}`)); // checks chapter 20's page, then loads chapter 21's
+    vi.restoreAllMocks();
+  });
+
   it('with pictures: saves the pictures in the chapters and shows them from the phone', async () => {
     await saveStory(STORY, true);
     await waitFor(() => expect(savedStory(STORY)?.status === 'done' && !savedStory(STORY)?.job).toBe(true), { timeout: 20_000 });

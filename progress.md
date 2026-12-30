@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 31 December 2026 (v0.8 + story overview, Reader mode, thread lists)_
+_Last updated: 31 December 2026 (v0.9)_
 
 ## Done
 - Phases 0–2 (v0.1–v0.6): skeleton, Android build, forums, threads, login,
@@ -17,20 +17,11 @@ _Last updated: 31 December 2026 (v0.8 + story overview, Reader mode, thread list
   profile page (docs/steps/4.0-member-profiles.md). Very light testing
   (owner's choice), no reviewer.
 
-- Story overview and tappable tags (30 Dec): passes light tests, not yet in a
-  version; on branch `claude/project-thread-aw19i9`, not yet in `main`. Full
-  release testing still to do. docs/steps/4.0-story-overview.md.
-
-- Reader mode (30 Dec): passes light tests, same branch, not yet in a version.
-  docs/steps/4.0-reader-mode.md.
-
-- Thread lists like QQ's (31 Dec): passes light tests, same branch, not yet in
-  a version. docs/steps/4.0-thread-lists.md.
-
-- Version 0.9 (31 Dec) being prepared on the same branch: full tests pass here.
-  Its release notes wait in the project's files (releases/v0.9-notes.md);
-  adding them as docs/releases/v0.9.md on main publishes it. The owner was
-  asked whether they want a reviewer first.
+- Version 0.9 (31 Dec): story page with tappable tags, Reader mode, thread
+  lists like QQ's (docs/steps/4.0-story-overview.md, 4.0-reader-mode.md,
+  4.0-thread-lists.md). Full tests here, reviewer (7 findings, all fixed).
+  GitHub publishes it once its build and crash check pass: check the
+  Releases page.
 
 ## Half-done or broken
 - Nothing else known in the app.
