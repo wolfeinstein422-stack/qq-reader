@@ -41,7 +41,11 @@ def xml():
     if st.get('practice') and page == 'reader' and st.get('bars'):
         nodes += '<node text="" content-desc="Chapter list" bounds="[940,190][1040,290]"/>'
     if st.get('practice') and page == 'chapters':
+        nodes += '<node text="All posts" content-desc="" bounds="[40,500][300,580]"/>'
         nodes += '<node text="⬇ Save whole story" content-desc="" bounds="[40,600][600,680]"/>'
+        if not E('FAKE_NO_READER_MODE'):  # behind the bottom menu until the page is scrolled
+            ry = 700 if st.get('page_moved') else 2280
+            nodes += f'<node text="📖 Reader mode" content-desc="" bounds="[40,{ry}][600,{ry+80}]"/>'
     if st.get('practice') and st['tab'] == 'Library' and st.get('saved') and page == 'tab':
         nodes += '<node text="Reaching for home (Exalted SI/Halo)" content-desc="" bounds="[40,400][1000,460]"/>'
     for i, t in ([] if reading_hidden else enumerate(TABS)):
@@ -78,6 +82,7 @@ if a[0] == 'shell':
     elif c.startswith('wm size'): print('Physical size: 1080x2400')
     elif c.startswith('input swipe'):
         if not E('FAKE_NO_SCROLL'): st['scroll'] = st.get('scroll', 0) + 1
+        if st.get('page') == 'chapters': st['page_moved'] = True
         st['bars'] = False  # scrolling on hides them again
     elif c.startswith('dumpsys window'):
         print('  mCurrentFocus=Window{1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity}' if (st.get('bg') or st.get('closed'))
@@ -123,6 +128,8 @@ if a[0] == 'shell':
             st['page'] = 'chapters'
         elif st.get('practice') and st.get('page') == 'chapters' and 600 <= y <= 680 and x <= 600:
             if not E('FAKE_NO_SAVE'): st['saving'] = 1
+        elif st.get('practice') and st.get('page') == 'chapters' and st.get('page_moved') and 700 <= y <= 780 and x <= 600:
+            if not E('FAKE_READER_MODE_STUCK'): st['page'] = 'reader'; st['bars'] = False
         elif st.get('practice') and x < cut:
             pass  # tapped the camera-hole strip, outside the app
         elif st.get('practice') and x < cut + 120:  # tap in the reading page's margin (lines start at cut + 120)

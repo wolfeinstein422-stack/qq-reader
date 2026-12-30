@@ -148,6 +148,13 @@ class CrashCheck(unittest.TestCase):
         self.assertFails('app stopped while waiting for menu after flinging', 'practice.apk', FAKE_LONG_CRASH='1')
 
 
+    # Reader mode, from the story page (practice build)
+    def test_reader_mode_missing_fails(self):
+        self.assertFails('Reader mode" not found on the page', 'practice.apk', FAKE_NO_READER_MODE='1')
+
+    def test_reader_mode_not_opening_fails(self):
+        self.assertFails('timed out waiting for Reader mode to open', 'practice.apk', FAKE_READER_MODE_STUCK='1')
+
     # 10. Saving a story in the background (practice build)
     def test_saving_passes(self):
         code, out = run_check('practice.apk')

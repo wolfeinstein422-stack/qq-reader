@@ -27,6 +27,11 @@ _Last updated: 31 December 2026 (v0.8 + story overview, Reader mode, thread list
 - Thread lists like QQ's (31 Dec): passes light tests, same branch, not yet in
   a version. docs/steps/4.0-thread-lists.md.
 
+- Version 0.9 (31 Dec) being prepared on the same branch: full tests pass here.
+  Its release notes wait in the project's files (releases/v0.9-notes.md);
+  adding them as docs/releases/v0.9.md on main publishes it. The owner was
+  asked whether they want a reviewer first.
+
 ## Half-done or broken
 - Nothing else known in the app.
 

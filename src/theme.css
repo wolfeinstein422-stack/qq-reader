@@ -1359,6 +1359,7 @@ select.sf-input[multiple] {
 }
 .story-mode {
   display: flex;
+  flex-wrap: wrap; /* wide text on a small phone */
   align-items: center;
   justify-content: space-between;
   gap: 8px;

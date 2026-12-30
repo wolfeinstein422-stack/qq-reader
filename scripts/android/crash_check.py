@@ -381,6 +381,51 @@ def wait_note(start: str, what: str, timeout: float) -> bool:
     return False
 
 
+READER_MODE = '📖 Reader mode'
+
+
+def story_page(nodes) -> bool:
+    """The story page; Save whole story may be further down than the screen shows."""
+    return any(x[0] in ('All posts', SAVE_STORY) for x in nodes)
+
+
+def tap_further_down(label: str) -> bool:
+    """Taps a button on a page that may need scrolling: slow swipes until the
+    button is clear of the header and the bottom menu."""
+    w, h = screen_size()
+    for _ in range(8):
+        for text, (x, y), box in ui_nodes():
+            if text == label and box[3] - box[1] > 10 and box[1] > h * 0.12 and box[3] < h * 0.85:
+                sh(f'input tap {x} {y}')
+                return True
+        sh(f'input swipe {w // 2} {int(h * 0.7)} {w // 2} {int(h * 0.5)} 600')
+        pause(1)
+    problem(f'"{label}" not found on the page, even after scrolling')
+    return False
+
+
+def reader_mode() -> bool:
+    """From the practice build's story page: open Reader mode, fling through it
+    and return to the story page with its Chapter list button."""
+    screenshot('story-page')
+    if not tap_further_down(READER_MODE):
+        return False
+    if wait_for(lambda n: any(len(x[0]) > 30 and x[2][3] - x[2][1] > 10 for x in n) and not story_page(n),
+                'Reader mode to open', 60) is None:
+        return False
+    before = screen_image()
+    fling(15)
+    pause(2)
+    if before and screen_image() == before:
+        problem('Reader mode did not scroll (screen unchanged after 15 flicks)')
+    screenshot('reader-mode')
+    tap_text()  # brings back the header
+    if wait_for(lambda n: any(x[0] == 'Chapter list' for x in n), 'Chapter list button (Reader mode)', 30) is None:
+        return False
+    tap_label('Chapter list')
+    return wait_for(story_page, 'story page after Reader mode', 60) is not None
+
+
 def offline_saving() -> None:
     """10. Save whole story, from the practice build's chapter list. There the
     phone's saver makes up each page (about 3 seconds each) instead of asking
@@ -397,9 +442,12 @@ def offline_saving() -> None:
     if wait_for(lambda n: any(x[0] == 'Chapter list' for x in n), 'Chapter list button (saving)', 30) is None:
         return
     tap_label('Chapter list')
-    if wait_for(lambda n: any(x[0] == SAVE_STORY for x in n), 'Save whole story button', 60) is None:
+    if wait_for(story_page, 'story page (saving)', 60) is None:
         return
-    tap_label(SAVE_STORY)
+    if not reader_mode():
+        return
+    if not tap_further_down(SAVE_STORY):
+        return
     t0 = time.time()
     if not wait_note('Saving', 'the saving notification', 60):
         return
