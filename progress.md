@@ -20,8 +20,7 @@ _Last updated: 31 December 2026 (v0.9)_
 - Version 0.9 (31 Dec): story page with tappable tags, Reader mode, thread
   lists like QQ's (docs/steps/4.0-story-overview.md, 4.0-reader-mode.md,
   4.0-thread-lists.md). Full tests here, reviewer (7 findings, all fixed).
-  GitHub publishes it once its build and crash check pass: check the
-  Releases page.
+  Published on the Releases page after the crash check passed.
 
 ## Half-done or broken
 - Nothing else known in the app.
