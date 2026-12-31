@@ -186,4 +186,32 @@ public class CheckLogicTest {
         assertEquals(1, rows.size());
         assertEquals(0L, rows.get(0).latest);
     }
+
+    @Test
+    public void whatAMemberStarted() throws IOException {
+        String page = repoFile("tests/fixtures/qq-madeup/search-results.html");
+        assertTrue(CheckLogic.isResults(page));
+        assertFalse(CheckLogic.isResults("<html data-template=\"login\">"));
+        assertFalse(CheckLogic.isResults(null));
+        List<CheckLogic.Started> all = CheckLogic.parseStarted(page);
+        assertEquals(1, all.size()); // the reply and the bad link aren't started threads
+        assertEquals(12345L, all.get(0).key);
+        assertEquals("The Long Road Quest", all.get(0).title);
+        assertEquals(0, CheckLogic.startedSince(all, 12345L).size());
+        assertEquals(1, CheckLogic.startedSince(all, 12344L).size());
+        assertEquals(0, CheckLogic.parseStarted(null).size());
+    }
+
+    @Test
+    public void authorNewsInOneNotification() {
+        java.util.List<String> none = new java.util.ArrayList<>();
+        CheckLogic.Note one = CheckLogic.grouped(new LinkedHashMap<>(), none, java.util.Arrays.asList("WriterTwo · A New Tale"));
+        assertEquals("New from an author you follow", one.title);
+        assertEquals("WriterTwo · A New Tale", one.text);
+        Map<String, Integer> stories = new LinkedHashMap<>();
+        stories.put("Story", 2);
+        CheckLogic.Note mixed = CheckLogic.grouped(stories, none, java.util.Arrays.asList("A · B", "A · C"));
+        assertEquals("3 updates on QQ", mixed.title);
+        assertEquals("Story · 2 new chapters and 2 more", mixed.text);
+    }
 }

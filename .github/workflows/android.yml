@@ -165,7 +165,7 @@ jobs:
     needs: [build, decide]
     if: needs.decide.outputs.crash_check == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v6
       - name: Crash check script's own tests
@@ -194,7 +194,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk practice/practice.apk'
+          script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk practice/practice.apk && python3 scripts/android/files_lock_check.py practice/practice.apk'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

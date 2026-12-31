@@ -39,6 +39,9 @@ import org.json.JSONObject;
 public final class CheckRunner {
     static final String QQ = "https://forum.questionablequesting.com";
     static final int MAX_STORIES = 40;
+    /** Authors looked at in one check (the ones not looked at longest first), and the pause between: QQ limits how often it searches. */
+    static final int MAX_AUTHORS = 8;
+    private static final long AUTHOR_GAP_MS = 12_000;
     private static final long EXTRA_GAP_MS = 1000; // on top of the shared one-a-second gate
     private static final int MAX_BYTES = 3 * 1024 * 1024;
     static final String CHANNEL = "checks";
@@ -184,10 +187,42 @@ public final class CheckRunner {
             }
         }
 
+        // 2b. Followed authors: the list of what each one started.
+        Map<String, List<CheckLogic.Started>> started = new LinkedHashMap<>();
+        Map<String, String> authorNames = new LinkedHashMap<>();
+        JSONArray authors = config.optJSONArray("authors");
+        for (int i = 0; authors != null && i < authors.length(); i++) {
+            JSONObject a = authors.optJSONObject(i);
+            String key = a == null ? "" : a.optString("key", "");
+            if (key.matches("\\d{1,12}")) authorNames.put(key, a.optString("name", ""));
+        }
+        JSONObject oldAuthors = before.optJSONObject("authors");
+        List<String> turn = new ArrayList<>(authorNames.keySet());
+        Map<String, Long> looked = new HashMap<>();
+        for (String key : turn) {
+            JSONObject st = oldAuthors == null ? null : oldAuthors.optJSONObject(key);
+            looked.put(key, st == null ? 0 : st.optLong("checked", 0));
+        }
+        turn.sort((a, b) -> Long.compare(looked.get(a), looked.get(b)));
+        for (int i = 0; i < turn.size() && i < MAX_AUTHORS && problem.isEmpty() && !stop.stopped(); i++) {
+            try {
+                if (i > 0) Thread.sleep(AUTHOR_GAP_MS);
+                String page = fetch(QQ + "/search/member?user_id=" + turn.get(i) + "&content=thread", ua);
+                if (page != null && CheckLogic.isLoginPage(page)) problem = "Logged out of QQ";
+                else if (CheckLogic.isResults(page)) started.put(turn.get(i), CheckLogic.parseStarted(page));
+            } catch (IOException e) {
+                problem = "No connection";
+            } catch (InterruptedException e) {
+                break;
+            }
+        }
+
         // 3. Merge into the file as it is now (the app may have reset counts meanwhile).
         Map<String, Integer> storyNews = new LinkedHashMap<>();
         List<String> threadNews = new ArrayList<>();
         List<String> threadIds = new ArrayList<>();
+        List<String> authorNews = new ArrayList<>();
+        List<Long> authorThreads = new ArrayList<>();
         JSONObject state;
         synchronized (STATE_LOCK) {
             File f = new File(dir, "state.json");
@@ -212,6 +247,31 @@ public final class CheckRunner {
                     kept.put(key, st);
                 }
                 state.put("stories", kept);
+
+                JSONObject curAuthors = state.optJSONObject("authors");
+                JSONObject keptAuthors = new JSONObject(); // authors no longer followed are forgotten
+                for (Map.Entry<String, String> a : authorNames.entrySet()) {
+                    JSONObject st = curAuthors == null ? null : curAuthors.optJSONObject(a.getKey());
+                    if (st == null) st = new JSONObject();
+                    List<CheckLogic.Started> all = started.get(a.getKey());
+                    if (all != null) {
+                        boolean first = !st.has("newest"); // first look: nothing counts as new
+                        long known = st.optLong("newest", 0);
+                        List<CheckLogic.Started> fresh = CheckLogic.startedSince(all, known);
+                        st.put("newest", fresh.isEmpty() ? known : fresh.get(0).key);
+                        st.put("checked", now);
+                        if (!first && !fresh.isEmpty()) {
+                            st.put("fresh", CheckLogic.addFresh(st.optInt("fresh", 0), fresh.size()));
+                            st.put("latest", fresh.get(0).title);
+                            for (CheckLogic.Started s : fresh) {
+                                authorNews.add((a.getValue().isEmpty() ? "An author" : a.getValue()) + " · " + s.title);
+                                authorThreads.add(s.key);
+                            }
+                        }
+                    }
+                    keptAuthors.put(a.getKey(), st);
+                }
+                state.put("authors", keptAuthors);
 
                 if (watchedRows != null) {
                     JSONObject w = state.optJSONObject("watched");
@@ -247,7 +307,7 @@ public final class CheckRunner {
                 }
             }
         }
-        notifyNews(ctx, config.optBoolean("group", true), storyNews, titles, ids, threadNews, threadIds);
+        notifyNews(ctx, config.optBoolean("group", true), storyNews, titles, ids, threadNews, threadIds, authorNews, authorThreads);
         return state;
     }
 
@@ -332,17 +392,20 @@ public final class CheckRunner {
     }
 
     static void notifyNews(Context ctx, boolean group, Map<String, Integer> storiesByKey, Map<String, String> titles, Map<String, String> ids,
-            List<String> threads, List<String> threadIds) {
-        if (storiesByKey.isEmpty() && threads.isEmpty()) return;
+            List<String> threads, List<String> threadIds, List<String> authorNews, List<Long> authorThreads) {
+        if (storiesByKey.isEmpty() && threads.isEmpty() && authorNews.isEmpty()) return;
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
         try {
             ensureChannel(ctx);
             Map<String, Integer> named = CheckLogic.namedStories(storiesByKey, titles);
-            if (group || storiesByKey.size() + threads.size() == 1) {
-                CheckLogic.Note n = CheckLogic.grouped(named, threads);
+            if (group || storiesByKey.size() + threads.size() + authorNews.size() == 1) {
+                CheckLogic.Note n = CheckLogic.grouped(named, threads, authorNews);
                 String route;
-                if (storiesByKey.size() == 1 && threads.isEmpty()) route = "#/threads/" + ids.get(storiesByKey.keySet().iterator().next()) + "/chapters";
+                if (!authorNews.isEmpty()) {
+                    boolean only = storiesByKey.isEmpty() && threads.isEmpty();
+                    route = !only ? "#/library" : authorNews.size() == 1 ? "#/threads/" + authorThreads.get(0) : "#/authors";
+                } else if (storiesByKey.size() == 1 && threads.isEmpty()) route = "#/threads/" + ids.get(storiesByKey.keySet().iterator().next()) + "/chapters";
                 else if (storiesByKey.isEmpty() && threads.size() == 1) route = "#/threads/" + threadIds.get(0) + "/latest";
                 else route = storiesByKey.isEmpty() ? "#/library/watched" : "#/library";
                 Notification.InboxStyle box = new Notification.InboxStyle();
@@ -363,6 +426,11 @@ public final class CheckRunner {
                 int id = 11200 + (int) (Long.parseLong(id0.substring(id0.lastIndexOf('.') + 1)) % 4000);
                 nm.notify(id, builder(ctx).setContentTitle(threads.get(i)).setContentText("New posts in a watched thread")
                     .setContentIntent(open(ctx, "#/threads/" + id0 + "/latest", id)).build());
+            }
+            for (int i = 0; i < authorNews.size(); i++) {
+                int id = 15300 + (int) (authorThreads.get(i) % 4000);
+                nm.notify(id, builder(ctx).setContentTitle("New from an author you follow").setContentText(authorNews.get(i))
+                    .setContentIntent(open(ctx, "#/threads/" + authorThreads.get(i), id)).build());
             }
         } catch (RuntimeException e) {
             // Notifications turned off for the app, or Android refused: the news still shows in the app.

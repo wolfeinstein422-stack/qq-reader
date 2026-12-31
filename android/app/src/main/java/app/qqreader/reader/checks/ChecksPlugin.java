@@ -5,6 +5,7 @@ import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
 import android.content.Context;
+import android.net.Uri;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -33,6 +34,23 @@ public class ChecksPlugin extends Plugin {
     /** A notification was tapped: the page it should open (checked by the app before use). */
     public static void setLaunchRoute(String route) {
         if (route != null && route.startsWith("#/") && route.length() < 300) launchRoute = route;
+    }
+
+    private static volatile String launchLink = null;
+
+    /** A QQ link was tapped in another app. */
+    public static void setLaunchLink(Uri link) {
+        String s = link.toString();
+        if (CheckLogic.isQQHost(link.getHost()) && s.length() < 1000) launchLink = s;
+    }
+
+    @PluginMethod
+    public void takeLink(PluginCall call) {
+        String l = launchLink;
+        launchLink = null;
+        JSObject out = new JSObject();
+        if (l != null) out.put("url", l);
+        call.resolve(out);
     }
 
     @PluginMethod
@@ -88,14 +106,24 @@ public class ChecksPlugin extends Plugin {
     /** The owner opened a story: its "new chapters" count starts again from 0. */
     @PluginMethod
     public void seen(PluginCall call) {
+        reset(call, "stories");
+    }
+
+    /** The owner opened a followed author's list. */
+    @PluginMethod
+    public void seenAuthor(PluginCall call) {
+        reset(call, "authors");
+    }
+
+    private void reset(PluginCall call, String list) {
         String key = call.getString("key", "");
         work.execute(() -> {
             try {
                 synchronized (CheckRunner.STATE_LOCK) {
                     File f = new File(CheckRunner.dir(getContext()), "state.json");
                     JSONObject state = CheckRunner.readJson(f);
-                    JSONObject stories = state.optJSONObject("stories");
-                    JSONObject st = stories == null ? null : stories.optJSONObject(key);
+                    JSONObject all = state.optJSONObject(list);
+                    JSONObject st = all == null ? null : all.optJSONObject(key);
                     if (st != null && st.optInt("fresh", 0) != 0) {
                         st.put("fresh", 0);
                         CheckRunner.writeFile(f, state.toString());

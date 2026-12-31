@@ -215,14 +215,60 @@ public final class CheckLogic {
         return n + " new chapter" + (n == 1 ? "" : "s");
     }
 
+    /** One thread or story a member started. */
+    public static final class Started {
+        public final long key; // thread number: QQ counts up, so a higher one is newer
+        public final String title;
+
+        Started(long key, String title) {
+            this.key = key;
+            this.title = title;
+        }
+    }
+
+    private static final Pattern RESULT = Pattern.compile("<h3 class=\"contentRow-title\"[^>]*>(.*?)</h3>", Pattern.DOTALL);
+    private static final Pattern LABEL = Pattern.compile("<span class=\"label[^\"]*\"[^>]*>.*?</span>", Pattern.DOTALL);
+
+    /** True if QQ answered with a list of search results. */
+    public static boolean isResults(String html) {
+        return html != null && html.contains("data-template=\"search_results\"");
+    }
+
+    /** The threads in QQ's list of what a member started. */
+    public static List<Started> parseStarted(String html) {
+        List<Started> out = new ArrayList<>();
+        if (html == null) return out;
+        Matcher m = RESULT.matcher(html);
+        while (m.find() && out.size() < 100) {
+            Matcher a = THREAD_A.matcher(LABEL.matcher(m.group(1)).replaceAll(" "));
+            if (a.find() && a.group(2).length() <= 12) out.add(new Started(Long.parseLong(a.group(2)), clean(a.group(3))));
+        }
+        return out;
+    }
+
+    /** What was started after thread number `known`, newest first. */
+    public static List<Started> startedSince(List<Started> all, long known) {
+        List<Started> out = new ArrayList<>();
+        for (Started s : all) if (s.key > known) out.add(s);
+        out.sort((a, b) -> Long.compare(b.key, a.key));
+        return out;
+    }
+
     /** All news in one notification (owner's "group alerts" choice). */
     public static Note grouped(Map<String, Integer> storyNews, List<String> threadNews) {
+        return grouped(storyNews, threadNews, new ArrayList<>());
+    }
+
+    /** authorNews: "Name · title" of something a followed author started. */
+    public static Note grouped(Map<String, Integer> storyNews, List<String> threadNews, List<String> authorNews) {
         List<String> lines = new ArrayList<>();
         for (Map.Entry<String, Integer> e : storyNews.entrySet()) lines.add(e.getKey() + " · " + chapters(e.getValue()));
         for (String t : threadNews) lines.add(t + " · new posts");
-        int stories = storyNews.size(), threads = threadNews.size();
+        lines.addAll(authorNews);
+        int stories = storyNews.size(), threads = threadNews.size(), authors = authorNews.size();
         String title;
-        if (stories > 0 && threads > 0) title = (stories + threads) + " updates on QQ";
+        if (Math.max(stories, Math.max(threads, authors)) < stories + threads + authors) title = (stories + threads + authors) + " updates on QQ";
+        else if (authors > 0) title = authors == 1 ? "New from an author you follow" : authors + " new stories or threads by authors you follow";
         else if (stories > 0) title = stories == 1 ? "New chapters" : stories + " stories have new chapters";
         else title = threads == 1 ? "New posts" : threads + " watched threads have new posts";
         String text = lines.isEmpty() ? "" : lines.get(0) + (lines.size() > 1 ? " and " + (lines.size() - 1) + " more" : "");

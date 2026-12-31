@@ -25,6 +25,23 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- QQ links tapped in other apps, once the owner allows it in the phone's settings.
+                 Only pages the app can show; the rest stay with the browser. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="forum.questionablequesting.com" />
+                <data android:host="questionablequesting.com" />
+                <data android:pathPrefix="/threads/" />
+                <data android:pathPrefix="/posts/" />
+                <data android:pathPrefix="/forums/" />
+                <data android:pathPrefix="/members/" />
+                <data android:pathPrefix="/goto/post" />
+            </intent-filter>
+
         </activity>
 
         <!-- Saves stories for offline reading in the background, with a progress notification. -->
