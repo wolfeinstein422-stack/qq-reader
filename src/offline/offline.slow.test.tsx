@@ -7,7 +7,8 @@ import { _testing, fetchRaw, getPage, useSavedPages, type RawResponse } from '..
 import { memorySaver, setSaver, type MemorySaver } from './native';
 import { allSaved, resetSavedForTest, savedStory } from './store';
 import { inLibrary, libraryEntries } from '../library/store';
-import { cancelSaving, deleteSaved, getNewChapters, pauseSaving, resumeOnStart, resumeSaving, saveStory, savedPagesHooks } from './save';
+import { makeBackup, readBackup, restoreBackup } from '../backup/backup';
+import { cancelSaving, deleteAllSaved, deleteSaved, getNewChapters, pauseSaving, resumeOnStart, resumeSaving, saveChapter, saveStory, savedPagesHooks } from './save';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
 const QQ = 'https://forum.questionablequesting.com';
@@ -278,6 +279,29 @@ describe('Save one chapter, Get new chapters, Library (step 2.5)', () => {
     const row = (await screen.findByText('Reaching for home (Exalted SI/Halo)')).closest('li')!;
     expect(row.textContent).not.toContain('Saved');
     expect(inLibrary(STORY)).toBe(true);
+  });
+
+  it('a saved story keeps its name in the Library after a restore on a new phone, and after Delete all saved', async () => {
+    const name = 'Reaching for home (Exalted SI/Halo)';
+    const page = await fetchRaw(`${QQ}/threads/${STORY}/reader/`);
+    await saveChapter(STORY, '13937046', { url: `/threads/${STORY}/reader/`, html: page.body }, false);
+    expect(libraryEntries()[0].title).toBe(name);
+    await deleteSaved('41752');
+    localStorage.removeItem('qq.library');
+    await saveStory(STORY, false);
+    await done();
+    expect(libraryEntries()[0].title).toBe(name);
+
+    // Saved by an older version of the app: the Library entry has no name of its own.
+    const nameless = () => localStorage.setItem('qq.library', JSON.stringify(libraryEntries().map((e) => ({ ...e, title: '', author: '' }))));
+    nameless();
+    const backup = readBackup(makeBackup());
+    nameless();
+    await deleteAllSaved();
+    expect(libraryEntries()[0].title).toBe(name);
+    localStorage.clear();
+    restoreBackup(backup);
+    expect(libraryEntries()[0]).toMatchObject({ title: name, author: 'Yzarc' });
   });
 
   it('while saving, Library shows progress with Pause and Cancel', async () => {

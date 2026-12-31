@@ -10,6 +10,10 @@ on:
     branches: [main]
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      phone_steps:
+        description: Run only these steps of files_lock_check.py on the pretend phone (never publishes)
+        default: ''
 
 permissions:
   contents: read
@@ -33,6 +37,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
+          PHONE_STEPS: ${{ inputs.phone_steps }}
         run: |
           set -euo pipefail
           version=$(node -p "require('./package.json').version")
@@ -48,6 +53,7 @@ jobs:
           fi
           crash_check=false
           if [ "$release" = true ] || [ "$changed" = true ]; then crash_check=true; fi
+          if [ -n "$PHONE_STEPS" ]; then release=false; crash_check=true; fi
           echo "release=$release" >> "$GITHUB_OUTPUT"
           echo "crash_check=$crash_check" >> "$GITHUB_OUTPUT"
           echo "Version $TAG: new release=$release; Android setup or checks changed=$changed; crash check=$crash_check"
@@ -169,6 +175,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Crash check script's own tests
+        if: ${{ !inputs.phone_steps }}
         run: scripts/ci/run-step.sh "Crash check script tests" node scripts/run-tests.mjs crash-check
       - uses: actions/download-artifact@v8
         with:
@@ -185,6 +192,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Run crash check
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          PHONE_STEPS: ${{ inputs.phone_steps }}
         with:
           api-level: 34
           target: google_apis
@@ -194,7 +203,7 @@ jobs:
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
-          script: scripts/ci/run-step.sh "Crash check" bash -c 'python3 scripts/android/crash_check.py out/*.apk practice/practice.apk && python3 scripts/android/files_lock_check.py practice/practice.apk'
+          script: scripts/ci/run-step.sh "Crash check" bash -c '{ [ -n "$PHONE_STEPS" ] || python3 scripts/android/crash_check.py out/*.apk practice/practice.apk; } && python3 scripts/android/files_lock_check.py practice/practice.apk $PHONE_STEPS'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

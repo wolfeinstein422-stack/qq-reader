@@ -1,6 +1,7 @@
 // Backup file: what the owner did in the app (Library, shelves and notes,
 // reading spots, bookmarks, history, settings…), as one file they keep
 // themselves. Never in it: the QQ login, and saved chapters.
+import { nameSavedInLibrary } from '../offline/save';
 import { APP_VERSION } from '../version';
 
 /** What's saved. The QQ login lives elsewhere (the phone's cookie store) and can't get in. */
@@ -20,6 +21,7 @@ export interface Backup {
 }
 
 export function makeBackup(now = Date.now()): string {
+  nameSavedInLibrary();
   const data: Backup['data'] = {};
   for (const k of BACKUP_KEYS) {
     const v = localStorage.getItem(k);

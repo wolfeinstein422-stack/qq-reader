@@ -16,7 +16,7 @@ import type { CNode } from '../qq/content';
 import { storyKey } from '../reading/store';
 import { showNote } from '../auth';
 import { getSaver, type Finished, type Item, type Progress, type Saver } from './native';
-import { addToLibrary, forgetStory, libraryEntries, libraryEntry } from '../library/store';
+import { addToLibrary, forgetStory, libraryEntries, libraryEntry, updateLibraryInfo } from '../library/store';
 import { allSaved, dropAll, dropStory, pageFile, picFile, putStory, savedPage, savedPost, savedStory, touchStory, type PendingJob, type SavedChapter, type SavedStory } from './store';
 
 const abs = (path: string) => qqUrl(path)!;
@@ -143,6 +143,7 @@ export async function saveStory(id: string, pictures: boolean): Promise<void> {
     const { chapters, first } = await readLists(s, false);
     s.title = first.title || s.title;
     s.author = first.author || s.author;
+    updateLibraryInfo(id, s.title, s.author);
     s.chapters = chapters;
     const missing = chapters.filter((c) => !s.posts[c.post]);
     if (!missing.length) return void (await afterPages(s));
@@ -176,6 +177,7 @@ export async function saveChapter(thread: string, post: string, page: { url: str
       const { chapters, first } = await readLists(s, false);
       s.title = first.title || s.title;
       s.author = first.author || s.author;
+      updateLibraryInfo(thread, s.title, s.author);
       s.chapters = chapters;
     }
     s.bytes = await sv.size(s.key);
@@ -363,7 +365,13 @@ export async function deleteSaved(key: string): Promise<void> {
   await saver().remove(key).catch(() => undefined);
 }
 
+/** Up to version 0.9 a saved story's name was only in its saved copy: gives it to the Library too, before that copy is left behind. */
+export function nameSavedInLibrary(): void {
+  for (const s of allSaved()) if (libraryEntry(s.id)?.title === '') updateLibraryInfo(s.id, s.title, s.author);
+}
+
 export async function deleteAllSaved(): Promise<void> {
+  nameSavedInLibrary();
   const sv = saver();
   // Stories saved before the Library list existed stay in the Library.
   for (const s of allSaved()) if (!libraryEntry(s.id)) addToLibrary({ id: s.id, title: s.title, author: s.author });
