@@ -5,7 +5,8 @@ exports it as an e-book, makes a backup, wipes the app, refuses a damaged
 backup, restores the good one, turns pages with the volume buttons, opens a QQ
 link from outside, and locks and unlocks the app.
 
-Usage: files_lock_check.py path/to/practice.apk
+Usage: files_lock_check.py path/to/practice.apk [step ...]
+With step names, only those run (plus making a backup, if they need one).
 Prints only problems; one summary line when everything passes.
 """
 import io
@@ -95,10 +96,14 @@ def fresh_app() -> None:
     need(cc.long_title_shown, 'the practice chapter', 90)
 
 
-def ebook() -> None:
+def save_story() -> None:
     fresh_app()
     tap('⬇ Save chapter')
     need(has('⬇ Saved for offline'), 'the chapter to be saved', 90)
+
+
+def ebook() -> None:
+    save_story()
     bring_bars()
     need(has('Chapter list'), 'the Chapter list button')
     tap('Chapter list')
@@ -284,13 +289,29 @@ def lock() -> None:
         sh(f'locksettings clear --old {PIN}')
 
 
+STEPS = (ebook, backup, damaged, restore, volume, link, lock)
+
+
+def chosen(names: list) -> list:
+    unknown = set(names) - {s.__name__ for s in STEPS}
+    if unknown:
+        sys.exit(f'Unknown steps: {sorted(unknown)}')
+    steps = [s for s in STEPS if not names or s.__name__ in names]
+    if ebook not in steps and any(s in steps for s in (backup, damaged, restore)):
+        steps = [save_story, backup] + [s for s in steps if s is not backup]
+    return steps
+
+
 def main() -> int:
+    steps = chosen(sys.argv[2:])
     os.makedirs(cc.OUT, exist_ok=True)
     cc.shot_no = 50
+    if sys.argv[2:]:  # on its own, not after crash_check.py: the phone has just started
+        cc.settle()
     adb('install', '-r', sys.argv[1], timeout=180)
     adb('logcat', '-c', check=False)
     sh(f'rm -f {DOWNLOADS}/*')
-    for step in (ebook, backup, damaged, restore, volume, link, lock):
+    for step in steps:
         print(f'  {step.__name__}…', flush=True)
         try:
             step()
@@ -304,7 +325,7 @@ def main() -> int:
     if cc.problems:
         cc.report()
         return 1
-    print('✔ Files and lock check passed: e-book, backup and restore, volume buttons, QQ link, app lock')
+    print(f'✔ Files and lock check passed: {", ".join(s.__name__ for s in steps)}')
     return 0
 
 

@@ -1,0 +1,90 @@
+# Picks up a stopped pretend-phone check where it left off (owner's wish, 31 Dec
+# 2026): uses the app an earlier "Android build" run already built, runs only the
+# named steps, and, if asked, publishes that same app. Use it only when that run's
+# main crash check passed and the app's code hasn't changed since. Started by hand.
+name: Finish a stopped check
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Android build run whose app is checked
+        required: true
+      steps:
+        description: Steps of files_lock_check.py, with spaces between
+        required: true
+      publish:
+        description: Publish that app when the steps pass
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    name: Remaining steps on pretend phone
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: practice-apk-NOT-FOR-PHONE
+          path: practice
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Allow the pretend phone to run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the remaining steps
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          STEPS: ${{ inputs.steps }}
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 3
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: scripts/ci/run-step.sh "Remaining steps" python3 scripts/android/files_lock_check.py practice/practice.apk $STEPS
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: crash-check-screenshots-and-log
+          path: crash-check-output/
+          retention-days: 14
+
+  release:
+    name: Publish on Releases page
+    needs: check
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          TAG="v${version%.0}"
+          [ -f "out/qq-reader-$version.apk" ] || { echo "::error title=Version mismatch::That run didn't build version $version"; exit 1; }
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" --jq .head_sha)
+          scripts/ci/run-step.sh "Publish" gh release create "$TAG" out/*.apk --title "QQ Reader $TAG" --notes-file "docs/releases/$TAG.md" --target "$sha"

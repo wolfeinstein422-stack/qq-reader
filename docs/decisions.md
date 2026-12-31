@@ -162,6 +162,9 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - Owner: no install file per step. Finish every pick in all threads, combine
   them in a separate thread, and tell the owner before building the final APK.
   Told and approved the same day ("Go for building the apk"): version 0.10.
+- Owner (31 Dec): don't repeat a whole stopped check; go on from where it
+  stopped. `.github/workflows/finish-check.yml` runs only the named steps on the
+  app an earlier run built, and can publish that same app.
 
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
