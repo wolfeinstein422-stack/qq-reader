@@ -56,6 +56,10 @@ _Last updated: 31 December 2026 (v0.9)_
   landing on the right line; very long chapters).
 
 ## Next
+0. Combine (separate thread, from claude/project-thread-aw19i9): full tests and
+   the pretend-phone check, which must still show a damaged backup refused and a
+   backup restored after wiping (docs/steps/4.1-owner-picks.md). Then tell the
+   owner, and wait for the OK, before building the final APK.
 1. Owner: phone check (most important now: login, watched threads,
    background checks; docs/owner-checks.md #69–#81 and older).
 2. Phase 4 (release, v1.0): plan the steps with the owner first.
