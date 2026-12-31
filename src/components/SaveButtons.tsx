@@ -1,6 +1,12 @@
 // Buttons for saving stories to read offline (step 2.5): "Save this chapter"
 // in the reader, and the "Save whole story" panel on a story's chapter list.
 import { useState } from 'preact/hooks';
+import { inLibrary, libraryEntry, setAutoSave, useLibrary } from '../library/store';
+import { useCheckSettings } from '../checks/store';
+import { makeEpub } from '../export/epub';
+import { phone, toBase64 } from '../phone';
+import { storySearchHash } from '../routes';
+import { go } from '../navigate';
 import { useSavedStory, type SavedStory } from '../offline/store';
 import { cancelSaving, getNewChapters, pauseSaving, resumeSaving, saveChapter, saveStory } from '../offline/save';
 import { confirm } from './ConfirmSheet';
@@ -123,6 +129,55 @@ export async function askGetNew(story: SavedStory): Promise<void> {
   }
 }
 
+function askExport(story: SavedStory, busy: (on: boolean) => void): void {
+  confirm({
+    title: 'Export as an e-book?',
+    text: 'You choose where the file goes. Once it is out of the app, other apps on your phone can open it, and anyone you send it to can read it. Pictures are left out.',
+    yes: 'Choose where to save',
+    onYes: async () => {
+      busy(true);
+      try {
+        const book = await makeEpub(story);
+        if (!book) showNote("The saved chapters couldn't be read", 3000);
+        else if (await phone().saveFile({ name: book.name, mime: 'application/epub+zip', base64: toBase64(book.bytes) })) showNote('E-book saved', 2500);
+      } catch {
+        showNote("The e-book couldn't be saved. Try another place.", 3500);
+      }
+      busy(false);
+    },
+  });
+}
+
+/** Search and export, for a story with saved chapters. */
+function SavedTools({ story }: { story: SavedStory }) {
+  const [busy, setBusy] = useState(false);
+  const search = storySearchHash(story.id);
+  return (
+    <>
+      <a class="btn small" href={search} onClick={(e) => { e.preventDefault(); go(search); }}>🔍 Search story</a>
+      {phone().native && (
+        <button type="button" class="btn small" disabled={busy} onClick={() => askExport(story, setBusy)}>{busy ? 'Making the e-book…' : 'Export e-book'}</button>
+      )}
+    </>
+  );
+}
+
+function AutoSaveSwitch({ thread }: { thread: string }) {
+  useLibrary(); // re-draws when it changes
+  const checks = useCheckSettings().on;
+  if (!inLibrary(thread)) return null;
+  const on = !!libraryEntry(thread)?.autoSave;
+  return (
+    <label class="save-pics auto-save">
+      <input type="checkbox" checked={on} onChange={(e) => setAutoSave(thread, e.currentTarget.checked)} />
+      <span>
+        Save new chapters by itself
+        <span class="set-hint">{checks ? 'When you open the app, new chapters found by the background check are saved.' : 'Needs background checks: turn them on in Settings.'}</span>
+      </span>
+    </label>
+  );
+}
+
 /** On a story's chapter list: save it all, or the saving status. */
 export function SaveStoryPanel({ thread }: { thread: string }) {
   const story = useSavedStory(thread);
@@ -147,6 +202,8 @@ export function SaveStoryPanel({ thread }: { thread: string }) {
         <button type="button" class="btn small" disabled={busy} onClick={async () => { setBusy(true); await askGetNew(story); setBusy(false); }}>
           {busy ? 'Checking…' : 'Get new chapters'}
         </button>
+        <SavedTools story={story} />
+        <AutoSaveSwitch thread={thread} />
       </div>
     );
   }
@@ -166,6 +223,7 @@ export function SaveStoryPanel({ thread }: { thread: string }) {
       </button>
       <PicturesSwitch on={pictures} onChange={setPictures} />
       {story && <p class="save-note">{Object.keys(story.posts).length} chapters already saved</p>}
+      {story && Object.keys(story.posts).length > 0 && <SavedTools story={story} />}
     </div>
   );
 }

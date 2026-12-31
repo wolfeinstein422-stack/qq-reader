@@ -14,6 +14,10 @@ import { Content } from '../components/Content';
 import { PageButtons } from '../components/PageButtons';
 import { loadProfile, MemberProblem, ProfileHead } from '../components/MemberSheet';
 import { ResultRow } from './Search';
+import { FollowButton } from './Authors';
+import { authorSeen } from '../checks/store';
+import { storyKey } from '../reading/store';
+import { useEffect } from 'preact/hooks';
 
 type MemberRoute = Extract<Route, { kind: 'member' }>;
 const TITLES = { threads: 'Stories and threads', posts: 'All posts', about: 'About' } as const;
@@ -29,6 +33,7 @@ function Home({ id }: { id: string }) {
       {loading && !data && <Loading />}
       {error && <MemberProblem error={error} onRetry={() => void reload(true)} />}
       {data && <ProfileHead p={data} name="" />}
+      {data?.name && <div class="follow-line"><FollowButton id={id} name={data.name} /></div>}
       {data && (
         <ul class="list links">
           {(['threads', 'posts', 'about'] as const).map((v) => (
@@ -57,6 +62,9 @@ function Written({ id, view, r }: { id: string; view: 'threads' | 'posts'; r?: s
     }
   }, [address, login]);
   usePullToRefresh(() => reload(true));
+  useEffect(() => {
+    if (data && view === 'threads') void authorSeen(storyKey(id)); // the new ones are on show here
+  }, [data]);
   const pager = data?.url ? (
     <PageButtons page={data.page} pages={data.pages} hrefFor={(p) => memberHash(id, view, resultsPage(data.url, p))} onGo={go} />
   ) : null;

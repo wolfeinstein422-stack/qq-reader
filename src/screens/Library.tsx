@@ -3,12 +3,13 @@
 import { useState } from 'preact/hooks';
 import { useSaved, type SavedStory } from '../offline/store';
 import { deleteAllSaved, deleteSaved } from '../offline/save';
-import { forgetStory, removeFromLibrary, setStoryAlerts, useLibrary, type LibraryEntry } from '../library/store';
+import { addToLibrary, forgetStory, removeFromLibrary, setShelf, setStoryAlerts, SHELVES, useLibrary, type LibraryEntry, type ShelfId } from '../library/store';
 import { setSettings, useSetting } from '../settings';
 import { freshChapters, useCheckResults, useCheckSettings } from '../checks/store';
 import { getReading, placeHash, useReading } from '../reading/store';
 import { askGetNew, SaveProgress, SavingButtons } from '../components/SaveButtons';
 import { confirm } from '../components/ConfirmSheet';
+import { ShelfSheet } from '../components/ShelfSheet';
 import { chaptersHash } from '../routes';
 import { go } from '../navigate';
 import { sizeLabel } from '../ui/format';
@@ -26,6 +27,8 @@ interface Item {
   /** Has a Library entry (stories saved before step 3.1 may not). */
   listed?: boolean;
   alerts?: boolean;
+  shelf?: ShelfId;
+  note?: string;
 }
 
 /** Stories added (and not taken out), plus saved stories with no Library entry (saved before step 3.1). */
@@ -37,7 +40,7 @@ export function libraryItems(entries: LibraryEntry[], saved: SavedStory[]): Item
     seen.add(e.key);
     if (e.out) continue;
     const s = byKey.get(e.key);
-    items.push({ key: e.key, id: e.id, title: e.title || s?.title || '', author: e.author || s?.author || '', saved: s, at: e.added, listed: true, alerts: e.alerts !== false });
+    items.push({ key: e.key, id: e.id, title: e.title || s?.title || '', author: e.author || s?.author || '', saved: s, at: e.added, listed: true, alerts: e.alerts !== false, shelf: e.shelf, note: e.note });
   }
   for (const s of saved) if (!seen.has(s.key)) items.push({ key: s.key, id: s.id, title: s.title, author: s.author, saved: s, at: s.at });
   for (const it of items) it.at = Math.max(it.at, getReading(it.id).spot?.at ?? 0);
@@ -67,6 +70,7 @@ export function arrange(items: Item[], find: string, sort: LibrarySort, fresh: (
 
 /** What was typed, kept while the app is open so Back returns to the same list. */
 let lastFind = '';
+let lastShelf: ShelfId | null = null;
 
 const open = (href: string) => (e: Event) => {
   e.preventDefault();
@@ -75,10 +79,11 @@ const open = (href: string) => (e: Event) => {
 
 function askRemove(it: Item) {
   const name = it.title || 'This story';
+  const gone = it.note || it.shelf ? ' Its shelf and your note go with it.' : '';
   if (!it.saved) {
     confirm({
       title: 'Remove from Library?',
-      text: `"${name}" leaves your Library. Your reading spot and bookmarks are kept.`,
+      text: `"${name}" leaves your Library.${gone} Your reading spot and bookmarks are kept.`,
       yes: 'Remove',
       onYes: () => removeFromLibrary(it.id),
     });
@@ -86,7 +91,7 @@ function askRemove(it: Item) {
   }
   confirm({
     title: 'Remove from Library?',
-    text: `"${name}" has a saved copy (${sizeLabel(it.saved.bytes)}). Delete it too, or keep it for offline reading? Your reading spot and bookmarks are kept either way.`,
+    text: `"${name}" has a saved copy (${sizeLabel(it.saved.bytes)}). Delete it too, or keep it for offline reading?${gone} Your reading spot and bookmarks are kept either way.`,
     yes: 'Delete it too',
     onYes: () => {
       forgetStory(it.id);
@@ -96,7 +101,7 @@ function askRemove(it: Item) {
   });
 }
 
-function StoryRow({ it, fresh, alerts }: { it: Item; fresh: number; alerts: boolean }) {
+function StoryRow({ it, fresh, alerts, onShelf }: { it: Item; fresh: number; alerts: boolean; onShelf: () => void }) {
   const [busy, setBusy] = useState(false);
   const { spot } = useReading(it.id);
   const s = it.saved;
@@ -122,6 +127,7 @@ function StoryRow({ it, fresh, alerts }: { it: Item; fresh: number; alerts: bool
           </span>
         )}
       </a>
+      {it.note && <p class="story-note">✎ {it.note}</p>}
       {s?.problem && <p class="save-problem">{s.problem}</p>}
       {saving ? (
         <div class="saved-tools">
@@ -131,6 +137,9 @@ function StoryRow({ it, fresh, alerts }: { it: Item; fresh: number; alerts: bool
       ) : (
         <div class="saved-tools save-actions">
           <a class="btn small" href={list} onClick={open(list)}>Chapters</a>
+          <button type="button" class="btn small" aria-label={`Shelf and note for ${it.title || 'this story'}`} onClick={onShelf}>
+            {SHELVES.find((x) => x.id === it.shelf)?.label ?? 'Shelf'} ▾
+          </button>
           {s?.whole && (
             <button type="button" class="btn small" disabled={busy} onClick={async () => { setBusy(true); await askGetNew(s); setBusy(false); }}>
               {busy ? 'Checking…' : 'Get new chapters'}
@@ -164,8 +173,12 @@ export function LibraryScreen() {
   const n = items.length;
   const [find, setFind] = useState(lastFind);
   const sort = useSetting('librarySort');
+  const [picked, setPicked] = useState(lastShelf);
+  const shelf = n > 1 ? picked : null;
+  const pick = (id: ShelfId | null) => setPicked((lastShelf = id));
+  const [shelving, setShelving] = useState<Item | null>(null);
   const checksOn = useCheckSettings().on;
-  const shown = arrange(items, n > 1 ? find : '', sort, (key) => freshChapters(results, key));
+  const shown = arrange(shelf ? items.filter((it) => it.shelf === shelf) : items, n > 1 ? find : '', sort, (key) => freshChapters(results, key));
   const look = (v: string) => setFind((lastFind = v));
   const total = saved.reduce((n, s) => n + s.bytes, 0);
   const over = n ? `${n} ${n === 1 ? 'story' : 'stories'}${saved.length ? ` · ${sizeLabel(total)} saved` : ''}` : undefined;
@@ -175,6 +188,13 @@ export function LibraryScreen() {
       <LibrarySwitch on="stories" />
       {n > 1 && (
         <div class="library-tools">
+          <div class="chips group-chips shelf-chips" role="radiogroup" aria-label="Shelf">
+            {[{ id: null, label: 'All' }, ...SHELVES].map((x) => (
+              <button key={x.label} type="button" role="radio" aria-checked={shelf === x.id} class={shelf === x.id ? 'chip on' : 'chip'} onClick={() => pick(x.id)}>
+                {x.label} {x.id ? items.filter((it) => it.shelf === x.id).length : n}
+              </button>
+            ))}
+          </div>
           <div class="library-find">
             <input
               type="text"
@@ -203,11 +223,11 @@ export function LibraryScreen() {
         </div>
       )}
       {n > 0 && !shown.length ? (
-        <div class="empty"><p class="empty-text">No story in your Library matches “{find.trim()}”.</p></div>
+        <div class="empty"><p class="empty-text">{find.trim() ? `No story ${shelf ? 'on this shelf' : 'in your Library'} matches “${find.trim()}”.` : 'Nothing on this shelf yet. Tap “Shelf ▾” on a story to put it here.'}</p></div>
       ) : n ? (
         <ul class="list saved-list">
           {shown.map((it) => (
-            <StoryRow key={it.key} it={it} fresh={freshChapters(results, it.key)} alerts={it.alerts !== false} />
+            <StoryRow key={it.key} it={it} fresh={freshChapters(results, it.key)} alerts={it.alerts !== false} onShelf={() => setShelving(it)} />
           ))}
         </ul>
       ) : (
@@ -217,6 +237,20 @@ export function LibraryScreen() {
             Open a story's chapter list and tap “+ Add to Library”. Stories you save for offline reading show here too.
           </p>
         </div>
+      )}
+      {shelving && (
+        <ShelfSheet
+          title={shelving.title || 'This story'}
+          shelf={shelving.shelf}
+          note={shelving.note}
+          onSave={(to, note) => {
+            // Stories saved before the Library list existed get an entry first.
+            if (!shelving.listed) addToLibrary({ id: shelving.id, title: shelving.title, author: shelving.author });
+            setShelf(shelving.id, to, note);
+            setShelving(null);
+          }}
+          onClose={() => setShelving(null)}
+        />
       )}
       {saved.length > 0 && (
         <div class="saved-footer">

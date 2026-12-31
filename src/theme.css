@@ -2122,3 +2122,121 @@ select.sf-input[multiple] {
 .thread-page .post .content {
   margin-inline: calc(var(--read-margin, 16px) - 16px);
 }
+
+/* Shelves and notes (Library) */
+.shelf-chips {
+  margin: 0 0 12px;
+}
+.para-sheet .shelf-chips {
+  margin-top: 6px;
+}
+.story-note {
+  flex-basis: 100%;
+  margin: -4px 0 0;
+  padding: 0 14px 8px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-style: italic;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* A line of help between a page's title or box and its list */
+.page > .set-hint {
+  margin: 8px 2px 12px;
+}
+.hidden-names + .set-hint {
+  margin-top: 12px;
+}
+
+/* Hidden tags and authors */
+.hidden-names + .hidden-names {
+  margin-top: 14px;
+}
+.hidden-names .library-find {
+  margin-top: 8px;
+}
+.hidden-names .chip {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  font: inherit;
+  font-size: 0.85rem;
+}
+.hidden-line {
+  margin: 0 2px 10px;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+.link-btn {
+  min-height: 40px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+}
+
+/* Settings: buttons in a card, following an author */
+.card-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.follow-line {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 16px;
+}
+
+/* Search inside a saved story */
+.story-search .findbar-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.hit-text {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+.hit-text mark {
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Reading log */
+.log-total {
+  margin: 4px 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+.log-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 124px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  text-align: center;
+}
+.log-bar {
+  display: block;
+  width: 26px;
+  margin: 0 auto 5px;
+  border-radius: 5px 5px 0 0;
+  background: var(--accent);
+}
+.log-row {
+  display: block;
+  padding: 12px 14px;
+}
+.log-note {
+  margin-top: 18px;
+}

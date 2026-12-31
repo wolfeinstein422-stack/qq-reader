@@ -25,6 +25,8 @@ export interface Settings {
   hideTags: boolean;
   /** Keep the screen on while a chapter or thread is open. */
   keepAwake: boolean;
+  /** Volume buttons turn the page while reading. */
+  volumeKeys: boolean;
   /** Order of the Library list. */
   librarySort: 'read' | 'new' | 'title';
   /** Highlight colour, background and side margins. */
@@ -35,7 +37,7 @@ export interface Settings {
 
 export const MIN_SIZE = 12;
 export const MAX_SIZE = 30;
-export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false, keepAwake: true, librarySort: 'read', accent: 'teal', black: false, margins: 'normal' };
+export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false, keepAwake: true, volumeKeys: false, librarySort: 'read', accent: 'teal', black: false, margins: 'normal' };
 export const ACCENTS: { id: AccentId; label: string; css: string }[] = [
   { id: 'teal', label: 'Teal', css: '#2dd4bf' },
   { id: 'blue', label: 'Blue', css: '#60a5fa' },
@@ -88,7 +90,7 @@ export function clean(v: unknown): Settings {
   const librarySort = o.librarySort === 'new' || o.librarySort === 'title' ? o.librarySort : 'read';
   const accent = ACCENTS.some((x) => x.id === o.accent) ? (o.accent as AccentId) : DEFAULTS.accent;
   const margins = MARGINS.some((x) => x.id === o.margins) ? (o.margins as MarginId) : DEFAULTS.margins;
-  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags, keepAwake, librarySort, accent, black: o.black === true, margins };
+  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags, keepAwake, volumeKeys: o.volumeKeys === true, librarySort, accent, black: o.black === true, margins };
 }
 
 let current: Settings | null = null;

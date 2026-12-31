@@ -16,7 +16,22 @@ export interface LibraryEntry {
   out?: true;
   /** Background-check alerts turned off for this story (step 3.6). */
   alerts?: false;
+  /** Shelf the owner put it on, when, and their private note. */
+  shelf?: ShelfId;
+  shelfAt?: number;
+  note?: string;
+  /** Save new chapters by itself when the app opens (saved stories only). */
+  autoSave?: true;
 }
+
+export type ShelfId = 'reading' | 'toread' | 'finished' | 'dropped';
+export const SHELVES: { id: ShelfId; label: string }[] = [
+  { id: 'reading', label: 'Reading' },
+  { id: 'toread', label: 'To read' },
+  { id: 'finished', label: 'Finished' },
+  { id: 'dropped', label: 'Dropped' },
+];
+export const MAX_STORY_NOTE = 1000;
 
 const KEY = 'qq.library';
 export const MAX_LIBRARY = 500;
@@ -34,6 +49,12 @@ function clean(v: unknown): LibraryEntry | null {
   const e: LibraryEntry = { key: storyKey(id), id, title: str(o.title), author: str(o.author), added };
   if (o.out === true) e.out = true;
   if (o.alerts === false) e.alerts = false;
+  if (SHELVES.some((s) => s.id === o.shelf)) {
+    e.shelf = o.shelf as ShelfId;
+    e.shelfAt = typeof o.shelfAt === 'number' && Number.isFinite(o.shelfAt) ? o.shelfAt : 0;
+  }
+  if (typeof o.note === 'string' && o.note.trim()) e.note = o.note.slice(0, MAX_STORY_NOTE);
+  if (o.autoSave === true) e.autoSave = true;
   return e;
 }
 
@@ -90,13 +111,14 @@ export function addToLibrary(s: { id: string; title?: string; author?: string })
   const list = read();
   const old = list.find((e) => e.key === k);
   const e: LibraryEntry = {
+    ...old, // its shelf, note and switches
     key: k,
     id: s.id,
     title: str(s.title) || old?.title || '',
     author: str(s.author) || old?.author || '',
     added: old && !old.out ? old.added : Date.now(),
   };
-  if (old?.alerts === false) e.alerts = false;
+  delete e.out;
   write([e, ...list.filter((x) => x.key !== k)]);
 }
 
@@ -106,7 +128,7 @@ export function removeFromLibrary(thread: string, keepSaved = false): void {
   const list = read();
   const old = list.find((e) => e.key === k);
   const rest = list.filter((x) => x.key !== k);
-  if (keepSaved) write([...rest, { key: k, id: old?.id ?? thread, title: old?.title ?? '', author: old?.author ?? '', added: old?.added ?? 0, out: true }]);
+  if (keepSaved) write([...rest, { ...old, key: k, id: old?.id ?? thread, title: old?.title ?? '', author: old?.author ?? '', added: old?.added ?? 0, out: true }]);
   else write(rest);
 }
 
@@ -137,6 +159,38 @@ export function setStoryAlerts(thread: string, on: boolean): void {
   if (on) delete e.alerts;
   else e.alerts = false;
   write(list);
+}
+
+/** Changes one listed story's shelf, note or switches. */
+function change(thread: string, fn: (e: LibraryEntry) => void): void {
+  const list = read();
+  const e = list.find((x) => x.key === storyKey(thread));
+  if (!e) return;
+  fn(e);
+  write(list);
+}
+
+/** Puts a story on a shelf (null: none) with a private note. */
+export function setShelf(thread: string, shelf: ShelfId | null, note: string): void {
+  change(thread, (e) => {
+    if (!shelf) {
+      delete e.shelf;
+      delete e.shelfAt;
+    } else if (e.shelf !== shelf) {
+      e.shelf = shelf;
+      e.shelfAt = Date.now();
+    }
+    const n = note.trim().slice(0, MAX_STORY_NOTE);
+    if (n) e.note = n;
+    else delete e.note;
+  });
+}
+
+export function setAutoSave(thread: string, on: boolean): void {
+  change(thread, (e) => {
+    if (on) e.autoSave = true;
+    else delete e.autoSave;
+  });
 }
 
 /** Runs `fn` after any Library change. Returns a function to stop. */

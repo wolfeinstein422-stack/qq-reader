@@ -15,6 +15,12 @@ export type Route =
   | { kind: 'read'; id: string; post: string; group: number; r?: number; t?: number; o?: number; flow?: boolean }
   /** A story's bookmarks. */
   | { kind: 'bookmarks'; id: string }
+  /** Search inside a whole saved story. q: words to start with. */
+  | { kind: 'storysearch'; id: string; q?: string }
+  /** Authors the owner follows. */
+  | { kind: 'authors' }
+  /** The reading log. */
+  | { kind: 'log' }
   /** t: kind of search, w: words to start with, s: what was searched, r: QQ result list address */
   | { kind: 'search'; t?: string; w?: string; s?: string; r?: string }
   /** The Settings page. */
@@ -70,6 +76,10 @@ export function parseRoute(hash: string): Route {
     if (list) r.r = list;
     return r;
   }
+  m = new RegExp(`^threads/(${ID})/search/?$`).exec(path);
+  if (m) return { kind: 'storysearch', id: m[1]!, ...(q.get('q') ? { q: q.get('q')! } : {}) };
+  if (path === 'authors') return { kind: 'authors' };
+  if (path === 'log') return { kind: 'log' };
   if (path === 'settings' || path === 'settings/') return { kind: 'settings' };
   m = /^library\/watched(?:\/page-(\d+))?\/?$/.exec(path);
   if (m) return { kind: 'watched', page: Math.max(1, Number(m[1] ?? 1)) };
@@ -158,6 +168,13 @@ export function memberHash(id: string, view: MemberView = 'home', r?: string): s
   return `#/members/${id}${view === 'home' ? '' : `/${view}`}${r ? `?${new URLSearchParams({ r })}` : ''}`;
 }
 
+/** App address of the search inside a saved story. */
+export function storySearchHash(id: string, q = ''): string {
+  return `#/threads/${id}/search${q ? `?${new URLSearchParams({ q })}` : ''}`;
+}
+
+export const AUTHORS_HASH = '#/authors';
+export const LOG_HASH = '#/log';
 export const SETTINGS_HASH = '#/settings';
 
 /** True for an address of a page in this app (from a notification: never trusted blindly). */

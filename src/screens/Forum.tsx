@@ -20,6 +20,7 @@ import { Loading, Problem } from '../components/Status';
 import { Initials } from '../components/Initials';
 import { showNote } from '../auth';
 import { setSettings, useSetting } from '../settings';
+import { isHidden, useHidden } from '../hidden';
 import { PageButtons } from '../components/PageButtons';
 import { Star } from '../components/Star';
 import { exactCount, markAllSeen, markSeen, newBadge, useSeenChanges } from '../reading/seen';
@@ -226,6 +227,11 @@ export function ForumScreen({ id, page, tag, extra = '' }: { id: string; page: n
     <PageButtons page={data.page} pages={data.pages} hrefFor={pageHash} onGo={go} />
   );
   const hideTags = useSetting('hideTags');
+  const hidden = useHidden();
+  const [showAll, setShowAll] = useState(false);
+  const wanted = data?.threads.filter((t) => !isHidden(t, hidden, tag)) ?? [];
+  const left = (data?.threads.length ?? 0) - wanted.length;
+  const threads = showAll ? (data?.threads ?? []) : wanted;
   useSeenChanges();
   const up = data?.parent && (data.parent.id ? forumHash(data.parent.id) : '#/forums');
   return (
@@ -251,9 +257,9 @@ export function ForumScreen({ id, page, tag, extra = '' }: { id: string; page: n
           <button
             type="button"
             class="btn small"
-            disabled={!data.threads.some((t) => newBadge(t))}
+            disabled={!threads.some((t) => newBadge(t))}
             onClick={() => {
-              markAllSeen(data.threads);
+              markAllSeen(threads);
               showNote('Marked read in this app only', 2500);
             }}
           >
@@ -268,14 +274,20 @@ export function ForumScreen({ id, page, tag, extra = '' }: { id: string; page: n
       {data && (
         <section class="group">
           {pager}
-          {data.threads.length ? (
+          {left > 0 && (
+            <p class="hidden-line">
+              {left} {showAll ? 'hidden ' : ''}{left === 1 ? 'thread' : 'threads'} {showAll ? 'shown' : 'hidden'} ·{' '}
+              <button type="button" class="link-btn" onClick={() => setShowAll(!showAll)}>{showAll ? 'Hide' : 'Show'}</button>
+            </p>
+          )}
+          {threads.length ? (
             <ul class="list">
-              {data.threads.map((t) => (
+              {threads.map((t) => (
                 <ThreadRow key={t.id} t={t} />
               ))}
             </ul>
           ) : (
-            <div class="empty"><p class="empty-text">{tag && !query ? 'No stories with this tag here.' : query ? 'No threads match these filters.' : 'No threads here.'}</p></div>
+            <div class="empty"><p class="empty-text">{left ? 'Every thread on this page is hidden by your choices in Settings.' : tag && !query ? 'No stories with this tag here.' : query ? 'No threads match these filters.' : 'No threads here.'}</p></div>
           )}
           {pager}
         </section>

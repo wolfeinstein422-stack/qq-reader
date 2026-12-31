@@ -4,6 +4,10 @@ import { useEffect, useState } from 'preact/hooks';
 import { libraryEntries, onLibraryChange } from '../library/store';
 import { isRoute } from '../routes';
 import { go } from '../navigate';
+import { followed, onFollowChange } from '../follow/store';
+import { appRouteForQQ } from '../qq/site';
+import { showNote } from '../auth';
+import { LAST_HASH, lastStoryHash } from '../shortcut';
 import { nativeChecks, type CheckConfig, type CheckResults } from './native';
 
 export interface CheckSettings {
@@ -67,7 +71,7 @@ export function buildConfig(): CheckConfig {
     .filter((e) => !e.out)
     .map((e) => ({ key: e.key, id: e.id, title: e.title, alerts: e.alerts !== false }));
   stories.sort((a, b) => Number(b.alerts) - Number(a.alerts));
-  return { ...s, ua: typeof navigator === 'undefined' ? '' : navigator.userAgent, stories };
+  return { ...s, ua: typeof navigator === 'undefined' ? '' : navigator.userAgent, stories, authors: followed().map((a) => ({ key: a.key, name: a.name })) };
 }
 
 let lastSent = '';
@@ -116,6 +120,12 @@ export async function storySeen(key: string): Promise<void> {
   await refreshResults();
 }
 
+/** The owner opened an author's list: their count starts again. */
+export async function authorSeen(key: string): Promise<void> {
+  await nativeChecks().seenAuthor(key).catch(() => undefined);
+  await refreshResults();
+}
+
 export async function checkNow(): Promise<CheckResults> {
   await syncChecks();
   results = await nativeChecks().runNow();
@@ -126,16 +136,22 @@ export async function checkNow(): Promise<CheckResults> {
 /** A tapped notification: open the page it named (only an app page). */
 export async function openLaunchRoute(): Promise<void> {
   const r = await nativeChecks().takeLaunchRoute().catch(() => null);
-  if (r && isRoute(r)) go(r);
+  if (r === LAST_HASH) go(lastStoryHash()); // the home screen button
+  else if (r && isRoute(r)) go(r);
+  const link = await nativeChecks().takeLink().catch(() => null);
+  if (!link) return;
+  const to = appRouteForQQ(link);
+  if (to) go(to);
+  else showNote("The app can't show that QQ page", 3000);
 }
 
 /** App start and each return to the app: send choices, fetch results, follow a tapped notification. */
 export function startChecks(): () => void {
-  const off = onLibraryChange(() => void syncChecks());
+  const offs = [onLibraryChange(() => void syncChecks()), onFollowChange(() => void syncChecks())];
   void syncChecks();
   void refreshResults();
   void openLaunchRoute();
-  return off;
+  return () => offs.forEach((f) => f());
 }
 
 export function resetChecksForTest(): void {

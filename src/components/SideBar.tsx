@@ -2,8 +2,10 @@
 import { APP_VERSION } from '../version';
 import { useEffect, useState } from 'preact/hooks';
 import { closeOnBack } from '../backButton';
+import { newFrom, useFollowed } from '../follow/store';
+import { useCheckResults } from '../checks/store';
 import { useFavourites } from '../favourites';
-import { forumHash, searchHash, SETTINGS_HASH } from '../routes';
+import { forumHash, searchHash, AUTHORS_HASH, LOG_HASH, SETTINGS_HASH } from '../routes';
 import { go } from '../navigate';
 import { useSession } from '../qq/session';
 import { askLogOut, logIn } from '../auth';
@@ -16,6 +18,9 @@ export function openSideBar(): void {
 export function SideBar() {
   const [open, setOpen] = useState(false);
   const favourites = useFavourites();
+  const followed = useFollowed();
+  const results = useCheckResults();
+  const fresh = followed.filter((a) => newFrom(results, a.key)).length;
   const session = useSession();
 
   useEffect(() => {
@@ -48,6 +53,19 @@ export function SideBar() {
             <button type="button" class="sidebar-item" onClick={pick(() => go(searchHash()))}>
               <span class="sidebar-icon" aria-hidden="true">🔍</span>
               <span class="sidebar-item-text">Search QQ</span>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-item" onClick={pick(() => go(AUTHORS_HASH))}>
+              <span class="sidebar-icon" aria-hidden="true">✍️</span>
+              <span class="sidebar-item-text">Authors you follow</span>
+              {fresh > 0 && <span class="badge new">{fresh} new</span>}
+            </button>
+          </li>
+          <li>
+            <button type="button" class="sidebar-item" onClick={pick(() => go(LOG_HASH))}>
+              <span class="sidebar-icon" aria-hidden="true">📈</span>
+              <span class="sidebar-item-text">Reading log</span>
             </button>
           </li>
           <li>

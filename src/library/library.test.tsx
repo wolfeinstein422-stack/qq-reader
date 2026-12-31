@@ -6,7 +6,7 @@ import { resetSavedForTest, type SavedStory } from '../offline/store';
 import { resetSettingsForTest } from '../settings';
 import { saveSpot } from '../reading/store';
 import { arrange, libraryItems } from '../screens/Library';
-import { addToLibrary, forgetStory, inLibrary, libraryEntries, MAX_LIBRARY, removeFromLibrary, updateLibraryInfo } from './store';
+import { addToLibrary, forgetStory, inLibrary, libraryEntries, MAX_LIBRARY, MAX_STORY_NOTE, removeFromLibrary, setShelf, updateLibraryInfo } from './store';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
 const TITLE = 'Reaching for home (Exalted SI/Halo)';
@@ -193,5 +193,52 @@ describe('Library: find and sort', () => {
     render(<App />);
     expect(screen.queryByRole('textbox', { name: 'Find in your Library' })).toBeNull();
     expect(titles()).toEqual(['Only Story']);
+  });
+});
+
+describe('Shelves and notes', () => {
+  const row = (name: string) => screen.getByText(name).closest('li')!;
+  const shelfButton = (name: string) => within(row(name)).getByRole('button', { name: /Shelf and note/ });
+  const titles = () => [...document.querySelectorAll('.library-row .row-title')].map((e) => e.textContent);
+
+  it('a story goes on a shelf with a note, shows there, and keeps both through other changes', () => {
+    addToLibrary({ id: 'one.1', title: 'Story One', author: 'A' });
+    addToLibrary({ id: 'two.2', title: 'Story Two', author: 'B' });
+    location.hash = '#/library';
+    render(<App />);
+    fireEvent.click(shelfButton('Story One'));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('radio', { name: 'Finished' }));
+    fireEvent.input(screen.getByRole('textbox', { name: /Private note/ }), { target: { value: '  Loved it  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    expect(row('Story One').textContent).toContain('Loved it');
+    fireEvent.click(screen.getByRole('radio', { name: 'Finished 1' }));
+    expect(titles()).toEqual(['Story One']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Dropped 0' }));
+    expect(screen.getByText(/Nothing on this shelf yet/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'All 2' }));
+    expect(titles()).toHaveLength(2);
+    // Added again (saving it does that), taken out with its copy kept, renamed: the shelf and note stay.
+    addToLibrary({ id: 'one.1' });
+    updateLibraryInfo('one.1', 'New name', 'A');
+    removeFromLibrary('one.1', true);
+    addToLibrary({ id: 'one.1' });
+    expect(libraryEntries().find((e) => e.key === '1')).toMatchObject({ title: 'New name', shelf: 'finished', note: 'Loved it' });
+  });
+
+  it('None takes it off the shelf; Cancel changes nothing; damaged values are ignored', () => {
+    addToLibrary({ id: 'one.1', title: 'Story One' });
+    setShelf('one.1', 'reading', 'x'.repeat(5000));
+    expect(libraryEntries()[0]!.note).toHaveLength(MAX_STORY_NOTE);
+    location.hash = '#/library';
+    render(<App />);
+    fireEvent.click(shelfButton('Story One'));
+    fireEvent.click(screen.getByRole('radio', { name: 'None' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(libraryEntries()[0]!.shelf).toBe('reading');
+    setShelf('one.1', null, ' ');
+    expect(libraryEntries()[0]).not.toHaveProperty('shelf');
+    expect(libraryEntries()[0]).not.toHaveProperty('note');
+    localStorage.setItem('qq.library', JSON.stringify([{ id: 'a.1', shelf: 'attic', note: 7, autoSave: 'yes' }]));
+    expect(libraryEntries()[0]).toEqual({ key: '1', id: 'a.1', title: '', author: '', added: 0 });
   });
 });

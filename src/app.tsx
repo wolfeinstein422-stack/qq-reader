@@ -1,4 +1,5 @@
-import { openLaunchRoute, refreshResults, startChecks } from './checks/store';
+import { autoSaveNew } from './offline/autoSave';
+import { openLaunchRoute, refreshResults, startChecks, useCheckResults } from './checks/store';
 import { onAppResume } from './checks/resume';
 import { useEffect, useState } from 'preact/hooks';
 import { BottomNav } from './components/BottomNav';
@@ -19,6 +20,11 @@ import { HistoryScreen } from './screens/History';
 import { AccountScreen } from './screens/Account';
 import { WatchedScreen } from './screens/Watched';
 import { MemberScreen } from './screens/Member';
+import { StorySearchScreen } from './screens/StorySearch';
+import { AuthorsScreen } from './screens/Authors';
+import { LogScreen } from './screens/Log';
+import { useReadingLog } from './log/store';
+import { useVolumeButtons } from './volumeButtons';
 import { SettingsScreen } from './screens/Settings';
 import { hashForTab, type TabId } from './tabs';
 import { parseRoute, tabForRoute, type Route } from './routes';
@@ -51,6 +57,12 @@ function Screen({ route }: { route: Route }) {
       return route.flow ? <ReaderModeScreen route={route} /> : <ReaderScreen route={route} />;
     case 'bookmarks':
       return <BookmarksScreen route={route} />;
+    case 'storysearch':
+      return <StorySearchScreen route={route} />;
+    case 'authors':
+      return <AuthorsScreen />;
+    case 'log':
+      return <LogScreen />;
     case 'settings':
       return <SettingsScreen />;
     case 'member':
@@ -66,6 +78,10 @@ function Screen({ route }: { route: Route }) {
 
 export function App() {
   const [hash, setHash] = useState(() => location.hash);
+
+  // New chapters found: saved by themselves for the stories chosen.
+  const results = useCheckResults();
+  useEffect(() => void autoSaveNew(results), [results]);
 
   // Background checks (step 3.5): send choices, fetch what was found, follow a tapped notification.
   useEffect(() => {
@@ -98,6 +114,8 @@ export function App() {
   const bars = useBars();
   useTapForBars(() => document.getElementById('main'), reading, hash);
   useKeepAwake(reading);
+  useReadingLog(reading);
+  useVolumeButtons(reading);
   const showNav = !reading || alwaysMenu || bars;
 
   const select = (next: TabId) => {

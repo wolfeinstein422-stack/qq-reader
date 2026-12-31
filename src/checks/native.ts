@@ -13,6 +13,8 @@ export interface CheckConfig {
   watched: boolean;
   ua: string;
   stories: { key: string; id: string; title: string; alerts: boolean }[];
+  /** Members followed: number and name. */
+  authors: { key: string; name: string }[];
 }
 
 export interface StoryNews {
@@ -21,10 +23,19 @@ export interface StoryNews {
   /** Title of the newest new chapter. */
   latest?: string;
   checked?: number;
+  /** Time of the newest chapter known (seconds). */
+  newest?: number;
+}
+
+export interface AuthorNews {
+  /** New stories or threads since the owner last looked. */
+  fresh?: number;
+  latest?: string;
 }
 
 export interface CheckResults {
   stories?: Record<string, StoryNews>;
+  authors?: Record<string, AuthorNews>;
   /** Seconds since 1970. */
   lastRun?: number;
   /** "No connection", "Logged out of QQ", or empty. */
@@ -35,7 +46,10 @@ export interface Checks {
   configure(config: CheckConfig): Promise<void>;
   results(): Promise<CheckResults>;
   seen(key: string): Promise<void>;
+  seenAuthor(key: string): Promise<void>;
   runNow(): Promise<CheckResults>;
+  /** QQ address of a link tapped in another app, once. */
+  takeLink(): Promise<string | null>;
   /** Page a tapped notification asked for, once. */
   takeLaunchRoute(): Promise<string | null>;
   askNotifications(): Promise<void>;
@@ -48,6 +62,8 @@ interface Plugin {
   results(): Promise<CheckResults>;
   seen(o: { key: string }): Promise<void>;
   runNow(): Promise<CheckResults>;
+  seenAuthor(o: { key: string }): Promise<void>;
+  takeLink(): Promise<{ url?: string }>;
   takeLaunchRoute(): Promise<{ route?: string }>;
   requestPermissions(): Promise<unknown>;
 }
@@ -59,6 +75,8 @@ function phoneChecks(): Checks {
     configure: (config) => p.configure({ config }),
     results: () => p.results(),
     seen: (key) => p.seen({ key }),
+    seenAuthor: (key) => p.seenAuthor({ key }),
+    takeLink: async () => (await p.takeLink()).url ?? null,
     runNow: () => p.runNow(),
     takeLaunchRoute: async () => (await p.takeLaunchRoute()).route ?? null,
     askNotifications: async () => void (await p.requestPermissions().catch(() => undefined)),
@@ -66,12 +84,22 @@ function phoneChecks(): Checks {
 }
 
 /** Stand-in for tests and the browser preview. `results` can be set by tests. */
-export function memoryChecks(): Checks & { configs: CheckConfig[]; state: CheckResults; route: string | null } {
+export function memoryChecks(): Checks & { configs: CheckConfig[]; state: CheckResults; route: string | null; link: string | null } {
   const m = {
     native: false,
     configs: [] as CheckConfig[],
     state: {} as CheckResults,
     route: null as string | null,
+    link: null as string | null,
+    takeLink: async () => {
+      const u = m.link;
+      m.link = null;
+      return u;
+    },
+    seenAuthor: async (key: string) => {
+      const a = m.state.authors?.[key];
+      if (a) a.fresh = 0;
+    },
     configure: async (c: CheckConfig) => void m.configs.push(c),
     results: async () => structuredClone(m.state),
     seen: async (key: string) => {

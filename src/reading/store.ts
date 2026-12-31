@@ -151,6 +151,18 @@ export function saveSpot(spot: Omit<Spot, 'at'>): void {
   writeStories(all);
 }
 
+/** The story read most recently, where the owner stopped. */
+export function lastSpot(): Spot | undefined {
+  return Object.values(readStories()).map((s) => s.spot).filter((s): s is Spot => !!s).sort((a, b) => b.at - a.at)[0];
+}
+
+const doneListeners = new Set<(thread: string) => void>();
+/** Runs `fn` each time a chapter is read to the end for the first time. */
+export function onChapterDone(fn: (thread: string) => void): () => void {
+  doneListeners.add(fn);
+  return () => void doneListeners.delete(fn);
+}
+
 export function markDone(thread: string, post: string): void {
   const all = readStories();
   const k = storyKey(thread);
@@ -160,6 +172,7 @@ export function markDone(thread: string, post: string): void {
   s.at = Date.now();
   all[k] = s;
   writeStories(all);
+  doneListeners.forEach((l) => l(thread));
 }
 
 export function useReading(thread: string): Reading {
