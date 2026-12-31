@@ -87,6 +87,12 @@ export function SettingsScreen() {
         <p class="set-sample content">
           The quick brown fox jumps over the lazy dog. This is how chapters and posts will look.
         </p>
+        <Switch
+          label="Keep the screen on"
+          hint="While a chapter or thread is open; the phone can still sleep after 10 minutes without a touch"
+          on={s.keepAwake}
+          onChange={(on) => setSettings({ keepAwake: on })}
+        />
       </div>
 
       <h2 class="set-heading">Content</h2>

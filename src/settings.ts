@@ -21,11 +21,13 @@ export interface Settings {
   alwaysMenu: boolean;
   /** Leave tags out of thread lists. */
   hideTags: boolean;
+  /** Keep the screen on while a chapter or thread is open. */
+  keepAwake: boolean;
 }
 
 export const MIN_SIZE = 12;
 export const MAX_SIZE = 30;
-export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false };
+export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false, keepAwake: true };
 export const SPOILER_MODES: { id: SpoilerMode; label: string }[] = [
   { id: 'folded', label: 'Folded' },
   { id: 'open', label: 'Open' },
@@ -60,7 +62,8 @@ export function clean(v: unknown): Settings {
   const pictures = o.pictures === 'tap' ? 'tap' : 'show';
   const alwaysMenu = o.alwaysMenu === true;
   const hideTags = o.hideTags === true;
-  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags };
+  const keepAwake = o.keepAwake !== false;
+  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags, keepAwake };
 }
 
 let current: Settings | null = null;

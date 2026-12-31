@@ -51,6 +51,8 @@
   Android's Back gesture): favourite forums (star a forum to add it), recent
   stories, Search QQ, Settings, Log in / Log out. Each item appears once its
   feature exists (now: Search QQ, Settings, favourites, Log in / Log out).
+- The screen stays on while a chapter or thread is open (switch in Settings,
+  on by default); 10 minutes without a touch lets the phone sleep as usual.
 - Text settings: Aa button in the reader and thread pages opens a panel at
   the bottom (size − / +, font, spacing; changes show at once); the same
   options on the Settings page.

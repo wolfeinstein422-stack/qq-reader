@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(OfflineSaverPlugin.class);
         // Background checks for new chapters and replies (src/checks/native.ts).
         registerPlugin(ChecksPlugin.class);
+        // Keeping the screen on while reading (src/keepAwake.ts).
+        registerPlugin(ScreenPlugin.class);
         super.onCreate(savedInstanceState);
         takeRoute(getIntent());
         // Owner's choice: the recent-apps screen shows a blank picture instead of

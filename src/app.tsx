@@ -24,6 +24,7 @@ import { hashForTab, type TabId } from './tabs';
 import { parseRoute, tabForRoute, type Route } from './routes';
 import { go, saveScroll } from './navigate';
 import { useSetting } from './settings';
+import { useKeepAwake } from './keepAwake';
 import { isReading, useBars, useTapForBars } from './readingBars';
 
 const TAB_SCREENS: Record<TabId, () => preact.JSX.Element> = {
@@ -96,6 +97,7 @@ export function App() {
   const alwaysMenu = useSetting('alwaysMenu');
   const bars = useBars();
   useTapForBars(() => document.getElementById('main'), reading, hash);
+  useKeepAwake(reading);
   const showNav = !reading || alwaysMenu || bars;
 
   const select = (next: TabId) => {

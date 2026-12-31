@@ -140,6 +140,15 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - Owner: lists should look like the screenshots, but with coloured initials,
   not author pictures. Buttons that would change things on QQ are left out.
 
+## 31 Dec 2026: features for 0.10 to 0.12
+- Owner picked: backup to a file they save (settings, history, read marks,
+  bookmarks, reading places, Library, favourites, filters; not the login),
+  screen stays on, Library find/sort, colours and margins, shelves; and as
+  options to switch on: hide tags/authors, save new chapters automatically,
+  volume buttons, home screen button.
+- Screen on uses Android's own window setting (no permission, no add-on) and
+  stops after 10 minutes without a touch, to save the battery.
+
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:
   xenforo.com/community/resources/watched-thread-filtering.6876

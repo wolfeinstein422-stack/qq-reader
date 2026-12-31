@@ -22,7 +22,8 @@ _Last updated: 31 December 2026 (v0.9)_
   4.0-thread-lists.md). Full tests here, reviewer (7 findings, all fixed).
   Published on the Releases page after the crash check passed.
 
-- Version number in ☰ and Settings (31 Dec): built, for the next version.
+- For 0.10, built and lightly tested (31 Dec): version number in ☰ and
+  Settings; keep the screen on while reading (src/keepAwake.ts).
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -52,11 +53,16 @@ _Last updated: 31 December 2026 (v0.9)_
 2. Phase 4 (release, v1.0): plan the steps with the owner first.
 
 ## Open questions and ideas
-- Backup of the app's data: owner asked for it (31 Dec), choosing between a
-  file they save, that plus automatic copies, or Google's phone backup.
+- Owner's picks (31 Dec), one at a time, pictures first where the look changes:
+  0.10 = backup file (the owner saves it; picture shown, OK pending),
+  version number (built), keep the screen on (built), find and sort in the
+  Library, colours (highlight, pure black) and side margins.
+  0.11 = shelves with private notes; option to hide tags/authors in lists.
+  0.12 = options: save new chapters automatically, volume buttons turn the
+  page, home screen button that opens the last story.
+  Shown but not picked: time left in a chapter (9), auto-scroll, read-aloud.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
-  side margins, use on a computer, a setting to change the highlight colour.
-  Never treat these as approved.
+  time left, use on a computer. Never treat these as approved.
 - Swipe from the left edge to open the side bar was left out (clashes with
   Android's Back swipe). Owner may still want it.
 - Pictures QQ only shows to members may not load in posts (to check on phone).
