@@ -4,7 +4,8 @@ import { useState } from 'preact/hooks';
 import { useSaved, type SavedStory } from '../offline/store';
 import { deleteAllSaved, deleteSaved } from '../offline/save';
 import { forgetStory, removeFromLibrary, setStoryAlerts, useLibrary, type LibraryEntry } from '../library/store';
-import { freshChapters, useCheckResults } from '../checks/store';
+import { setSettings, useSetting } from '../settings';
+import { freshChapters, useCheckResults, useCheckSettings } from '../checks/store';
 import { getReading, placeHash, useReading } from '../reading/store';
 import { askGetNew, SaveProgress, SavingButtons } from '../components/SaveButtons';
 import { confirm } from '../components/ConfirmSheet';
@@ -42,6 +43,30 @@ export function libraryItems(entries: LibraryEntry[], saved: SavedStory[]): Item
   for (const it of items) it.at = Math.max(it.at, getReading(it.id).spot?.at ?? 0);
   return items.sort((a, b) => b.at - a.at);
 }
+
+export type LibrarySort = 'read' | 'new' | 'title';
+const SORTS: { id: LibrarySort; label: string }[] = [
+  { id: 'read', label: 'Last read' },
+  { id: 'new', label: 'New first' },
+  { id: 'title', label: 'Title' },
+];
+
+/** Lower case without accents, so "Pokemon" finds "Pokémon". */
+const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** The list as asked for: every word typed must be in the title or author. `items` come last read first. */
+export function arrange(items: Item[], find: string, sort: LibrarySort, fresh: (key: string) => number): Item[] {
+  const words = plain(find).split(/\s+/).filter(Boolean);
+  const out = words.length ? items.filter((it) => words.every((w) => plain(`${it.title} ${it.author}`).includes(w))) : [...items];
+  if (sort === 'new') out.sort((a, b) => fresh(b.key) - fresh(a.key));
+  // "The" and "A" don't count, as on a bookshelf.
+  const name = (it: Item) => plain(it.title).replace(/^[^\p{L}\p{N}]+/u, '').replace(/^(the|an|a) (?=\S)/, '');
+  if (sort === 'title') out.sort((a, b) => name(a).localeCompare(name(b), undefined, { numeric: true }));
+  return out;
+}
+
+/** What was typed, kept while the app is open so Back returns to the same list. */
+let lastFind = '';
 
 const open = (href: string) => (e: Event) => {
   e.preventDefault();
@@ -136,16 +161,52 @@ export function LibraryScreen() {
   const saved = useSaved();
   const items = libraryItems(entries, saved);
   const results = useCheckResults();
-  const total = saved.reduce((n, s) => n + s.bytes, 0);
   const n = items.length;
+  const [find, setFind] = useState(lastFind);
+  const sort = useSetting('librarySort');
+  const checksOn = useCheckSettings().on;
+  const shown = arrange(items, n > 1 ? find : '', sort, (key) => freshChapters(results, key));
+  const look = (v: string) => setFind((lastFind = v));
+  const total = saved.reduce((n, s) => n + s.bytes, 0);
   const over = n ? `${n} ${n === 1 ? 'story' : 'stories'}${saved.length ? ` · ${sizeLabel(total)} saved` : ''}` : undefined;
   return (
     <section class="page library-page">
       <TopBar title="Library" over={over} />
       <LibrarySwitch on="stories" />
-      {n ? (
+      {n > 1 && (
+        <div class="library-tools">
+          <div class="library-find">
+            <input
+              type="text"
+              class="findbar-input"
+              enterkeyhint="search"
+              autocomplete="off"
+              placeholder="Find by title or author"
+              aria-label="Find in your Library"
+              value={find}
+              onInput={(e) => look(e.currentTarget.value)}
+              onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+            />
+            {find && <button type="button" class="icon-btn" aria-label="Clear" onClick={() => look('')}>✕</button>}
+          </div>
+          <div class="library-sort">
+            <span class="set-label" id="library-sort">Sort</span>
+            <div class="seg" role="radiogroup" aria-labelledby="library-sort">
+              {SORTS.map((x) => (
+                <button key={x.id} type="button" role="radio" aria-checked={sort === x.id} class={sort === x.id ? 'seg-btn on' : 'seg-btn'} onClick={() => setSettings({ librarySort: x.id })}>
+                  {x.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          {sort === 'new' && !checksOn && <p class="set-hint">New chapters are found by background checks. Turn them on in Settings.</p>}
+        </div>
+      )}
+      {n > 0 && !shown.length ? (
+        <div class="empty"><p class="empty-text">No story in your Library matches “{find.trim()}”.</p></div>
+      ) : n ? (
         <ul class="list saved-list">
-          {items.map((it) => (
+          {shown.map((it) => (
             <StoryRow key={it.key} it={it} fresh={freshChapters(results, it.key)} alerts={it.alerts !== false} />
           ))}
         </ul>

@@ -6,6 +6,8 @@ import { useEffect, useState } from 'preact/hooks';
 export type FontId = 'sans' | 'serif' | 'mono';
 export type SpacingId = 'tight' | 'normal' | 'loose';
 export type SpoilerMode = 'folded' | 'open' | 'hidden';
+export type AccentId = 'teal' | 'blue' | 'purple' | 'pink' | 'amber' | 'green';
+export type MarginId = 'narrow' | 'normal' | 'wide';
 export type PictureMode = 'show' | 'tap';
 
 export interface Settings {
@@ -23,11 +25,31 @@ export interface Settings {
   hideTags: boolean;
   /** Keep the screen on while a chapter or thread is open. */
   keepAwake: boolean;
+  /** Order of the Library list. */
+  librarySort: 'read' | 'new' | 'title';
+  /** Highlight colour, background and side margins. */
+  accent: AccentId;
+  black: boolean;
+  margins: MarginId;
 }
 
 export const MIN_SIZE = 12;
 export const MAX_SIZE = 30;
-export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false, keepAwake: true };
+export const DEFAULTS: Settings = { size: 16, font: 'sans', spacing: 'normal', spoilers: 'folded', pictures: 'show', alwaysMenu: false, hideTags: false, keepAwake: true, librarySort: 'read', accent: 'teal', black: false, margins: 'normal' };
+export const ACCENTS: { id: AccentId; label: string; css: string }[] = [
+  { id: 'teal', label: 'Teal', css: '#2dd4bf' },
+  { id: 'blue', label: 'Blue', css: '#60a5fa' },
+  { id: 'purple', label: 'Purple', css: '#a78bfa' },
+  { id: 'pink', label: 'Pink', css: '#f472b6' },
+  { id: 'amber', label: 'Amber', css: '#fbbf24' },
+  { id: 'green', label: 'Green', css: '#4ade80' },
+];
+/** Space on each side of chapters and posts, in pixels. */
+export const MARGINS: { id: MarginId; label: string; value: number }[] = [
+  { id: 'narrow', label: 'Narrow', value: 8 },
+  { id: 'normal', label: 'Normal', value: 16 },
+  { id: 'wide', label: 'Wide', value: 32 },
+];
 export const SPOILER_MODES: { id: SpoilerMode; label: string }[] = [
   { id: 'folded', label: 'Folded' },
   { id: 'open', label: 'Open' },
@@ -63,11 +85,14 @@ export function clean(v: unknown): Settings {
   const alwaysMenu = o.alwaysMenu === true;
   const hideTags = o.hideTags === true;
   const keepAwake = o.keepAwake !== false;
-  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags, keepAwake };
+  const librarySort = o.librarySort === 'new' || o.librarySort === 'title' ? o.librarySort : 'read';
+  const accent = ACCENTS.some((x) => x.id === o.accent) ? (o.accent as AccentId) : DEFAULTS.accent;
+  const margins = MARGINS.some((x) => x.id === o.margins) ? (o.margins as MarginId) : DEFAULTS.margins;
+  return { size, font, spacing, spoilers, pictures, alwaysMenu, hideTags, keepAwake, librarySort, accent, black: o.black === true, margins };
 }
 
 let current: Settings | null = null;
-/** Goes up each time the text could wrap differently (size, font, spacing, spoilers, pictures). */
+/** Goes up each time the text could wrap differently (size, font, spacing, spoilers, pictures, margins). */
 let version = 0;
 export function textVersion(): number {
   return version;
@@ -89,6 +114,13 @@ export function applySettings(s: Settings = getSettings()): void {
   const st = document.documentElement.style;
   st.setProperty('--read-size', `${s.size}px`);
   st.setProperty('--read-font', FONTS.find((f) => f.id === s.font)!.css);
+  const accent = ACCENTS.find((x) => x.id === s.accent)!.css;
+  st.setProperty('--accent', accent);
+  st.setProperty('--accent-soft', `${accent}24`);
+  st.setProperty('--accent-line', `${accent}73`);
+  st.setProperty('--accent-faint', `${accent}0a`);
+  st.setProperty('--read-margin', `${MARGINS.find((x) => x.id === s.margins)!.value}px`);
+  document.documentElement.classList.toggle('black', s.black);
   st.setProperty('--read-spacing', String(SPACINGS.find((x) => x.id === s.spacing)!.value));
 }
 
@@ -98,7 +130,7 @@ export function setSettings(change: Partial<Settings>): Settings {
   const same = (k: keyof Settings) => next[k] === old[k];
   if ((Object.keys(next) as (keyof Settings)[]).every(same)) return old;
   // Only these change how the text wraps; the reader keeps its line for them.
-  const rewraps = !(['size', 'font', 'spacing', 'spoilers', 'pictures'] as const).every(same);
+  const rewraps = !(['size', 'font', 'spacing', 'spoilers', 'pictures', 'margins'] as const).every(same);
   if (rewraps) {
     version++;
     window.dispatchEvent(new Event(TEXT_WILL_CHANGE));

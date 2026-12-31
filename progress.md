@@ -22,8 +22,9 @@ _Last updated: 31 December 2026 (v0.9)_
   4.0-thread-lists.md). Full tests here, reviewer (7 findings, all fixed).
   Published on the Releases page after the crash check passed.
 
-- For 0.10, built and lightly tested (31 Dec): version number in ☰ and
-  Settings; keep the screen on while reading (src/keepAwake.ts).
+- Built and lightly tested, on the work branch only (31 Dec): version number
+  in ☰ and Settings; keep the screen on (src/keepAwake.ts, Android part not
+  compiled yet); Library find and sort; highlight colour, pure black, margins.
 
 ## Half-done or broken
 - Nothing else known in the app.
@@ -53,14 +54,23 @@ _Last updated: 31 December 2026 (v0.9)_
 2. Phase 4 (release, v1.0): plan the steps with the owner first.
 
 ## Open questions and ideas
-- Owner's picks (31 Dec), one at a time, pictures first where the look changes:
+- Owner's picks (31 Dec), one at a time, pictures first where the look changes.
+  **No APK for each step (owner, 31 Dec): build every pick on the work branch,
+  don't put them on main; a separate thread then combines all threads' work,
+  and the owner is told before the final APK is built.** Groups below are only
+  the order:
   0.10 = backup file (the owner saves it; picture shown, OK pending),
-  version number (built), keep the screen on (built), find and sort in the
-  Library, colours (highlight, pure black) and side margins.
+  version number, keep the screen on, find and sort in the Library, colours
+  and side margins (all built except the backup).
   0.11 = shelves with private notes; option to hide tags/authors in lists.
   0.12 = options: save new chapters automatically, volume buttons turn the
   page, home screen button that opens the last story.
-  Shown but not picked: time left in a chapter (9), auto-scroll, read-aloud.
+  0.13 = open QQ links in the app, search inside a whole saved story, reading
+  log (read per week, finished stories). 0.14 = follow authors with alerts,
+  app lock by the phone's own lock (no separate PIN; security: full testing),
+  export a saved story as an e-book (confirm first: changes the rule that
+  saved chapters stay on the phone).
+  Shown but not picked: saved searches, time left in a chapter (9), auto-scroll, read-aloud.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   time left, use on a computer. Never treat these as approved.
 - Swipe from the left edge to open the side bar was left out (clashes with

@@ -2,7 +2,7 @@
 import { APP_VERSION } from '../version';
 import { TopBar } from '../components/TopBar';
 import { TextControls } from '../components/TextSettings';
-import { SPOILER_MODES, setSettings, useSettings } from '../settings';
+import { ACCENTS, MARGINS, SPOILER_MODES, setSettings, useSettings } from '../settings';
 import { checkNow, HOURS, setCheckSettings, useCheckResults, useCheckSettings } from '../checks/store';
 import { nativeChecks } from '../checks/native';
 import { savedLabel } from '../ui/format';
@@ -81,6 +81,36 @@ export function SettingsScreen() {
   return (
     <section class="page settings-page">
       <TopBar title="Settings" />
+      <h2 class="set-heading">Look</h2>
+      <div class="set-card">
+        <span class="set-label" id="set-accent">Highlight colour</span>
+        <div class="swatches" role="radiogroup" aria-labelledby="set-accent">
+          {ACCENTS.map((x) => (
+            <button key={x.id} type="button" role="radio" aria-checked={s.accent === x.id} aria-label={x.label} class="swatch" style={{ '--swatch': x.css }} onClick={() => setSettings({ accent: x.id })} />
+          ))}
+        </div>
+        <div class="set-row set-row-gap">
+          <span class="set-label" id="set-back">Background</span>
+          <div class="seg" role="radiogroup" aria-labelledby="set-back">
+            {[false, true].map((black) => (
+              <button key={String(black)} type="button" role="radio" aria-checked={s.black === black} class={s.black === black ? 'seg-btn on' : 'seg-btn'} onClick={() => setSettings({ black })}>
+                {black ? 'Pure black' : 'Dark grey'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="set-row set-row-gap">
+          <span class="set-label" id="set-margins">Side margins</span>
+          <div class="seg" role="radiogroup" aria-labelledby="set-margins">
+            {MARGINS.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={s.margins === x.id} class={s.margins === x.id ? 'seg-btn on' : 'seg-btn'} onClick={() => setSettings({ margins: x.id })}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
       <h2 class="set-heading">Reading</h2>
       <div class="set-card">
         <TextControls />

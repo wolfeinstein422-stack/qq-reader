@@ -167,6 +167,9 @@ Version number (31 Dec 2026, not yet in a version):
 - #95 It shows at the bottom of ☰ and Settings, and matches the Releases page.
 - #96 Reading without touching for longer than the phone's usual timeout:
   the screen stays on; on other pages it dims as usual.
+- #97 Library: find by title or author, and the three sort orders.
+- #98 Settings → Look: each colour, pure black, and margins in a chapter;
+  changing them mid-story keeps your place.
 
 All of #69–#81 are in version 0.7 (published 14 Dec).
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6) and

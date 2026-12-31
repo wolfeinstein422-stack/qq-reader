@@ -3,14 +3,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { App } from '../app';
 import { resetSavedForTest, type SavedStory } from '../offline/store';
+import { resetSettingsForTest } from '../settings';
 import { saveSpot } from '../reading/store';
-import { libraryItems } from '../screens/Library';
+import { arrange, libraryItems } from '../screens/Library';
 import { addToLibrary, forgetStory, inLibrary, libraryEntries, MAX_LIBRARY, removeFromLibrary, updateLibraryInfo } from './store';
 
 const STORY = 'reaching-for-home-exalted-si-halo.41752';
 const TITLE = 'Reaching for home (Exalted SI/Halo)';
 
 beforeEach(() => {
+  resetSettingsForTest();
   resetSavedForTest();
   location.hash = '';
 });
@@ -132,5 +134,64 @@ describe('Library screen and button (step 3.1)', () => {
     await screen.findByText('Start your Library');
     expect(screen.getByText(/Add to Library/)).toBeTruthy();
     expect(libraryEntries()).toEqual([]);
+  });
+});
+
+describe('Library: find and sort', () => {
+  const titles = () => [...document.querySelectorAll('.library-row .row-title')].map((x) => x.textContent!.replace(/^\d+ new/, ''));
+  const add = (n: number, title: string, author: string) => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000 - n * 1000); // the first added counts as the latest
+    addToLibrary({ id: `s.${n}`, title, author });
+    vi.restoreAllMocks();
+  };
+  const three = () => {
+    add(1, 'The Zebra Café', 'WriterOne');
+    add(2, 'Apple Orchard', 'WriterTwo');
+    add(3, '"Mango" 10', 'WriterOne');
+  };
+
+  it('finds by any words of title and author, ignoring case and accents; ✕ shows all again', async () => {
+    three();
+    location.hash = '#/library';
+    render(<App />);
+    expect(titles()).toEqual(['The Zebra Café', 'Apple Orchard', '"Mango" 10']);
+    const box = screen.getByRole('textbox', { name: 'Find in your Library' });
+    fireEvent.input(box, { target: { value: ' cafe WRITERONE ' } });
+    expect(titles()).toEqual(['The Zebra Café']);
+    fireEvent.input(box, { target: { value: 'nothing like it' } });
+    expect(screen.getByText('No story in your Library matches “nothing like it”.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    expect(titles()).toHaveLength(3);
+  });
+
+  it('sorts by title (without The/A and quotes) and is remembered', () => {
+    three();
+    location.hash = '#/library';
+    render(<App />);
+    fireEvent.click(screen.getByRole('radio', { name: 'Title' }));
+    expect(titles()).toEqual(['Apple Orchard', '"Mango" 10', 'The Zebra Café']);
+    expect(JSON.parse(localStorage.getItem('qq.settings')!).librarySort).toBe('title');
+    fireEvent.click(screen.getByRole('radio', { name: 'Last read' }));
+    expect(titles()[0]).toBe('The Zebra Café');
+  });
+
+  it('New first: most new chapters on top, the rest stay in reading order; says when checks are off', () => {
+    three();
+    const items = libraryItems(libraryEntries(), []);
+    const fresh = (k: string) => (k === '3' ? 2 : 0);
+    expect(arrange(items, '', 'new', fresh).map((x) => x.key)).toEqual(['3', '1', '2']);
+    expect(arrange([], 'x', 'title', fresh)).toEqual([]);
+    location.hash = '#/library';
+    render(<App />);
+    fireEvent.click(screen.getByRole('radio', { name: 'New first' }));
+    expect(screen.getByText(/Turn them on in Settings/)).toBeTruthy();
+  });
+
+  it('one story: no tools, and an old search never hides it', () => {
+    add(1, 'Only Story', 'WriterOne');
+    location.hash = '#/library';
+    render(<App />);
+    expect(screen.queryByRole('textbox', { name: 'Find in your Library' })).toBeNull();
+    expect(titles()).toEqual(['Only Story']);
   });
 });

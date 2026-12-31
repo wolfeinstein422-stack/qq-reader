@@ -1,5 +1,5 @@
-/* QQ Reader — dark theme. Colours live here as variables so the highlight
-   colour (teal for now) can be swapped from a setting later. */
+/* QQ Reader — dark theme. Colours live here as variables; Settings (settings.ts)
+   can change --accent and --read-margin, and adds .black for pure black. */
 :root {
   --bg: #121417;
   --surface: #1b1f24;
@@ -8,10 +8,19 @@
   --text: #e6e8eb;
   --text-muted: #9aa3ad;
   --accent: #2dd4bf;          /* teal */
-  --accent-soft: rgba(45, 212, 191, 0.14);
+  --accent-soft: #2dd4bf24;   /* see-through versions, set with it */
+  --accent-line: #2dd4bf73;
+  --accent-faint: #2dd4bf0a;
   --nav-height: 64px;
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: dark;
+}
+
+:root.black {
+  --bg: #000;
+  --surface: #0f1114;
+  --surface-2: #1a1e23;
+  --border: #262c33;
 }
 
 *,
@@ -452,7 +461,7 @@ body {
   opacity: 0.45;
 }
 .thread-row.sticky {
-  background: rgba(45, 212, 191, 0.04);
+  background: var(--accent-faint);
 }
 .badge {
   display: inline-block;
@@ -607,7 +616,7 @@ body {
   contain-intrinsic-size: auto 600px;
 }
 .post.marked {
-  border-color: rgba(45, 212, 191, 0.45);
+  border-color: var(--accent-line);
 }
 .post-mark {
   margin: -2px 0 10px;
@@ -2059,7 +2068,57 @@ select.sf-input[multiple] {
 .library-row .save-actions .icon-btn + .icon-btn {
   margin-left: 0;
 }
+.set-card .set-sample + .set-switch,
 .set-card .set-row + .set-switch,
 .set-card .set-switch + .set-switch {
   margin-top: 12px;
+}
+
+/* Library: find and sort */
+.library-tools {
+  margin: 0 0 14px;
+}
+.library-find {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.library-find .findbar-input {
+  flex: 1;
+  min-width: 0;
+}
+.library-sort {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-top: 10px;
+}
+
+/* Settings: highlight colours */
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 4px -5px -4px;
+}
+.swatch {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 7px solid transparent;
+  border-radius: 50%;
+  background: var(--swatch) padding-box;
+}
+.swatch[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.swatch:focus-visible {
+  outline: 2px solid var(--text);
+}
+
+/* Side margins of chapters and posts (Settings) */
+.reader-page .chapter-text,
+.thread-page .post .content {
+  margin-inline: calc(var(--read-margin, 16px) - 16px);
 }

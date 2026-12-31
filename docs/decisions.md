@@ -148,6 +148,12 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
   volume buttons, home screen button.
 - Screen on uses Android's own window setting (no permission, no add-on) and
   stops after 10 minutes without a touch, to save the battery.
+- "New first" replaces "recently updated": the app doesn't know when a story
+  was last updated, only what the background check found.
+- Later picks: open QQ links in the app, follow authors, search a whole saved
+  story, app lock with the phone's own lock, reading log, e-book export.
+- Owner: no install file per step. Finish every pick in all threads, combine
+  them in a separate thread, and tell the owner before building the final APK.
 
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:

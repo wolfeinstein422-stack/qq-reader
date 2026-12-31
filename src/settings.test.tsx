@@ -267,4 +267,21 @@ describe('0.5 review fixes', () => {
     expect(await screen.findByText(`QQ Reader version ${shown}`)).toBeTruthy();
     expect(screen.getByText(`Version ${shown}`).closest('.sidebar')).toBeTruthy();
   });
+
+  it('highlight colour, pure black and side margins: applied at once and remembered; damaged values fall back', async () => {
+    location.hash = '#/settings';
+    render(<App />);
+    fireEvent.click(await screen.findByRole('radio', { name: 'Purple' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Pure black' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Wide' }));
+    const root = document.documentElement;
+    expect(root.style.getPropertyValue('--accent')).toBe('#a78bfa');
+    expect(root.style.getPropertyValue('--accent-soft')).toBe('#a78bfa24');
+    expect(root.style.getPropertyValue('--read-margin')).toBe('32px');
+    expect(root.classList.contains('black')).toBe(true);
+    expect(JSON.parse(localStorage.getItem('qq.settings')!)).toMatchObject({ accent: 'purple', black: true, margins: 'wide' });
+    fireEvent.click(screen.getByRole('radio', { name: 'Dark grey' }));
+    expect(root.classList.contains('black')).toBe(false);
+    expect(clean({ accent: 'red;}', black: 'yes', margins: 99, librarySort: 'x' })).toMatchObject({ accent: 'teal', black: false, margins: 'normal', librarySort: 'read' });
+  });
 });

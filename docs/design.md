@@ -25,7 +25,8 @@
   saved list in Library (size, delete); Get new chapters button.
 - Library of the owner's stories: one list of stories added with "+ Add to
   Library" and stories saved for offline, last read first; each card shows
-  where the owner stopped (step 3.1). History tab (3.4). Watched threads
+  where the owner stopped (step 3.1). Find by title or author; sort by last
+  read, new chapters first, or title. History tab (3.4). Watched threads
   from QQ beside the Library (3.2); New / N new badges (3.3). Background
   checks and alerts, off until turned on in Settings (3.5–3.6).
 - Reading history.
@@ -40,7 +41,8 @@
 
 ## Look and feel
 - Dark theme only (for now). Clean, uncluttered, reading-first.
-- Teal highlight colour (to be changeable later).
+- Highlight colour teal by default; Settings → Look offers five others, a pure
+  black background and narrow / normal / wide side margins for the text.
 - Bottom menu: Forums, Library, History, Account. Hidden while reading a
   chapter or thread; a setting keeps it always shown. One tap on the text
   brings back the header (held at the top) and the menu; tap again or
