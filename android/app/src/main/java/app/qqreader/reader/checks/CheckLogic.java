@@ -234,6 +234,13 @@ public final class CheckLogic {
         return html != null && html.contains("data-template=\"search_results\"");
     }
 
+    private static final Pattern NOTHING = Pattern.compile("class=\"blockMessage[^\"]*\"[^>]*>\\s*[^<]*(no results|nothing (was )?found|no matches)", Pattern.CASE_INSENSITIVE);
+
+    /** True if QQ answered that there is nothing to list (a message, not a list). */
+    public static boolean isNoResults(String html) {
+        return html != null && !isResults(html) && NOTHING.matcher(html).find();
+    }
+
     /** The threads in QQ's list of what a member started. */
     public static List<Started> parseStarted(String html) {
         List<Started> out = new ArrayList<>();

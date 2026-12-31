@@ -30,7 +30,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 /**
- * One background check (step 3.5): each Library story with alerts on gets its
+ * One background check (step 3.5): each Library story with alerts (or saving by itself) on gets its
  * chapter feed read (one request each, at least 2 seconds apart, at most 40
  * stories), then the watched-threads page if chosen (one request). What's new
  * is kept in files/checks/state.json for the app, and shown as notifications
@@ -153,7 +153,7 @@ public final class CheckRunner {
             ids.put(key, id);
             titles.put(key, s.optString("title", ""));
             alertsOn.put(key, s.optBoolean("alerts", true));
-            if (!s.optBoolean("alerts", true) || asked >= MAX_STORIES || !problem.isEmpty() || stop.stopped()) continue;
+            if (!(s.optBoolean("alerts", true) || s.optBoolean("save", false)) || asked >= MAX_STORIES || !problem.isEmpty() || stop.stopped()) continue;
             asked++;
             String body;
             try {
@@ -189,6 +189,7 @@ public final class CheckRunner {
 
         // 2b. Followed authors: the list of what each one started.
         Map<String, List<CheckLogic.Started>> started = new LinkedHashMap<>();
+        List<String> answered = new ArrayList<>();
         Map<String, String> authorNames = new LinkedHashMap<>();
         JSONArray authors = config.optJSONArray("authors");
         for (int i = 0; authors != null && i < authors.length(); i++) {
@@ -209,7 +210,12 @@ public final class CheckRunner {
                 if (i > 0) Thread.sleep(AUTHOR_GAP_MS);
                 String page = fetch(QQ + "/search/member?user_id=" + turn.get(i) + "&content=thread", ua);
                 if (page != null && CheckLogic.isLoginPage(page)) problem = "Logged out of QQ";
-                else if (CheckLogic.isResults(page)) started.put(turn.get(i), CheckLogic.parseStarted(page));
+                else {
+                    // Any answer counts as a turn, so members QQ won't list don't keep the others waiting.
+                    answered.add(turn.get(i));
+                    if (CheckLogic.isResults(page)) started.put(turn.get(i), CheckLogic.parseStarted(page));
+                    else if (CheckLogic.isNoResults(page)) started.put(turn.get(i), new ArrayList<>()); // nothing started yet
+                }
             } catch (IOException e) {
                 problem = "No connection";
             } catch (InterruptedException e) {
@@ -253,13 +259,13 @@ public final class CheckRunner {
                 for (Map.Entry<String, String> a : authorNames.entrySet()) {
                     JSONObject st = curAuthors == null ? null : curAuthors.optJSONObject(a.getKey());
                     if (st == null) st = new JSONObject();
+                    if (answered.contains(a.getKey())) st.put("checked", now);
                     List<CheckLogic.Started> all = started.get(a.getKey());
                     if (all != null) {
                         boolean first = !st.has("newest"); // first look: nothing counts as new
                         long known = st.optLong("newest", 0);
                         List<CheckLogic.Started> fresh = CheckLogic.startedSince(all, known);
                         st.put("newest", fresh.isEmpty() ? known : fresh.get(0).key);
-                        st.put("checked", now);
                         if (!first && !fresh.isEmpty()) {
                             st.put("fresh", CheckLogic.addFresh(st.optInt("fresh", 0), fresh.size()));
                             st.put("latest", fresh.get(0).title);

@@ -69,6 +69,15 @@ public class FilesPlugin extends Plugin {
         return r.getResultCode() == Activity.RESULT_OK && r.getData() != null ? r.getData().getData() : null;
     }
 
+    /** True only if the file is certainly empty (just made by the file screen). */
+    private boolean isEmpty(Uri file) {
+        try (InputStream in = getContext().getContentResolver().openInputStream(file)) {
+            return in != null && in.read() == -1;
+        } catch (IOException | RuntimeException e) {
+            return false;
+        }
+    }
+
     @ActivityCallback
     private void saved(PluginCall call, ActivityResult result) {
         byte[] data = waiting;
@@ -82,6 +91,8 @@ public class FilesPlugin extends Plugin {
             return;
         }
         new Thread(() -> {
+            // An older backup picked to be replaced must survive if this fails before writing.
+            boolean wasEmpty = isEmpty(to);
             try {
                 if (data == null) throw new IOException("Android closed the app meanwhile");
                 // "wt": an older, longer file of the same name is emptied first.
@@ -93,8 +104,8 @@ public class FilesPlugin extends Plugin {
                 call.resolve(out);
             } catch (IOException | RuntimeException e) {
                 try {
-                    // Don't leave a half-written file that looks like a backup.
-                    DocumentsContract.deleteDocument(getContext().getContentResolver(), to);
+                    // Don't leave a new, half-written file that looks like a backup.
+                    if (wasEmpty) DocumentsContract.deleteDocument(getContext().getContentResolver(), to);
                 } catch (IOException | RuntimeException ignored) {
                     // that place can't delete files
                 }

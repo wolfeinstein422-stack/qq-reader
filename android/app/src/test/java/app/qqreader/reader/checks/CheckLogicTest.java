@@ -188,6 +188,15 @@ public class CheckLogicTest {
     }
 
     @Test
+    public void aMemberWhoStartedNothingYet() {
+        assertTrue(CheckLogic.isNoResults("<html id=\"XF\" data-template=\"message_page\"><div class=\"blockMessage\">\n No results found.</div>"));
+        // Asked too soon, or someone else's words on a real list: not "nothing yet".
+        assertFalse(CheckLogic.isNoResults("<html data-template=\"message_page\"><div class=\"blockMessage\">You must wait at least 10 seconds.</div>"));
+        assertFalse(CheckLogic.isNoResults("<html data-template=\"search_results\"><h3>No results found</h3>"));
+        assertFalse(CheckLogic.isNoResults(null));
+    }
+
+    @Test
     public void whatAMemberStarted() throws IOException {
         String page = repoFile("tests/fixtures/qq-madeup/search-results.html");
         assertTrue(CheckLogic.isResults(page));

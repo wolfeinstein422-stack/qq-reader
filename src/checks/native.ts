@@ -12,7 +12,7 @@ export interface CheckConfig {
   group: boolean;
   watched: boolean;
   ua: string;
-  stories: { key: string; id: string; title: string; alerts: boolean }[];
+  stories: { key: string; id: string; title: string; alerts: boolean; /** "Save new chapters by itself" is on: look even with the bell off. */ save: boolean }[];
   /** Members followed: number and name. */
   authors: { key: string; name: string }[];
 }

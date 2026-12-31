@@ -1,9 +1,11 @@
 // "Save new chapters by itself" (per story, off to begin with): when the app
 // opens or is returned to, stories the background check found new chapters
-// for are saved again, one after another.
+// for are saved again, one after another. The "N new" count isn't used: opening
+// the chapter list resets it, maybe before saving could start (no Wi-Fi).
 import type { CheckResults } from '../checks/native';
 import { checkSettings } from '../checks/store';
 import { libraryEntries } from '../library/store';
+import { QQError } from '../qq/fetcher';
 import { getNewChapters } from './save';
 import { savedStory } from './store';
 
@@ -28,13 +30,15 @@ export async function autoSaveNew(r: CheckResults): Promise<void> {
   try {
     for (const e of libraryEntries()) {
       const news = r.stories?.[e.key];
-      if (!e.autoSave || e.out || !news?.fresh || !news.newest || (done()[e.key] ?? 0) >= news.newest) continue;
+      if (!e.autoSave || e.out || !news?.newest || (done()[e.key] ?? 0) >= news.newest) continue;
       const s = savedStory(e.id);
       if (!s?.whole || s.status !== 'done') continue;
       try {
         await getNewChapters(s.key);
-      } catch {
-        return; // no connection: tried again next time
+      } catch (err) {
+        const kind = err instanceof QQError ? err.kind : '';
+        if (kind === 'offline' || kind === 'server') return; // nothing will work now: tried again next time
+        if (kind !== 'notfound') continue; // this story only (e.g. logged out): tried again next time
       }
       localStorage.setItem(KEY, JSON.stringify({ ...done(), [e.key]: news.newest }));
     }

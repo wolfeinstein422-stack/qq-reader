@@ -69,8 +69,10 @@ export function buildConfig(): CheckConfig {
   const s = checkSettings();
   const stories = libraryEntries()
     .filter((e) => !e.out)
-    .map((e) => ({ key: e.key, id: e.id, title: e.title, alerts: e.alerts !== false }));
-  stories.sort((a, b) => Number(b.alerts) - Number(a.alerts));
+    .map((e) => ({ key: e.key, id: e.id, title: e.title, alerts: e.alerts !== false, save: !!e.autoSave }));
+  // Only these are looked at, and a check has a limit: they go first.
+  const wanted = (s: { alerts: boolean; save: boolean }) => Number(s.alerts || s.save);
+  stories.sort((a, b) => wanted(b) - wanted(a));
   return { ...s, ua: typeof navigator === 'undefined' ? '' : navigator.userAgent, stories, authors: followed().map((a) => ({ key: a.key, name: a.name })) };
 }
 

@@ -68,8 +68,11 @@ def bars_shown(nodes) -> bool:
 
 def bring_bars() -> None:
     """Brings the header and bottom menu back; a tap while they show would hide them."""
-    if not bars_shown(ui_nodes()):
+    for _ in range(4):  # a tap while a very long chapter is still being laid out can get lost
+        if bars_shown(ui_nodes()):
+            break
         cc.tap_text()
+        pause(4)
     need(bars_shown, 'the header')
     pause(1)
 
@@ -179,6 +182,17 @@ def link() -> None:
     sh(f'am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -p {PKG} -d https://forum.questionablequesting.com/threads/reaching-for-home-exalted-si-halo.41752/threadmarks')
     need(cc.story_page, 'the story from a QQ link', 60)
     screenshot('from-link')
+    # Closed by Android in the background, then opened from its icon: the old link must not open again.
+    pause(6)
+    sh('input keyevent KEYCODE_HOME')
+    pause(4)
+    sh(f'am kill {PKG}')
+    pause(2)
+    if cc.app_alive():
+        print('  (Android kept the app open: old link not checked)', flush=True)
+        return
+    launch()
+    need(cc.long_title_shown, 'the practice chapter, not the old link', 90)
 
 
 def enter_pin() -> None:

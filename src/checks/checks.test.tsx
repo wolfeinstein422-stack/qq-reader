@@ -38,11 +38,14 @@ describe('Check choices (step 3.5)', () => {
     addToLibrary({ id: 'b.2', title: 'B' });
     addToLibrary({ id: 'c.3', title: 'C' });
     removeFromLibrary('c.3', true);
-    const { setStoryAlerts } = await import('../library/store');
+    const { setAutoSave, setStoryAlerts } = await import('../library/store');
     setStoryAlerts('b.2', false);
     addToLibrary({ id: 'd.4', title: 'D' });
     const c = buildConfig();
     expect(c.stories.map((s) => [s.id, s.alerts])).toEqual([['d.4', true], ['a.1', true], ['b.2', false]]);
+    // Bell off but "Save new chapters by itself" on: still looked at.
+    setAutoSave('b.2', true);
+    expect(buildConfig().stories.map((s) => [s.id, s.save])).toEqual([['d.4', false], ['b.2', true], ['a.1', false]]);
     await syncChecks();
     await syncChecks();
     expect(fake.configs).toHaveLength(1);

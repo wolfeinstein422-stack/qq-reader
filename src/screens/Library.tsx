@@ -79,11 +79,11 @@ const open = (href: string) => (e: Event) => {
 
 function askRemove(it: Item) {
   const name = it.title || 'This story';
-  const gone = it.note || it.shelf ? ' Its shelf and your note go with it.' : '';
+  const marked = !!(it.note || it.shelf);
   if (!it.saved) {
     confirm({
       title: 'Remove from Library?',
-      text: `"${name}" leaves your Library.${gone} Your reading spot and bookmarks are kept.`,
+      text: `"${name}" leaves your Library.${marked ? ' Its shelf and your note go with it.' : ''} Your reading spot and bookmarks are kept.`,
       yes: 'Remove',
       onYes: () => removeFromLibrary(it.id),
     });
@@ -91,7 +91,7 @@ function askRemove(it: Item) {
   }
   confirm({
     title: 'Remove from Library?',
-    text: `"${name}" has a saved copy (${sizeLabel(it.saved.bytes)}). Delete it too, or keep it for offline reading?${gone} Your reading spot and bookmarks are kept either way.`,
+    text: `"${name}" has a saved copy (${sizeLabel(it.saved.bytes)}). Delete it too, or keep it for offline reading?${marked ? ' Its shelf and your note are deleted with the copy; if you keep it, they come back when you add the story again.' : ''} Your reading spot and bookmarks are kept either way.`,
     yes: 'Delete it too',
     onYes: () => {
       forgetStory(it.id);

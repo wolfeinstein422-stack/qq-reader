@@ -9,7 +9,7 @@
 //  3. In the app: each saved page is checked (QQ may send "log in" instead);
 //     chapters still missing get one more try, each from its own post page.
 //  4. Pictures, if the switch was on: every picture in the saved chapters.
-import { getPage, pageProblem } from '../qq/fetcher';
+import { getPage, pageProblem, QQError } from '../qq/fetcher';
 import { chapterListPath, MAIN_GROUP, parseChapterList, parseChapterPage, readerPageFor, readerPath, type ChapterList } from '../qq/chapters';
 import { qqUrl } from '../qq/site';
 import type { CNode } from '../qq/content';
@@ -46,7 +46,13 @@ function onProgress(p: Progress) {
 async function readLists(s: SavedStory, fresh: boolean): Promise<{ chapters: SavedChapter[]; first: ChapterList }> {
   const sv = saver();
   const chapters: SavedChapter[] = [];
-  const firstPage = await getPage(chapterListPath(s.id, MAIN_GROUP), { fresh });
+  const get = async (path: string) => {
+    const p = await getPage(path, { fresh });
+    // Without internet the copy on the phone comes back: that says nothing about new chapters.
+    if (fresh && p.saved) throw new QQError("You're offline. Try again with internet.", 'offline');
+    return p;
+  };
+  const firstPage = await get(chapterListPath(s.id, MAIN_GROUP));
   const first = parseChapterList(firstPage.doc, firstPage.url, MAIN_GROUP);
   const groups = first.groups.length ? first.groups.map((g) => g.id) : [MAIN_GROUP];
   const keep = async (path: string, html: string) => {
@@ -58,14 +64,14 @@ async function readLists(s: SavedStory, fresh: boolean): Promise<{ chapters: Sav
   };
   for (const g of groups) {
     let path = chapterListPath(s.id, g);
-    let page = g === MAIN_GROUP ? firstPage : await getPage(path, { fresh });
+    let page = g === MAIN_GROUP ? firstPage : await get(path);
     let list = g === MAIN_GROUP ? first : parseChapterList(page.doc, page.url, g);
     for (let n = 1; ; n++) {
       await keep(path, page.html);
       for (const c of list.chapters) chapters.push({ post: c.post, title: c.title, group: g });
       if (n >= list.pages) break;
       path = list.pagePath(n + 1);
-      page = await getPage(path, { fresh });
+      page = await get(path);
       list = parseChapterList(page.doc, page.url, g);
     }
   }

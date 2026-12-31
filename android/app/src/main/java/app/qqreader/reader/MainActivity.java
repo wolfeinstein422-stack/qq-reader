@@ -11,6 +11,8 @@ import com.getcapacitor.PluginHandle;
 
 public class MainActivity extends BridgeActivity {
     private AppLock lock;
+    /** Being rebuilt after Android closed the app: its first request (link, notification) was already followed. */
+    private boolean rebuilding;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -23,10 +25,12 @@ public class MainActivity extends BridgeActivity {
         // Backups and e-books, and the app lock switch (src/phone.ts).
         registerPlugin(FilesPlugin.class);
         registerPlugin(LockPlugin.class);
-        super.onCreate(savedInstanceState);
+        rebuilding = savedInstanceState != null;
+        super.onCreate(savedInstanceState); // also calls onNewIntent with the first request
         lock = new AppLock(this, getBridge().getWebView());
         lock.opened();
         takeRoute(getIntent());
+        rebuilding = false;
         // Owner's choice: the recent-apps screen shows a blank picture instead of
         // what's being read. Screenshots still work. Android 13 and newer.
         if (Build.VERSION.SDK_INT >= 33) {
@@ -81,8 +85,8 @@ public class MainActivity extends BridgeActivity {
     }
 
     /** A tapped "new chapters" notification says which page to open. */
-    private static void takeRoute(Intent intent) {
-        if (intent == null) return;
+    private void takeRoute(Intent intent) {
+        if (intent == null || rebuilding) return;
         // Reopened from the recent-apps screen: Android hands back the old notification's request; don't follow it again.
         if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         ChecksPlugin.setLaunchRoute(intent.getStringExtra(ChecksPlugin.ROUTE_EXTRA));
