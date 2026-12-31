@@ -27,10 +27,9 @@ _Last updated: 31 December 2026 (v0.10)_
   margins, hidden tags/authors, backup file, volume buttons, home screen
   button, QQ links, followed authors, search in a saved story, reading log, app
   lock, e-book export, saving new chapters by itself. Reviewer (8 findings, all
-  fixed). Details and limits: docs/steps/4.1-owner-picks.md. Owner said to
-  build the APK (31 Dec). GitHub publishes it only if every check passes,
-  including the first pretend-phone look at restoring a backup: look at the
-  Releases page to see whether it is out.
+  fixed). Details and limits: docs/steps/4.1-owner-picks.md. The
+  pretend phone found one fault (story names lost in a restore), fixed.
+  Published on the Releases page.
 
 ## Half-done or broken
 - Nothing else known in the app.
