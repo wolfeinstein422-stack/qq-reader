@@ -115,17 +115,37 @@ def ebook() -> None:
     print(f'  e-book: {len(book.namelist())} files inside', flush=True)
 
 
+def file_rows(nodes, name: str):
+    """The files' own names, not Android's "Preview the file …" buttons beside them."""
+    return [n for n in nodes if n[0].startswith(name)]
+
+
 def pick_file(name: str) -> None:
     tap('Restore…', scroll=True)
     pause(3)
-    nodes = need(lambda n: any(name in x[0] for x in n) or any(x[0] == 'Show roots' for x in n), "Android's file list", 60)
-    if not any(name in x[0] for x in nodes):  # another folder is open: go to Downloads
+    nodes = need(lambda n: file_rows(n, name) or any(x[0] == 'Show roots' for x in n), "Android's file list", 60)
+    if not file_rows(nodes, name):  # another folder is open: go to Downloads
         tap('Show roots')
         pause(2)
         tap('Downloads')
-        nodes = need(lambda n: any(name in x[0] for x in n), f'{name} in the file list', 30)
-    x, y = next(n[1] for n in nodes if name in n[0])
+        nodes = need(lambda n: file_rows(n, name), f'{name} in the file list', 30)
+    x, y = file_rows(nodes, name)[0][1]
     sh(f'input tap {x} {y}')
+    pause(3)
+    left = [n for n in ui_nodes() if name in n[0]]
+    if left:
+        print(f'  after tapping {name} at {x},{y} the file list is still open: {left}', flush=True)
+
+
+def close_file_screen() -> None:
+    """After a failed step, so the next one doesn't start behind Android's file list."""
+    for p in ('com.google.android.documentsui', 'com.android.documentsui'):
+        sh(f'am force-stop {p}')
+    sh(f'am force-stop {PKG}')
+    try:
+        launch()
+    except subprocess.TimeoutExpired:  # the next step starts the app itself or says what's missing
+        print('  (the pretend phone was slow to open the app again)', flush=True)
 
 
 def backup() -> None:
@@ -276,6 +296,7 @@ def main() -> int:
             step()
         except Stop:
             screenshot(f'{step.__name__}-stopped')
+            close_file_screen()
         except Exception as e:
             problem(f'{step.__name__} could not be checked: {e}')
     os.path.exists(f'{cc.OUT}/logcat.txt') and os.replace(f'{cc.OUT}/logcat.txt', f'{cc.OUT}/logcat-crash-check.txt')
