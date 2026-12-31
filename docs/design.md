@@ -41,6 +41,14 @@
 
 ## Look and feel
 - Dark theme only (for now). Clean, uncluttered, reading-first.
+- Library shelves (Reading, To read, Finished, Dropped) with a private note per
+  story; forum lists can hide chosen tags and authors ("2 threads hidden · Show").
+- ☰ also has Authors you follow (alerts through background checks) and the
+  Reading log (time and chapters per week, finished stories).
+- A saved story can be searched as a whole, exported as an e-book (words only),
+  and set to save new chapters by itself when the app opens.
+- Settings: backup file and restore, volume buttons as page turners, a home
+  screen button to the last story, opening QQ links from other apps, app lock.
 - Highlight colour teal by default; Settings → Look offers five others, a pure
   black background and narrow / normal / wide side margins for the text.
 - Bottom menu: Forums, Library, History, Account. Hidden while reading a
@@ -80,7 +88,8 @@
   pop-up card (picture, title, joined, last seen, messages, likes); "View full
   profile" opens a page with their stories and threads, posts, and About.
 - Login: QQ's own login page shown inside the app (the app never sees the
-  password). Stay logged in until Log out. No app lock for now. Blank picture
+  password). Stay logged in until Log out. App lock optional (Settings → Privacy), using
+  the phone's own unlock; the app never sees the PIN or fingerprint. Blank picture
   in the recent-apps screen. Logged out: normal sections plus a "Log in to
   see more sections" line.
 - Account page: real QQ profile picture, name, join date, message count,
@@ -122,7 +131,8 @@
   App data is kept out of Google backups and phone-to-phone transfers.
 - Request QQ pages gently (about one per second at most).
 - Clean every QQ page before showing it, so no scripts from it can run.
-- QQ's content belongs to its authors; saved chapters stay on the phone for
+- QQ's content belongs to its authors; saved chapters stay on the phone (unless the
+  owner exports one as an e-book) for
   personal reading only.
 
 ## Later phases

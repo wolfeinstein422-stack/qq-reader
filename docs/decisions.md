@@ -152,6 +152,13 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
   was last updated, only what the background check found.
 - Later picks: open QQ links in the app, follow authors, search a whole saved
   story, app lock with the phone's own lock, reading log, e-book export.
+- Owner approved the pictures for all of them in one go (31 Dec), including the
+  e-book export, which changes the rule that saved chapters stay on the phone:
+  now only the owner's own export takes them out.
+- App lock asks again after a minute away, not at every switch between apps.
+  No new permission: Android's older "confirm" screen does the same job.
+- Volume buttons, files, lock, links and the home screen button are own small
+  Android code, no add-ons.
 - Owner: no install file per step. Finish every pick in all threads, combine
   them in a separate thread, and tell the owner before building the final APK.
 
@@ -186,4 +193,5 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
 - `docs/steps/4.0-member-profiles.md`: member card and profile page.
 - `docs/steps/4.0-reader-mode.md`: chapters in one long scroll.
 - `docs/steps/4.0-thread-lists.md`: forum page and thread rows, tag chip, Hide tags.
+- `docs/steps/4.1-owner-picks.md`: shelves, backup, lock, e-book and the other picks of 31 Dec.
 - `docs/steps/4.0-story-overview.md`: story overview page, tapping a tag.

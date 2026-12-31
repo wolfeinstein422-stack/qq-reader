@@ -4,6 +4,8 @@ import { backupName, BackupError, describe, lastBackup, makeBackup, noteBackup, 
 import { phone, toBase64 } from '../phone';
 import { savedLabel } from '../ui/format';
 import { showNote } from '../auth';
+import { checkSettings } from '../checks/store';
+import { nativeChecks } from '../checks/native';
 import { confirm } from './ConfirmSheet';
 
 /** After a restore the app starts again, so every page shows the restored data. */
@@ -48,7 +50,9 @@ export function BackupCard() {
       onYes: () => {
         try {
           restoreBackup(b);
-          restart();
+          // On a new phone Android hasn't been asked yet whether alerts may show.
+          if (checkSettings().on) void nativeChecks().askNotifications().finally(restart);
+          else restart();
         } catch (e) {
           setProblem(e instanceof BackupError ? e.message : "The backup couldn't be restored.");
         }

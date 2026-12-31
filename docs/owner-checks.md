@@ -170,6 +170,21 @@ Version number (31 Dec 2026, not yet in a version):
 - #97 Library: find by title or author, and the three sort orders.
 - #98 Settings → Look: each colour, pure black, and margins in a chapter;
   changing them mid-story keeps your place.
+- #99 Library: put a story on a shelf with a note; the shelf chips filter.
+- #100 Settings → Forum lists: hide a tag and an author; the list says how many
+  are hidden, and Show brings them back.
+- #101 Settings → Backup: back up to Downloads or Drive; Restore puts it back.
+- #102 Volume buttons turn the page in a chapter; elsewhere they change volume.
+- #103 Home screen button (HyperOS may first need "Home screen shortcuts"
+  allowed for QQ Reader) opens the last story at its line.
+- #104 After allowing QQ links, one tapped in a chat opens in the app.
+- #105 Follow an author; a later check alerts when they start something new.
+- #106 A saved story → Search story: a match opens at its line.
+- #107 Reading log (☰): time and chapters look right after a day.
+- #108 Lock the app: asks on opening and after a minute away; Back or a
+  notification can't get past it.
+- #109 Export e-book opens in another reading app.
+- #110 "Save new chapters by itself" on a saved story (needs background checks).
 
 All of #69–#81 are in version 0.7 (published 14 Dec).
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6) and
