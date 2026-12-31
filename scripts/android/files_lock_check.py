@@ -61,9 +61,21 @@ def file_bytes(pattern: str) -> bytes:
     return subprocess.run(['adb', 'exec-out', f'cat "{DOWNLOADS}/{names[-1].strip()}"'], capture_output=True, timeout=60).stdout
 
 
+def bars_shown(nodes) -> bool:
+    """The header is really on screen (while hidden it is still listed, with an empty box)."""
+    return any(n[0] == 'Open side menu' and n[2][3] - n[2][1] > 10 for n in nodes)
+
+
+def bring_bars() -> None:
+    """Brings the header and bottom menu back; a tap while they show would hide them."""
+    if not bars_shown(ui_nodes()):
+        cc.tap_text()
+    need(bars_shown, 'the header')
+    pause(1)
+
+
 def open_settings() -> None:
-    cc.tap_text()
-    need(has('Open side menu'), 'the side menu button')
+    bring_bars()
     tap('Open side menu')
     need(has('Close side menu'), 'the side menu')
     tap('Settings')
@@ -81,7 +93,7 @@ def ebook() -> None:
     fresh_app()
     tap('⬇ Save chapter')
     need(has('⬇ Saved for offline'), 'the chapter to be saved', 90)
-    cc.tap_text()
+    bring_bars()
     need(has('Chapter list'), 'the Chapter list button')
     tap('Chapter list')
     need(cc.story_page, 'the story page', 60)
@@ -123,7 +135,7 @@ def backup() -> None:
 
     # Everything gone, as on a new phone.
     fresh_app()
-    cc.tap_text()
+    bring_bars()
     need(cc.menu_visible, 'the menu after wiping')
     with open('broken.json', 'w') as f:
         f.write(json.dumps(data)[:300])
@@ -138,7 +150,7 @@ def backup() -> None:
     button = next(n for n in ui_nodes() if n[0] == 'Restore')  # not the heading or "Restore…"
     sh(f'input tap {button[1][0]} {button[1][1]}')
     pause(6)
-    cc.tap_text()
+    bring_bars()
     need(cc.menu_visible, 'the menu after restoring')
     cc.tap_tab('Library')
     need(lambda n: any(SAVED_TITLE in x[0] for x in n), 'the restored story in the Library', 30)
@@ -148,6 +160,7 @@ def backup() -> None:
 def volume() -> None:
     open_settings()
     tap('Volume buttons turn the page', scroll=True)
+    pause(10)  # Android's web view writes settings to disk a few seconds later; a forced stop loses them
     sh(f'am force-stop {PKG}')
     launch()
     need(cc.long_title_shown, 'the practice chapter (volume buttons)', 90)
@@ -157,7 +170,7 @@ def volume() -> None:
     pause(3)
     after = {n[0] for n in ui_nodes() if len(n[0]) > 30 and n[2][3] - n[2][1] > 10}
     if cc.long_title_shown([n for n in ui_nodes() if n[2][3] - n[2][1] > 10]) and before == after:
-        problem("the volume button didn't turn the page")
+        problem(f"the volume button didn't turn the page (on screen: {sorted(after)[:3]})")
     screenshot('volume-page')
 
 
@@ -195,8 +208,14 @@ def lock() -> None:
         pause(2)
         nothing_shows('behind the unlock screen')
         screenshot('lock-asks')
-        sh('input keyevent KEYCODE_BACK')
-        need(has('QQ Reader is locked'), 'the locked cover', 20)
+        for _ in range(3):  # the first Back may only close the keyboard of the PIN screen
+            sh('input keyevent KEYCODE_BACK')
+            pause(4)
+            if has('QQ Reader is locked')(ui_nodes()):
+                break
+            print(f"  after Back: {[n[0] for n in ui_nodes() if n[0]][:5]}", flush=True)
+            screenshot('lock-after-back')
+        need(has('QQ Reader is locked'), 'the locked cover', 10)
         nothing_shows('on the locked cover')
         screenshot('locked')
         sh('input keyevent KEYCODE_VOLUME_DOWN')
@@ -210,7 +229,7 @@ def lock() -> None:
             tap(next(n[0] for n in ui_nodes() if n[0].upper() == 'UNLOCK'))
         enter_pin()
         pause(3)
-        cc.tap_text()
+        bring_bars()
         need(cc.menu_visible, 'the app after unlocking', 30)
         # Gone for a moment only: no second question.
         sh('input keyevent KEYCODE_HOME')
