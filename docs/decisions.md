@@ -161,6 +161,7 @@ November 2026 decisions (Phases 0–1): docs/decisions-2026-11.md.
   Android code, no add-ons.
 - Owner: no install file per step. Finish every pick in all threads, combine
   them in a separate thread, and tell the owner before building the final APK.
+  Told and approved the same day ("Go for building the apk"): version 0.10.
 
 ## Sources of outside material
 - XenForo 2 watched threads and the "unread=0" filter:

@@ -1,6 +1,6 @@
 # progress.md — handoff (keep under ~1 page)
 
-_Last updated: 31 December 2026 (v0.9)_
+_Last updated: 31 December 2026 (v0.10)_
 
 ## Done
 - Phases 0–2 (v0.1–v0.6): skeleton, Android build, forums, threads, login,
@@ -22,21 +22,21 @@ _Last updated: 31 December 2026 (v0.9)_
   4.0-thread-lists.md). Full tests here, reviewer (7 findings, all fixed).
   Published on the Releases page after the crash check passed.
 
-- All the owner's picks of 31 Dec are built, **on the work branch only**
-  (claude/project-thread-aw19i9; package.json still says 0.9.0 on purpose, so
-  nothing publishes): version number, keep the screen on, Library find/sort,
-  shelves and notes, colours and margins, hidden tags/authors, backup file,
-  volume buttons, home screen button, QQ links, followed authors, search in a
-  saved story, reading log, app lock, e-book export, saving new chapters by
-  itself. Details and limits: docs/steps/4.1-owner-picks.md.
-  **No APK for each step (owner, 31 Dec): a separate thread combines all
-  threads' work, and the owner is told before the final APK is built.**
+- Version 0.10 (31 Dec): all the owner's picks of 31 Dec, combined: version
+  number, keep the screen on, Library find/sort, shelves and notes, colours and
+  margins, hidden tags/authors, backup file, volume buttons, home screen
+  button, QQ links, followed authors, search in a saved story, reading log, app
+  lock, e-book export, saving new chapters by itself. Reviewer (8 findings, all
+  fixed). Details and limits: docs/steps/4.1-owner-picks.md. Owner said to
+  build the APK (31 Dec). GitHub publishes it only if every check passes,
+  including the first pretend-phone look at restoring a backup: look at the
+  Releases page to see whether it is out.
 
 ## Half-done or broken
 - Nothing else known in the app.
 
 ## Not yet checked by owner
-- The picks of 31 Dec: #95–#110 (once in an APK).
+- The picks of 31 Dec: #95–#110 (version 0.10).
 - Story overview: #86–#88. Reader mode: #89–#91.
   Thread lists: #92–#94.
 - Version 0.8: #82–#85 (post links, member card, profile lists).
@@ -56,10 +56,6 @@ _Last updated: 31 December 2026 (v0.9)_
   landing on the right line; very long chapters).
 
 ## Next
-0. Combine (separate thread, from claude/project-thread-aw19i9): full tests and
-   the pretend-phone check, which must still show a damaged backup refused and a
-   backup restored after wiping (docs/steps/4.1-owner-picks.md). Then tell the
-   owner, and wait for the OK, before building the final APK.
 1. Owner: phone check (most important now: login, watched threads,
    background checks; docs/owner-checks.md #69–#81 and older).
 2. Phase 4 (release, v1.0): plan the steps with the owner first.

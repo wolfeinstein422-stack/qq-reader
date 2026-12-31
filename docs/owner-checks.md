@@ -163,7 +163,7 @@ Thread lists (31 Dec 2026, in version 0.9):
 - #93 Tap a tag in a row: the list narrows to it; ✕ brings all back.
 - #94 Hide tags and Mark page read work; QQ itself still shows them unread.
 
-Version number (31 Dec 2026, not yet in a version):
+The owner's picks (31 Dec 2026, in version 0.10):
 - #95 It shows at the bottom of ☰ and Settings, and matches the Releases page.
 - #96 Reading without touching for longer than the phone's usual timeout:
   the screen stays on; on other pages it dims as usual.
