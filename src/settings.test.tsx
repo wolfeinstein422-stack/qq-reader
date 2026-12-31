@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { App } from './app';
@@ -256,5 +257,14 @@ describe('0.5 review fixes', () => {
     } finally {
       main.remove();
     }
+  });
+
+  it('the version, as on the Releases page, shows in Settings and the side menu', async () => {
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+    const shown = version.replace(/\.0$/, '');
+    location.hash = '#/settings';
+    render(<App />);
+    expect(await screen.findByText(`QQ Reader version ${shown}`)).toBeTruthy();
+    expect(screen.getByText(`Version ${shown}`).closest('.sidebar')).toBeTruthy();
   });
 });

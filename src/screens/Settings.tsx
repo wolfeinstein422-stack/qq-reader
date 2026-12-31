@@ -1,4 +1,5 @@
 // Settings page (side bar → Settings).
+import { APP_VERSION } from '../version';
 import { TopBar } from '../components/TopBar';
 import { TextControls } from '../components/TextSettings';
 import { SPOILER_MODES, setSettings, useSettings } from '../settings';
@@ -130,6 +131,7 @@ export function SettingsScreen() {
           onChange={(on) => setSettings({ alwaysMenu: on })}
         />
       </div>
+      <p class="app-version">QQ Reader version {APP_VERSION}</p>
     </section>
   );
 }

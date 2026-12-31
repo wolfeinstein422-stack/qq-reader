@@ -163,6 +163,9 @@ Thread lists (31 Dec 2026, in version 0.9):
 - #93 Tap a tag in a row: the list narrows to it; ✕ brings all back.
 - #94 Hide tags and Mark page read work; QQ itself still shows them unread.
 
+Version number (31 Dec 2026, not yet in a version):
+- #95 It shows at the bottom of ☰ and Settings, and matches the Releases page.
+
 All of #69–#81 are in version 0.7 (published 14 Dec).
 Owner reminded of all untried checks when Phase 2 ended (14 Dec, v0.6) and
 when Phase 3 ended (14 Dec, v0.7). Remind again before Phase 4 ends.

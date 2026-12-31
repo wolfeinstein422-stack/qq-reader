@@ -1,4 +1,5 @@
 // Side bar: Search QQ, Settings, favourite forums and Log in / Log out. Opened with the menu button.
+import { APP_VERSION } from '../version';
 import { useEffect, useState } from 'preact/hooks';
 import { closeOnBack } from '../backButton';
 import { useFavourites } from '../favourites';
@@ -83,6 +84,7 @@ export function SideBar() {
               <span class="sidebar-item-text">Log in</span>
             </button>
           )}
+          <p class="app-version">Version {APP_VERSION}</p>
         </div>
       </aside>
     </div>

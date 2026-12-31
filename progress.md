@@ -22,6 +22,8 @@ _Last updated: 31 December 2026 (v0.9)_
   4.0-thread-lists.md). Full tests here, reviewer (7 findings, all fixed).
   Published on the Releases page after the crash check passed.
 
+- Version number in ☰ and Settings (31 Dec): built, for the next version.
+
 ## Half-done or broken
 - Nothing else known in the app.
 
@@ -50,6 +52,8 @@ _Last updated: 31 December 2026 (v0.9)_
 2. Phase 4 (release, v1.0): plan the steps with the owner first.
 
 ## Open questions and ideas
+- Backup of the app's data: owner asked for it (31 Dec), choosing between a
+  file they save, that plus automatic copies, or Google's phone backup.
 - Future-feature ideas the owner hasn't picked yet: auto-scroll, read-aloud,
   side margins, use on a computer, a setting to change the highlight colour.
   Never treat these as approved.

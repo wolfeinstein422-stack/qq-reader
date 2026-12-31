@@ -45,6 +45,8 @@
   chapter or thread; a setting keeps it always shown. One tap on the text
   brings back the header (held at the top) and the menu; tap again or
   scroll on to hide them.
+- The app's version shows at the bottom of the side menu and of Settings
+  (owner's request, 31 Dec 2026; taken from `package.json`).
 - Side bar (☰ button, top left; no swipe from the left edge, which is
   Android's Back gesture): favourite forums (star a forum to add it), recent
   stories, Search QQ, Settings, Log in / Log out. Each item appears once its

@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
+import { readFileSync } from 'node:fs';
 import preact from '@preact/preset-vite';
 
 // Content Security Policy for the built app: only the app's own scripts may
@@ -29,7 +30,10 @@ function securityPolicy(): Plugin {
   };
 }
 
+const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [preact(), securityPolicy()],
   build: { target: 'es2022' },
   test: {

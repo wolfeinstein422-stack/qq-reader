@@ -943,6 +943,12 @@ body {
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+.app-version {
+  margin: 12px 0 4px;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
 .sidebar-foot {
   margin-top: auto;
   border-top: 1px solid var(--border);
