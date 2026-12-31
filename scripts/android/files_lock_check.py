@@ -62,19 +62,22 @@ def file_bytes(pattern: str) -> bytes:
 
 
 def bars_shown(nodes) -> bool:
-    """The header is really on screen (while hidden it is still listed, with an empty box)."""
-    return any(n[0] == 'Open side menu' and n[2][3] - n[2][1] > 10 for n in nodes)
+    """Header and bottom menu are both on screen. The header alone isn't enough: a chapter just
+    opened shows it for a moment, before jumping to its place."""
+    return cc.menu_visible(nodes) and any(n[0] == 'Open side menu' and n[2][3] - n[2][1] > 10 for n in nodes)
 
 
 def bring_bars() -> None:
     """Brings the header and bottom menu back; a tap while they show would hide them."""
     for _ in range(4):  # a tap while a very long chapter is still being laid out can get lost
-        if bars_shown(ui_nodes()):
-            break
+        for _ in range(3):
+            if bars_shown(ui_nodes()):
+                pause(1)
+                return
+            pause(2)
         cc.tap_text()
-        pause(4)
-    need(bars_shown, 'the header')
-    pause(1)
+        pause(2)
+    need(bars_shown, 'the header and menu')
 
 
 def open_settings() -> None:
@@ -136,17 +139,23 @@ def backup() -> None:
     if data.get('app') != 'qq-reader-backup' or '41752' not in data['data'].get('qq.library', ''):
         problem(f'the backup is missing the Library: {sorted(data.get("data", {}))}')
 
-    # Everything gone, as on a new phone.
+
+def damaged() -> None:
+    """Everything gone, as on a new phone; a damaged backup is refused."""
+    data = file_bytes('QQ Reader backup')
     fresh_app()
-    bring_bars()
-    need(cc.menu_visible, 'the menu after wiping')
-    with open('broken.json', 'w') as f:
-        f.write(json.dumps(data)[:300])
+    with open('broken.json', 'wb') as f:
+        f.write(data[:300])
     adb('push', 'broken.json', f'{DOWNLOADS}/broken-file.json')
     sh(f'content call --uri content://media --method scan_volume --arg external_primary')
     open_settings()
     pick_file('broken-file')
     need(lambda n: any('Nothing was changed' in x[0] for x in n), 'the damaged backup to be refused', 30)
+
+
+def restore() -> None:
+    fresh_app()
+    open_settings()
     pick_file('QQ Reader backup')
     need(has('Restore this backup?'), 'the restore question', 30)
     screenshot('restore-question')
@@ -261,7 +270,7 @@ def main() -> int:
     adb('install', '-r', sys.argv[1], timeout=180)
     adb('logcat', '-c', check=False)
     sh(f'rm -f {DOWNLOADS}/*')
-    for step in (ebook, backup, volume, link, lock):
+    for step in (ebook, backup, damaged, restore, volume, link, lock):
         print(f'  {step.__name__}…', flush=True)
         try:
             step()
