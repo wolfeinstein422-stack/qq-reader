@@ -694,5 +694,6 @@ if __name__ == '__main__':
             print(f'    (attempt 1) {p}')
         print('Redoing the whole check once.', flush=True)
         reset()
+        sh(f'pm clear {PKG}')  # forget what the first attempt saved (placeholder pages), as on a fresh phone
         attempt()
     sys.exit(report())

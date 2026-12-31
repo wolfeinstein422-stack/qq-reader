@@ -76,6 +76,13 @@ class CrashCheck(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn('Google Play Services restarted', out)
 
+    def test_redo_starts_without_what_the_first_attempt_saved(self):
+        # The practice story saved by the first attempt is placeholder pages: reading it again would fail.
+        code, out = run_check('practice.apk', FAKE_DYING='early')
+        self.assertEqual(code, 0, out)
+        self.assertIn('Google Play Services restarted', out)
+        self.assertEqual(out.count('saving finished in the background'), 2, out)
+
     def test_real_crash_is_not_hidden_by_the_redo(self):
         self.assertFails('crash/freeze', FAKE_DYING='once',
                          FAKE_LOG_FIRST='E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: app.qqreader.reader, PID: 1')

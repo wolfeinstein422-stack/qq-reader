@@ -5,7 +5,9 @@ import json, os, sys
 st_path = os.environ['FAKE_STATE']
 st = json.load(open(st_path)) if os.path.exists(st_path) else {'tab': 'Forums', 'hist': [], 'rot': 0, 'dumps': 0, 'ui': False, 'attempt': 0}
 DYING = 'I ActivityManager: Killing 3131:app.qqreader.reader/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent'
-def env_dying():  # Google Play Services restarting kills the app (FAKE_DYING=once|always)
+def env_dying(log=False):  # Google Play Services restarting kills the app (FAKE_DYING=once|early|always)
+    if E('FAKE_DYING') == 'early':  # after the app has opened, until the first attempt's practice build
+        return st.get('attempt', 0) <= 1 and (log or (st.get('tapped', False) and not st.get('practice')))
     return E('FAKE_DYING') == 'always' or (E('FAKE_DYING') == 'once' and st.get('attempt', 0) <= 1)
 TABS = ['Forums', 'Library', 'History', 'Account']
 E = os.environ.get
@@ -54,21 +56,21 @@ def xml():
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"><node text="{t}" content-desc="" bounds="[{i*bw+20},{h-60}][{i*bw+bw-20},{h-20}]"/></node>'
         else:
             nodes += f'<node text="" content-desc="{t}" bounds="{box}"/>'
-    if st.get('practice') and page == 'reader' and not E('FAKE_LONG_BROKEN'):  # chapter lines start just right of the page margin
+    if st.get('practice') and page == 'reader' and not (E('FAKE_LONG_BROKEN') or st.get('leftover')):  # chapter lines start just right of the page margin
         lx = left + 120
         nodes += f'<node text="A long line of chapter text that goes on and on." content-desc="" bounds="[{lx},1000][{w-40},1060]"/>'
         # Lines above or below the screen are listed too, with an empty box at the edge (as real WebViews do).
         nodes += '<node text="An off-screen line of the chapter that is listed anyway." content-desc="" bounds="[0,0][0,0]"/>'
-    if st.get('practice') and page == 'reader' and not E('FAKE_LONG_BROKEN') and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
+    if st.get('practice') and page == 'reader' and not (E('FAKE_LONG_BROKEN') or st.get('leftover')) and not st.get('scroll'):  # practice build: long chapter open at its top (heading scrolls away)
         nodes += '<node text="Chapter 1 — The Welcoming Party" content-desc="" bounds="[40,200][1000,260]"/>'
     return f"<?xml version='1.0' encoding='UTF-8' standalone='yes' ?><hierarchy rotation=\"{rot}\"><node text=\"\" bounds=\"[{left},0][{w},{h}]\">{nodes}</node></hierarchy>"
 if a[:2] == ['exec-out', 'screencap'] and E('FAKE_NO_SCREENSHOT'): sys.exit()
 if a[:2] == ['exec-out', 'screencap']: sys.stdout.buffer.write(b'PNG' + str(st.get('scroll', 0)).encode()); sys.exit()
-if a[0] == 'install': st['practice'] = a[-1].endswith('practice.apk'); save(); sys.exit()
+if a[0] == 'install': st['practice'] = a[-1].endswith('practice.apk'); st['leftover'] = bool(st.get('saved')); st['page'] = 'reader'; st['scroll'] = 0; save(); sys.exit()
 if a[0] == 'logcat':
     if '-c' in a:
         st['attempt'] = st.get('attempt', 0) + 1; save()
-    if '-d' in a and env_dying() and not ('-b' in a):
+    if '-d' in a and env_dying(log=True) and not ('-b' in a):
         print(DYING); print(E('FAKE_LOG_FIRST', '')); sys.exit()
     if '-d' in a:
         if '-b' in a and 'crash' in a: print(E('FAKE_CRASHLOG', ''))
@@ -88,6 +90,9 @@ if a[0] == 'shell':
         print('  mCurrentFocus=Window{1 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity}' if (st.get('bg') or st.get('closed'))
               else '  mCurrentFocus=Window{2 u0 app.qqreader.reader/app.qqreader.reader.MainActivity}')
     elif c.startswith('am start'): st['bg'] = False; st['closed'] = False
+    elif c.startswith('pm clear'):
+        for k in ('saved', 'saving', 'page_moved'): st.pop(k, None)
+        st['tab'], st['hist'] = 'Forums', []
     elif c.startswith('pidof'): print('999')
     elif c.startswith('getprop'): print('14')
     elif c.startswith('dumpsys package'):
@@ -116,6 +121,7 @@ if a[0] == 'shell':
     elif c.startswith('cat /sdcard/ui.xml'):
         print(st['ui'] if st['ui'] else 'cat: /sdcard/ui.xml: No such file or directory')
     elif c.startswith('input tap'):
+        st['tapped'] = True
         x, y = map(int, c.split()[2:4])
         if anr_dialog():
             mode = E('FAKE_SYSTEM_ANR')
